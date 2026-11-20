@@ -36,7 +36,7 @@ body_en: |
 
 朱禹目前就读于[南京大学信息管理学院](https://im.nju.edu.cn)，正在攻读信息资源管理（图书馆学方向）博士学位（硕博连读，2023-2029），师从[叶继元教授](https://im.nju.edu.cn/info/1130/33511.htm)和[谢欢教授](https://im.nju.edu.cn/info/1129/32791.htm)。其研究聚焦于人工智能生成内容（AI Generated Content）背景下的**智能学术评价**与**信息资源建设**。
 
-他曾获研究生国家奖学金、南京大学优秀研究生标兵和德国马克斯·普朗克学会博士奖学金等奖励，并入选2025年度中国科协青年科技人才培育工程博士生专项计划。
+他曾获研究生国家奖学金（2024/2026）、南京大学优秀研究生标兵和德国马克斯·普朗克学会博士奖学金等奖励，并入选2025年度中国科协青年科技人才培育工程博士生专项计划。
 
 他目前已在*JASIS&T*，*Information Processing & Management*，*Scientometrics*，《情报学报》《图书情报知识》等期刊[发表学术论文20余篇](/publications/)，并担任*IP&M*, *Scientometrics*, *Journal of Data and Information Science (JDIS)*, *IEEE Transactions on Engineering Management*, *Heliyon*, *Research Methods in Applied Linguistics*和*Intelligent Systems with Applications*等国际期刊审稿人。
 
