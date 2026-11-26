@@ -15,10 +15,10 @@ body_en_before_publications: |
   Education
   ======
   
-  * Ph.D. in Management, Information Resources Management (Library Science track), 2023-2029 (expected) @ School of Information Management, Nanjing University
-  * Bachelor of Management, Information Resources Management, 2019-2023 @ School of Public Administration, Sichuan University
-  * Visiting Scholar, Research Evaluation, July-September 2025 @ Information Service CPT, Max Planck Institute for Solid State Research
-  * Visiting Scholar, Research Evaluation, August 2026-February 2027 @ Dietrich College of Humanities and Social Sciences, Carnegie Mellon University
+  * 2026.08-2027.02 Visiting Scholar, Dietrich College of Humanities and Social Sciences, Carnegie Mellon University, USA
+  * 2025.07-2025.09 Visiting Scholar, Information Service CPT, Max Planck Institute for Solid State Research, Germany
+  * 2023.09-present Ph.D. in Management, Information Resources Management (Library Science), Nanjing University (Master's-Ph.D. program, in progress)
+  * 2019.09-2023.06 Bachelor of Management, Information Resources Management, Sichuan University
   
   Professional Experience
   ======
@@ -77,10 +77,10 @@ body_en_after_publications: |
 
 教育经历
 ======
-* 管理学博士. 信息资源管理（图书馆学方向）, 2023-2029（预计） @ 南京大学信息管理学院
-* 管理学学士. 信息资源管理, 2019-2023 @ 四川大学公共管理学院
-* 访问学者. 学术评价, 2025/07-2025/09 @ 马克斯·普朗克固态研究所IVS-CPT
-* 访问学者. 学术评价, 2026/08-2027/02 @ 卡内基梅隆大学迪特里希人文与社会科学学院
+* 2026.08-2027.02 美国卡内基梅隆大学迪特里希人文与社会科学学院访问学者
+* 2025.07-2025.09 德国马克斯·普朗克固态研究所IVS-CPT访问学者
+* 2023.09-至今 南京大学信息资源管理专业（图书馆学方向） 管理学博士（硕博连读，在读）
+* 2019.09-2023.06 四川大学信息资源管理专业 管理学学士
 
 工作经历
 ======
