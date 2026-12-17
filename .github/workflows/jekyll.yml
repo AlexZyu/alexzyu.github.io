@@ -51,29 +51,61 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-      # Optional: IndexNow submission (Bing / Yandex / Naver / Seznam)
-      # To enable:
-      # 1. Place your IndexNow key file `<INDEXNOW_KEY>.txt` in the repository root.
-      # 2. Add repository secret `INDEXNOW_KEY` in GitHub Settings -> Secrets and variables -> Actions.
-      # 3. Uncomment the step below.
-      #
-      # - name: Notify IndexNow
-      #   if: env.INDEXNOW_KEY != ''
-      #   env:
-      #     INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
-      #   run: |
-      #     curl -sS -X POST "https://api.indexnow.org/IndexNow" \
-      #       -H "Content-Type: application/json; charset=utf-8" \
-      #       -d '{
-      #         "host": "alexzyu.github.io",
-      #         "key": "'"$INDEXNOW_KEY"'",
-      #         "keyLocation": "https://alexzyu.github.io/'"$INDEXNOW_KEY"'.txt",
-      #         "urlList": [
-      #           "https://alexzyu.github.io/",
-      #           "https://alexzyu.github.io/en/",
-      #           "https://alexzyu.github.io/publications/",
-      #           "https://alexzyu.github.io/en/publications/",
-      #           "https://alexzyu.github.io/cv/",
-      #           "https://alexzyu.github.io/en/cv/"
-      #         ]
-      #       }'
+      - name: Notify IndexNow
+        continue-on-error: true
+        env:
+          INDEXNOW_KEY: "6fbdf8bf02a7e2da2d8412a8e5de4f01"
+          SITE_HOST: "alexzyu.github.io"
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import urllib.request
+
+          host = os.environ["SITE_HOST"]
+          key = os.environ["INDEXNOW_KEY"]
+          base = f"https://{host}"
+          core_urls = [
+              f"{base}/",
+              f"{base}/en/",
+              f"{base}/publications/",
+              f"{base}/en/publications/",
+              f"{base}/cv/",
+              f"{base}/en/cv/",
+              f"{base}/research/",
+              f"{base}/en/research/",
+              f"{base}/portfolio/",
+              f"{base}/en/portfolio/",
+              f"{base}/talks/",
+              f"{base}/en/talks/",
+          ]
+
+          urls = list(core_urls)
+          seen = set(urls)
+          try:
+              with urllib.request.urlopen(f"{base}/sitemap.xml", timeout=15) as resp:
+                  xml_text = resp.read().decode("utf-8", errors="ignore")
+              for loc in re.findall(r"<loc>\s*([^<]+?)\s*</loc>", xml_text):
+                  if loc.startswith(f"{base}/") and "/admin" not in loc and loc not in seen:
+                      seen.add(loc)
+                      urls.append(loc)
+          except Exception as exc:
+              print(f"Sitemap fetch skipped, falling back to core URLs: {exc}")
+
+          payload = json.dumps({
+              "host": host,
+              "key": key,
+              "keyLocation": f"{base}/{key}.txt",
+              "urlList": urls[:10000],
+          }).encode("utf-8")
+
+          req = urllib.request.Request(
+              "https://api.indexnow.org/indexnow",
+              data=payload,
+              headers={"Content-Type": "application/json; charset=utf-8"},
+              method="POST",
+          )
+          with urllib.request.urlopen(req, timeout=20) as resp:
+              print(f"IndexNow submitted {len(urls[:10000])} URLs -> HTTP {resp.status}")
+          PY

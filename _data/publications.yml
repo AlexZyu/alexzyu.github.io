@@ -1,130 +1,130 @@
-- slug: "2026-11-16"
-  date: "2026-11-16"
-  published_date: "2026-11-16"
-  uploaded_at: "2026-11-26"
-  updated_at: "2026-12-17"
+- slug: '2026-11-16'
+  date: '2026-11-16'
+  published_date: '2026-11-16'
+  uploaded_at: '2026-11-26'
+  updated_at: '2026-12-17'
   pub_type: journal-article
   paper_lang: en
   status: published
-  title_zh: "When provenance does not come with the content: substitute warrants in the evaluation of generative AI health information by adults aged 60–69"
-  title_en: "When provenance does not come with the content: substitute warrants in the evaluation of generative AI health information by adults aged 60–69"
+  title_zh: 'When provenance does not come with the content: substitute warrants in the evaluation of generative AI health information by adults aged 60–69'
+  title_en: 'When provenance does not come with the content: substitute warrants in the evaluation of generative AI health information by adults aged 60–69'
   venue_zh: Frontiers in Public Health
   venue_en: Frontiers in Public Health
-  volume: "14"
-  issue: ""
-  pages: "1973856"
+  volume: '14'
+  issue: ''
+  pages: '1973856'
   doi: 10.3389/fpubh.2026.1973856
   doi_exempt: false
-  pdf: /files/publications/2026-bian-provenance-substitute-warrants-genai-health.pdf
+  pdf: "/files/publications/2026-bian-provenance-substitute-warrants-genai-health.pdf"
   external_url: https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2026.1973856/abstract
   indexing:
-    - SCIE
-    - SSCI Q1
+  - SCIE
+  - SSCI Q1
   funding:
-    - 国家社会科学基金重大项目(24&ZD323)
-    - 江苏省研究生科研与实践创新计划项目(26CXJH0170)
+  - 国家社会科学基金重大项目(24&ZD323)
+  - 江苏省研究生科研与实践创新计划项目(26CXJH0170)
   authors:
-    - name_zh: 边欣怡
-      name_en: X. Bian
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: true
-      orcid: 0000-0002-2548-828X
-    - name_zh: 张进澳
-      name_en: J. Zhang
-      is_self: false
-      corresponding: false
-      orcid: ""
+  - name_zh: 边欣怡
+    name_en: X. Bian
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: true
+    orcid: 0000-0002-2548-828X
+  - name_zh: 张进澳
+    name_en: J. Zhang
+    is_self: false
+    corresponding: false
+    orcid: ''
   keywords_zh:
-    - 可信性评估
-    - 数字健康素养
-    - 生成式人工智能
-    - 健康信息评价
-    - 老年人
-    - 质性研究
-    - 信息来源
+  - 可信性评估
+  - 数字健康素养
+  - 生成式人工智能
+  - 健康信息评价
+  - 老年人
+  - 质性研究
+  - 信息来源
   keywords_en:
-    - credibility assessment
-    - digital health literacy
-    - generative artificial intelligence
-    - health information evaluation
-    - older adults
-    - qualitative research
-    - source provenance
-    - substitute warrants
-  tldr_zh: "Background: Older adults now ask health-related questions to conversational artificial intelligence (AI). Credibility judgment has long rested on claim-level provenance—the institution, author, date, and whoever can be held to account. A conversational reply without source labeling provides none of these. Existing research predicts trust and adoption, or measures whether people evaluate; neither shows what a judgment rests on. Objective: To establish what adults aged 60–69 draw on when judging generative AI health information without claim-level provenance and how those grounds are recruited for belief and action. Methods: A three-part qualitative descriptive study comprising an interview, a researcher-observed health inquiry, and an immediate retrospective interview. Twenty-two community-dwelling adults aged 60–69 in urban China ran multiturn inquiries on a general-purpose generative AI product between December 2025 and February 2026. In default chat mode, with web search not selected, no reply displayed claim-level provenance—a provenance-deprived configuration. Eleven brought their own question; eleven worked from one supplied by the researcher. Two researchers coded the corpus (280,273 characters; 82,550 of them participant speech), using the warrant episode as the unit of analysis. Results: The absence of claim-level provenance did not stop people from evaluating. They took up substitute warrants, of which six types appear, grouped by what each points to: system properties, output form, consistency with an anchor outside the user, consistency with the user’s own prior belief, external verification, and validation through bodily experience. Two properties are then proposed for comparing them, assigned analytically rather than measured: whether the presence of a ground varies with the correctness of the claim it licenses, and what a reply can do to the inference drawn from it. Participants drew on several types at once without distinguishing between them. Conclusion: The study sets out the grounds participants articulated, organized for comparison. The two properties are advanced as propositions for testing: that a judgment may be intact in form but rest on a ground that cannot settle whether the reply is correct, or whose relation to correctness is untested. Experiential validation appears here only as a trial proposed by participants, not one we observed."
-  tldr_en: "Background: Older adults now ask health-related questions to conversational artificial intelligence (AI). Credibility judgment has long rested on claim-level provenance—the institution, author, date, and whoever can be held to account. A conversational reply without source labeling provides none of these. Existing research predicts trust and adoption, or measures whether people evaluate; neither shows what a judgment rests on. Objective: To establish what adults aged 60–69 draw on when judging generative AI health information without claim-level provenance and how those grounds are recruited for belief and action. Methods: A three-part qualitative descriptive study comprising an interview, a researcher-observed health inquiry, and an immediate retrospective interview. Twenty-two community-dwelling adults aged 60–69 in urban China ran multiturn inquiries on a general-purpose generative AI product between December 2025 and February 2026. In default chat mode, with web search not selected, no reply displayed claim-level provenance—a provenance-deprived configuration. Eleven brought their own question; eleven worked from one supplied by the researcher. Two researchers coded the corpus (280,273 characters; 82,550 of them participant speech), using the warrant episode as the unit of analysis. Results: The absence of claim-level provenance did not stop people from evaluating. They took up substitute warrants, of which six types appear, grouped by what each points to: system properties, output form, consistency with an anchor outside the user, consistency with the user’s own prior belief, external verification, and validation through bodily experience. Two properties are then proposed for comparing them, assigned analytically rather than measured: whether the presence of a ground varies with the correctness of the claim it licenses, and what a reply can do to the inference drawn from it. Participants drew on several types at once without distinguishing between them. Conclusion: The study sets out the grounds participants articulated, organized for comparison. The two properties are advanced as propositions for testing: that a judgment may be intact in form but rest on a ground that cannot settle whether the reply is correct, or whose relation to correctness is untested. Experiential validation appears here only as a trial proposed by participants, not one we observed."
-  note_zh: ""
-  note_en: ""
-  citation_gbt_override: ""
-  citation_apa_override: ""
-- slug: "2026-11-12"
-  date: "2026-11-12"
-  published_date: "2026-11-12"
-  uploaded_at: "2026-11-26"
-  updated_at: "2026-12-17"
+  - credibility assessment
+  - digital health literacy
+  - generative artificial intelligence
+  - health information evaluation
+  - older adults
+  - qualitative research
+  - source provenance
+  - substitute warrants
+  tldr_zh: 'Background: Older adults now ask health-related questions to conversational artificial intelligence (AI). Credibility judgment has long rested on claim-level provenance—the institution, author, date, and whoever can be held to account. A conversational reply without source labeling provides none of these. Existing research predicts trust and adoption, or measures whether people evaluate; neither shows what a judgment rests on. Objective: To establish what adults aged 60–69 draw on when judging generative AI health information without claim-level provenance and how those grounds are recruited for belief and action. Methods: A three-part qualitative descriptive study comprising an interview, a researcher-observed health inquiry, and an immediate retrospective interview. Twenty-two community-dwelling adults aged 60–69 in urban China ran multiturn inquiries on a general-purpose generative AI product between December 2025 and February 2026. In default chat mode, with web search not selected, no reply displayed claim-level provenance—a provenance-deprived configuration. Eleven brought their own question; eleven worked from one supplied by the researcher. Two researchers coded the corpus (280,273 characters; 82,550 of them participant speech), using the warrant episode as the unit of analysis. Results: The absence of claim-level provenance did not stop people from evaluating. They took up substitute warrants, of which six types appear, grouped by what each points to: system properties, output form, consistency with an anchor outside the user, consistency with the user’s own prior belief, external verification, and validation through bodily experience. Two properties are then proposed for comparing them, assigned analytically rather than measured: whether the presence of a ground varies with the correctness of the claim it licenses, and what a reply can do to the inference drawn from it. Participants drew on several types at once without distinguishing between them. Conclusion: The study sets out the grounds participants articulated, organized for comparison. The two properties are advanced as propositions for testing: that a judgment may be intact in form but rest on a ground that cannot settle whether the reply is correct, or whose relation to correctness is untested. Experiential validation appears here only as a trial proposed by participants, not one we observed.'
+  tldr_en: 'Background: Older adults now ask health-related questions to conversational artificial intelligence (AI). Credibility judgment has long rested on claim-level provenance—the institution, author, date, and whoever can be held to account. A conversational reply without source labeling provides none of these. Existing research predicts trust and adoption, or measures whether people evaluate; neither shows what a judgment rests on. Objective: To establish what adults aged 60–69 draw on when judging generative AI health information without claim-level provenance and how those grounds are recruited for belief and action. Methods: A three-part qualitative descriptive study comprising an interview, a researcher-observed health inquiry, and an immediate retrospective interview. Twenty-two community-dwelling adults aged 60–69 in urban China ran multiturn inquiries on a general-purpose generative AI product between December 2025 and February 2026. In default chat mode, with web search not selected, no reply displayed claim-level provenance—a provenance-deprived configuration. Eleven brought their own question; eleven worked from one supplied by the researcher. Two researchers coded the corpus (280,273 characters; 82,550 of them participant speech), using the warrant episode as the unit of analysis. Results: The absence of claim-level provenance did not stop people from evaluating. They took up substitute warrants, of which six types appear, grouped by what each points to: system properties, output form, consistency with an anchor outside the user, consistency with the user’s own prior belief, external verification, and validation through bodily experience. Two properties are then proposed for comparing them, assigned analytically rather than measured: whether the presence of a ground varies with the correctness of the claim it licenses, and what a reply can do to the inference drawn from it. Participants drew on several types at once without distinguishing between them. Conclusion: The study sets out the grounds participants articulated, organized for comparison. The two properties are advanced as propositions for testing: that a judgment may be intact in form but rest on a ground that cannot settle whether the reply is correct, or whose relation to correctness is untested. Experiential validation appears here only as a trial proposed by participants, not one we observed.'
+  note_zh: ''
+  note_en: ''
+  citation_gbt_override: ''
+  citation_apa_override: ''
+- slug: '2026-11-12'
+  date: '2026-11-12'
+  published_date: '2026-11-12'
+  uploaded_at: '2026-11-26'
+  updated_at: '2026-12-17'
   pub_type: paper-conference
   paper_lang: zh
   status: published
   title_zh: 基于共生理论的高校图书馆用户学习支持服务创新实践研究——以四川大学图书馆为例
-  title_en: "Research on Innovative Practice of User Learning Support Services in University Libraries Based on Symbiosis Theory: A Case Study of Sichuan University Library"
+  title_en: 'Research on Innovative Practice of User Learning Support Services in University Libraries Based on Symbiosis Theory: A Case Study of Sichuan University Library'
   venue_zh: 2026年第十九届图书馆管理与服务创新论坛论文集
   venue_en: Proceedings of the 19th Creative Forum for Library Management and Service (CFLMS) 2026
-  volume: ""
-  issue: ""
-  pages: "60"
-  doi: ""
+  volume: ''
+  issue: ''
+  pages: '60'
+  doi: ''
   doi_exempt: true
-  pdf: /files/publications/2026-fan-user-learning-support-symbiosis-theory.pdf
-  external_url: ""
+  pdf: "/files/publications/2026-fan-user-learning-support-symbiosis-theory.pdf"
+  external_url: ''
   indexing:
-    - 国内会议
+  - 国内会议
   funding: []
   authors:
-    - name_zh: 樊伟
-      name_en: Wei Fan
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: false
-      orcid: 0000-0002-2548-828X
-    - name_zh: 兰利琼
-      name_en: Liqiong Lan
-      is_self: false
-      corresponding: false
-      orcid: ""
+  - name_zh: 樊伟
+    name_en: Wei Fan
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: false
+    orcid: 0000-0002-2548-828X
+  - name_zh: 兰利琼
+    name_en: Liqiong Lan
+    is_self: false
+    corresponding: false
+    orcid: ''
   keywords_zh:
-    - 共生理论
-    - 高校图书馆
-    - 学习支持服务
-    - 服务创新
-    - 四川大学图书馆
-    - 用户需求
+  - 共生理论
+  - 高校图书馆
+  - 学习支持服务
+  - 服务创新
+  - 四川大学图书馆
+  - 用户需求
   keywords_en:
-    - symbiosis theory
-    - university library
-    - learning support services
-    - service innovation
-    - Sichuan University Library
-    - user needs
+  - symbiosis theory
+  - university library
+  - learning support services
+  - service innovation
+  - Sichuan University Library
+  - user needs
   tldr_zh: 以四川大学图书馆四项特色活动为案例，构建“辩证识别—资源转化—制度承载—关系演进”四环节共生转化框架以推动高校图书馆学习支持服务创新。
   tldr_en: Uses four Sichuan University Library initiatives to construct a four-stage symbiosis transformation framework for innovative university library user learning support services.
-  note_zh: ""
-  note_en: ""
-  citation_gbt_override: "樊伟, <b>朱禹</b>, 兰利琼. 基于共生理论的高校图书馆用户学习支持服务创新实践研究——以四川大学图书馆为例[C]//教育部高等学校图书情报工作指导委员会, CALIS管理中心, 上海交通大学图书馆, 等. 2026年第十九届图书馆管理与服务创新论坛论文集. 2026: 60."
-  citation_apa_override: "Fan, W., <b>Zhu, Y.</b>, & Lan, L. (2026). Research on innovative practice of user learning support services in university libraries based on symbiosis theory: A case study of Sichuan University Library. In <i>Proceedings of the 19th Creative Forum for Library Management and Service (CFLMS) 2026</i> (p. 60)."
-- slug: "2026-11-05"
-  date: "2026-11-05"
+  note_zh: ''
+  note_en: ''
+  citation_gbt_override: '樊伟, <b>朱禹</b>, 兰利琼. 基于共生理论的高校图书馆用户学习支持服务创新实践研究——以四川大学图书馆为例[C]//教育部高等学校图书情报工作指导委员会, CALIS管理中心, 上海交通大学图书馆, 等. 2026年第十九届图书馆管理与服务创新论坛论文集. 2026: 60.'
+  citation_apa_override: 'Fan, W., <b>Zhu, Y.</b>, & Lan, L. (2026). Research on innovative practice of user learning support services in university libraries based on symbiosis theory: A case study of Sichuan University Library. In <i>Proceedings of the 19th Creative Forum for Library Management and Service (CFLMS) 2026</i> (p. 60).'
+- slug: '2026-11-05'
+  date: '2026-11-05'
   published_date: 2026-11
-  uploaded_at: "2026-11-26"
-  updated_at: "2026-12-17"
+  uploaded_at: '2026-11-26'
+  updated_at: '2026-12-17'
   pub_type: journal-article
   paper_lang: zh
   status: published
@@ -132,183 +132,183 @@
   title_en: Integrating Generative AI into Academic Journal Quality Evaluation
   venue_zh: 编辑之友
   venue_en: Editorial Friend
-  volume: ""
-  issue: "11"
+  volume: ''
+  issue: '11'
   pages: 19-25
   doi: 10.13786/j.cnki.cn14-1066/g2.2026.11.003
   doi_exempt: false
-  pdf: /files/publications/2026-ye-integrating-genai-academic-journal-evaluation.pdf
-  external_url: ""
+  pdf: "/files/publications/2026-ye-integrating-genai-academic-journal-evaluation.pdf"
+  external_url: ''
   indexing:
-    - CSSCI
+  - CSSCI
   funding:
-    - 国家社会科学基金重大项目(24&ZD323)
-    - 南京大学中国特色哲学社会科学自主知识体系建构“引领工程”重大研究专项(202430059)
-    - 江苏省研究生科研与实践创新计划项目(26CXJH0170)
+  - 国家社会科学基金重大项目(24&ZD323)
+  - 南京大学中国特色哲学社会科学自主知识体系建构“引领工程”重大研究专项(202430059)
+  - 江苏省研究生科研与实践创新计划项目(26CXJH0170)
   authors:
-    - name_zh: 叶继元
-      name_en: Jiyuan Ye
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: false
-      orcid: 0000-0002-2548-828X
+  - name_zh: 叶继元
+    name_en: Jiyuan Ye
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: false
+    orcid: 0000-0002-2548-828X
   keywords_zh:
-    - 期刊评价
-    - 生成式人工智能
-    - 人机协同
-    - 学术评价体系
-    - 学术“全评价”
+  - 期刊评价
+  - 生成式人工智能
+  - 人机协同
+  - 学术评价体系
+  - 学术“全评价”
   keywords_en:
-    - journal evaluation
-    - generative artificial intelligence
-    - human-AI collaboration
-    - academic evaluation system
-    - academic "Total Evaluation"
+  - journal evaluation
+  - generative artificial intelligence
+  - human-AI collaboration
+  - academic evaluation system
+  - academic "Total Evaluation"
   tldr_zh: 以国家社科基金资助期刊为对象开展探索性实验，论证生成式AI驱动期刊质量评价在规模可扩展、结果可复现与依据可追溯三层面的“可能”与“可为”边界。
   tldr_en: Demonstrates through exploratory experiments on NSSFC-funded journals the scalability, reproducibility, and traceability of generative AI in journal quality evaluation alongside human-led governance pathways.
-  note_zh: ""
-  note_en: ""
-  citation_gbt_override: ""
-  citation_apa_override: ""
-- slug: "2026-10-21"
-  date: "2026-10-21"
-  published_date: "2026-10-21"
-  uploaded_at: "2026-10-21"
-  updated_at: "2026-12-17"
+  note_zh: ''
+  note_en: ''
+  citation_gbt_override: ''
+  citation_apa_override: ''
+- slug: '2026-10-21'
+  date: '2026-10-21'
+  published_date: '2026-10-21'
+  uploaded_at: '2026-10-21'
+  updated_at: '2026-12-17'
   pub_type: journal-article
   paper_lang: en
   status: published
-  title_zh: "Deterritorialization and reterritorialization of knowledge: immersive experience spaces in national libraries in China and the United Kingdom"
-  title_en: "Deterritorialization and reterritorialization of knowledge: immersive experience spaces in national libraries in China and the United Kingdom"
+  title_zh: 'Deterritorialization and reterritorialization of knowledge: immersive experience spaces in national libraries in China and the United Kingdom'
+  title_en: 'Deterritorialization and reterritorialization of knowledge: immersive experience spaces in national libraries in China and the United Kingdom'
   venue_zh: Journal of Documentation
   venue_en: Journal of Documentation
-  volume: ""
-  issue: ""
-  pages: ""
+  volume: ''
+  issue: ''
+  pages: ''
   doi: 10.1108/JD-05-2026-0262
   doi_exempt: false
-  pdf: /files/publications/2026-zhu-immersive-spaces-national-libraries-knowledge.pdf
-  external_url: ""
+  pdf: "/files/publications/2026-zhu-immersive-spaces-national-libraries-knowledge.pdf"
+  external_url: ''
   indexing:
-    - SSCI
+  - SSCI
   funding:
-    - 国家社会科学基金重大项目(24&ZD182)
-    - 江苏省研究生科研与实践创新计划项目(26CXJH0169)
+  - 国家社会科学基金重大项目(24&ZD182)
+  - 江苏省研究生科研与实践创新计划项目(26CXJH0169)
   authors:
-    - name_zh: 朱雨萌
-      name_en: Yumeng Zhu
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: false
-      orcid: 0000-0002-2548-828X
-    - name_zh: 陈雅
-      name_en: Ya Chen
-      is_self: false
-      corresponding: false
-      orcid: ""
+  - name_zh: 朱雨萌
+    name_en: Yumeng Zhu
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: false
+    orcid: 0000-0002-2548-828X
+  - name_zh: 陈雅
+    name_en: Ya Chen
+    is_self: false
+    corresponding: false
+    orcid: ''
   keywords_zh:
-    - 图书馆
-    - 沉浸式体验空间
-    - 解域化
-    - 再域化
-    - 知识服务
-    - 案例研究
+  - 图书馆
+  - 沉浸式体验空间
+  - 解域化
+  - 再域化
+  - 知识服务
+  - 案例研究
   keywords_en:
-    - Libraries
-    - Immersive experience spaces
-    - Deterritorialization
-    - Reterritorialization
-    - Knowledge services
-    - Deleuze and Guattari
-    - Case study
+  - Libraries
+  - Immersive experience spaces
+  - Deterritorialization
+  - Reterritorialization
+  - Knowledge services
+  - Deleuze and Guattari
+  - Case study
   tldr_zh: 运用德勒兹与瓜塔里的解域化/再域化理论对比中国国家图书馆与大英图书馆沉浸式体验空间，揭示其对知识形态、组织与传播秩序的重构机制。
   tldr_en: Applies Deleuze and Guattari's deterritorialization theory to compare the National Library of China and the British Library, showing how immersive spaces reshape knowledge stabilization and circulation.
-  note_zh: ""
-  note_en: ""
-  citation_gbt_override: ""
-  citation_apa_override: ""
-- slug: "2026-10-17"
-  date: "2026-10-17"
-  published_date: "2026-10-17"
-  uploaded_at: "2026-10-08"
-  updated_at: "2026-12-17"
+  note_zh: ''
+  note_en: ''
+  citation_gbt_override: ''
+  citation_apa_override: ''
+- slug: '2026-10-17'
+  date: '2026-10-17'
+  published_date: '2026-10-17'
+  uploaded_at: '2026-10-08'
+  updated_at: '2026-12-17'
   pub_type: paper-conference
   paper_lang: zh
   status: accepted
   title_zh: 评价性学术文本的细粒度标引：多智能体协同框架与评价数据集构建
-  title_en: "Fine-Grained Indexing of Evaluative Scholarly Texts: A Multi-Agent Collaborative Framework and Evaluation Dataset Construction"
+  title_en: 'Fine-Grained Indexing of Evaluative Scholarly Texts: A Multi-Agent Collaborative Framework and Evaluation Dataset Construction'
   venue_zh: 2026年中国索引学会学术研讨会
   venue_en: 2026 Annual Academic Symposium of the China Society of Indexers
-  volume: ""
-  issue: ""
-  pages: ""
-  doi: ""
+  volume: ''
+  issue: ''
+  pages: ''
+  doi: ''
   doi_exempt: true
-  pdf: /files/publications/2026-zhu-fine-grained-indexing-evaluative-texts.pdf
-  external_url: ""
+  pdf: "/files/publications/2026-zhu-fine-grained-indexing-evaluative-texts.pdf"
+  external_url: ''
   indexing:
-    - 国内会议
+  - 国内会议
   funding:
-    - 国家社会科学基金重大项目(24&ZD323)
-    - 南京大学中国特色哲学社会科学自主知识体系建构“引领工程”重大研究专项(202430059)
-    - 江苏省研究生科研与实践创新计划项目(26CXJH0170)
+  - 国家社会科学基金重大项目(24&ZD323)
+  - 南京大学中国特色哲学社会科学自主知识体系建构“引领工程”重大研究专项(202430059)
+  - 江苏省研究生科研与实践创新计划项目(26CXJH0170)
   authors:
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: false
-      orcid: 0000-0002-2548-828X
-    - name_zh: 陈皓麟
-      name_en: Haolin Chen
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 董弘毅
-      name_en: Hongyi Dong
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 洪艺嘉
-      name_en: Yijia Hong
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 牛蕾晴
-      name_en: Leiqing Niu
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 叶继元
-      name_en: Jiyuan Ye
-      is_self: false
-      corresponding: true
-      orcid: ""
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: false
+    orcid: 0000-0002-2548-828X
+  - name_zh: 陈皓麟
+    name_en: Haolin Chen
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 董弘毅
+    name_en: Hongyi Dong
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 洪艺嘉
+    name_en: Yijia Hong
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 牛蕾晴
+    name_en: Leiqing Niu
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 叶继元
+    name_en: Jiyuan Ye
+    is_self: false
+    corresponding: true
+    orcid: ''
   keywords_zh:
-    - 评价性学术文本
-    - 评价对象
-    - 学术评价
-    - 本体构建
-    - 细粒度标引
-    - 学术评价数据集
-    - 大语言模型
-    - 智能体
+  - 评价性学术文本
+  - 评价对象
+  - 学术评价
+  - 本体构建
+  - 细粒度标引
+  - 学术评价数据集
+  - 大语言模型
+  - 智能体
   keywords_en:
-    - evaluative scholarly texts
-    - evaluation objects
-    - academic evaluation
-    - ontology construction
-    - fine-grained indexing
-    - academic evaluation dataset
-    - large language models
-    - intelligent agents
+  - evaluative scholarly texts
+  - evaluation objects
+  - academic evaluation
+  - ontology construction
+  - fine-grained indexing
+  - academic evaluation dataset
+  - large language models
+  - intelligent agents
   tldr_zh: 构建包含4个顶层类、14个二级类与59个三级类的学术评价对象本体及“候选发现—本体约束分类—领域审校”三阶段多智能体细粒度标引框架，实体级F1达87.34%，并建成覆盖13,906篇综述的评价对象数据集。
   tldr_en: Develops an academic evaluation object ontology (4 top-level, 14 second-level, and 59 third-level classes) and a three-stage multi-agent fine-grained indexing framework achieving 87.34% entity F1 across a dataset of 13,906 review articles.
   note_zh: |-
@@ -331,134 +331,134 @@
     - Organizers: China Society of Indexers, Party History and Literature Research Office of the CPC Zhejiang Provincial Committee, and Lishui University
     - Authors: Yu Zhu, Haolin Chen, Hongyi Dong, Yijia Hong, Leiqing Niu, and Jiyuan Ye (Corresponding Author)
     - Affiliation: School of Information Management, Nanjing University
-  citation_gbt_override: <b>朱禹</b>, 陈皓麟, 董弘毅, 等. 评价性学术文本的细粒度标引：多智能体协同框架与评价数据集构建[C]//2026年中国索引学会学术研讨会. 浙江丽水, 2026.
+  citation_gbt_override: "<b>朱禹</b>, 陈皓麟, 董弘毅, 等. 评价性学术文本的细粒度标引：多智能体协同框架与评价数据集构建[C]//2026年中国索引学会学术研讨会. 浙江丽水, 2026."
   citation_apa_override: "<b>Zhu, Y.</b>, Chen, H., Dong, H., Hong, Y., Niu, L., & Ye, J. (2026). <i>Fine-grained indexing of evaluative scholarly texts: A multi-agent collaborative framework and evaluation dataset construction</i> [Paper presentation]. 2026 Annual Academic Symposium of the China Society of Indexers, Lishui, Zhejiang, China."
-- slug: "2026-10-13"
-  date: "2026-10-13"
-  published_date: "2026-10-13"
-  uploaded_at: "2026-09-08"
-  updated_at: "2026-12-17"
+- slug: '2026-10-13'
+  date: '2026-10-13'
+  published_date: '2026-10-13'
+  uploaded_at: '2026-09-08'
+  updated_at: '2026-12-17'
   pub_type: paper-conference
   paper_lang: en
   status: not-presented
-  title_zh: "From Indexing Reviews to Indexing Evaluations: Ontology-Guided Construction of a Chinese Academic Review Index（未报告）"
-  title_en: "From Indexing Reviews to Indexing Evaluations: Ontology-Guided Construction of a Chinese Academic Review Index (Not Presented)"
+  title_zh: 'From Indexing Reviews to Indexing Evaluations: Ontology-Guided Construction of a Chinese Academic Review Index（未报告）'
+  title_en: 'From Indexing Reviews to Indexing Evaluations: Ontology-Guided Construction of a Chinese Academic Review Index (Not Presented)'
   venue_zh: JCDL 2026 Doctoral Consortium
   venue_en: JCDL 2026 Doctoral Consortium
-  volume: ""
-  issue: ""
-  pages: ""
-  doi: ""
+  volume: ''
+  issue: ''
+  pages: ''
+  doi: ''
   doi_exempt: true
-  pdf: /files/publications/2026-zhu-indexing-evaluations-chinese-review-index.pdf
-  external_url: ""
+  pdf: "/files/publications/2026-zhu-indexing-evaluations-chinese-review-index.pdf"
+  external_url: ''
   indexing:
-    - 国际会议
+  - 国际会议
   funding:
-    - 国家社会科学基金资助项目
-    - 江苏省研究生科研与实践创新计划项目(26CXJH0170)
+  - 国家社会科学基金资助项目
+  - 江苏省研究生科研与实践创新计划项目(26CXJH0170)
   authors:
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: false
-      orcid: 0000-0002-2548-828X
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: false
+    orcid: 0000-0002-2548-828X
   keywords_zh:
-    - 学术评述文献
-    - 评价本体
-    - 科研评价
-    - 知识组织
-    - 索引构建
+  - 学术评述文献
+  - 评价本体
+  - 科研评价
+  - 知识组织
+  - 索引构建
   keywords_en:
-    - scholarly review literature
-    - evaluation ontology
-    - research assessment
-    - knowledge organization
-    - index construction
+  - scholarly review literature
+  - evaluation ontology
+  - research assessment
+  - knowledge organization
+  - index construction
   tldr_zh: 构建“客体—维度—观点”三层学术评价本体及边界规则驱动的分阶段抽取流程，建成覆盖1900—2024年13,906篇评述的中国学术评述索引。
   tldr_en: Develops a three-layer evaluation ontology and staged extraction workflow to build the Chinese Academic Review Index spanning 13,906 reviews (1900–2024) and 263,898 disambiguated evaluation objects.
-  note_zh: ""
-  note_en: ""
+  note_zh: ''
+  note_en: ''
   citation_gbt_override: "<b>ZHU Y</b>. From indexing reviews to indexing evaluations: ontology-guided construction of a Chinese academic review index[C]//The 2026 ACM/IEEE Joint Conference on Digital Libraries (JCDL '26), Doctoral Consortium. New York: ACM, 2026."
   citation_apa_override: "<b>Zhu, Y.</b> (2026). From indexing reviews to indexing evaluations: Ontology-guided construction of a Chinese academic review index. In <i>The 2026 ACM/IEEE Joint Conference on Digital Libraries (JCDL '26), Doctoral Consortium</i>. ACM."
-- slug: "2026-09-01"
-  date: "2026-09-01"
-  published_date: "2026-08-30"
-  uploaded_at: "2026-09-01"
-  updated_at: "2026-12-17"
+- slug: '2026-09-01'
+  date: '2026-09-01'
+  published_date: '2026-08-30'
+  uploaded_at: '2026-09-01'
+  updated_at: '2026-12-17'
   pub_type: preprint
   paper_lang: en
   status: preprint
-  title_zh: "Ontology-Guided Multi-Agent Extraction of Evaluation Objects from Academic Review Texts: Evidence from Chinese Library and Information Science"
-  title_en: "Ontology-Guided Multi-Agent Extraction of Evaluation Objects from Academic Review Texts: Evidence from Chinese Library and Information Science"
+  title_zh: 'Ontology-Guided Multi-Agent Extraction of Evaluation Objects from Academic Review Texts: Evidence from Chinese Library and Information Science'
+  title_en: 'Ontology-Guided Multi-Agent Extraction of Evaluation Objects from Academic Review Texts: Evidence from Chinese Library and Information Science'
   venue_zh: 2026 ASIS&T METSTI
   venue_en: 2026 ASIS&T METSTI
-  volume: ""
-  issue: ""
-  pages: ""
+  volume: ''
+  issue: ''
+  pages: ''
   doi: 10.48550/arXiv.2608.29526
   doi_exempt: false
-  pdf: /files/publications/2026-chen-ontology-multi-agent-evaluation-objects.pdf
+  pdf: "/files/publications/2026-chen-ontology-multi-agent-evaluation-objects.pdf"
   external_url: https://doi.org/10.48550/arXiv.2608.29526
   indexing:
-    - 国际会议
+  - 国际会议
   funding:
-    - 国家社会科学基金资助项目
-    - 江苏省研究生科研与实践创新计划项目
+  - 国家社会科学基金资助项目
+  - 江苏省研究生科研与实践创新计划项目
   authors:
-    - name_zh: 陈皓麟
-      name_en: Haolin Chen
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 董弘毅
-      name_en: Hongyi Dong
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: true
-      orcid: 0000-0002-2548-828X
-    - name_zh: 洪艺嘉
-      name_en: Yijia Hong
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 牛蕾晴
-      name_en: Leiqing Niu
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 叶继元
-      name_en: Jiyuan Ye
-      is_self: false
-      corresponding: false
-      orcid: ""
+  - name_zh: 陈皓麟
+    name_en: Haolin Chen
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 董弘毅
+    name_en: Hongyi Dong
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: true
+    orcid: 0000-0002-2548-828X
+  - name_zh: 洪艺嘉
+    name_en: Yijia Hong
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 牛蕾晴
+    name_en: Leiqing Niu
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 叶继元
+    name_en: Jiyuan Ye
+    is_self: false
+    corresponding: false
+    orcid: ''
   keywords_zh:
-    - 学术评述文本
-    - 评价客体抽取
-    - 本体
-    - 多智能体系统
-    - 图书情报学
+  - 学术评述文本
+  - 评价客体抽取
+  - 本体
+  - 多智能体系统
+  - 图书情报学
   keywords_en:
-    - Scholarly Review Texts
-    - Evaluation Object Extraction
-    - Ontology
-    - Multi-Agent Systems
-    - Library and Information Science
+  - Scholarly Review Texts
+  - Evaluation Object Extraction
+  - Ontology
+  - Multi-Agent Systems
+  - Library and Information Science
   tldr_zh: 提出本体引导的多智能体学术评价客体抽取框架，结合候选发现、本体约束分类与领域审校，在图情评述语料上实体F1达87.34%、严格类型F1达79.78%。
   tldr_en: Proposes an ontology-guided multi-agent framework for extracting evaluation objects from scholarly review texts, achieving 87.34% entity F1 and 79.78% strict typed F1.
-  note_zh: ""
-  note_en: ""
-  citation_gbt_override: "CHEN H, DONG H, <b>ZHU Y*</b>, et al. Ontology-guided multi-agent extraction of evaluation objects from academic review texts: evidence from Chinese library and information science[EB/OL]. (2026-08-30)[2026-09-01]. https://doi.org/10.48550/arXiv.2608.29526."
-  citation_apa_override: "Chen, H., Dong, H., <b>Zhu, Y.*</b>, Hong, Y., Niu, L., & Ye, J. (2026). <i>Ontology-guided multi-agent extraction of evaluation objects from academic review texts: Evidence from Chinese library and information science</i> (arXiv:2608.29526). arXiv. https://doi.org/10.48550/arXiv.2608.29526"
-- slug: "2026-04-02"
-  date: "2026-04-02"
+  note_zh: ''
+  note_en: ''
+  citation_gbt_override: 'CHEN H, DONG H, <b>ZHU Y*</b>, et al. Ontology-guided multi-agent extraction of evaluation objects from academic review texts: evidence from Chinese library and information science[EB/OL]. (2026-08-30)[2026-09-01]. https://doi.org/10.48550/arXiv.2608.29526.'
+  citation_apa_override: 'Chen, H., Dong, H., <b>Zhu, Y.*</b>, Hong, Y., Niu, L., & Ye, J. (2026). <i>Ontology-guided multi-agent extraction of evaluation objects from academic review texts: Evidence from Chinese library and information science</i> (arXiv:2608.29526). arXiv. https://doi.org/10.48550/arXiv.2608.29526'
+- slug: '2026-04-02'
+  date: '2026-04-02'
   published_date: 2026-07
-  uploaded_at: "2026-04-02"
-  updated_at: "2026-12-17"
+  uploaded_at: '2026-04-02'
+  updated_at: '2026-12-17'
   pub_type: journal-article
   paper_lang: en
   status: published
@@ -466,122 +466,122 @@
   title_en: Does Language Bias GenAI Academic Evaluation in Humanities and Social Sciences? A Mixed-Methods Study Based on Chinese-Language HSS Papers
   venue_zh: Journal of the Association for Information Science and Technology
   venue_en: Journal of the Association for Information Science and Technology
-  volume: "77"
-  issue: "7"
+  volume: '77'
+  issue: '7'
   pages: 940-958
   doi: 10.1002/asi.70079
   doi_exempt: false
-  pdf: /files/publications/2026-zhu-language-bias-genai-academic-evaluation.pdf
-  external_url: ""
+  pdf: "/files/publications/2026-zhu-language-bias-genai-academic-evaluation.pdf"
+  external_url: ''
   indexing:
-    - SSCI Q1
-    - SCIE Q1
+  - SSCI Q1
+  - SCIE Q1
   funding:
-    - 国家社会科学基金重大项目(24&ZD323)
-    - 江苏省研究生科研与实践创新计划项目(KYCX25_0130)
+  - 国家社会科学基金重大项目(24&ZD323)
+  - 江苏省研究生科研与实践创新计划项目(KYCX25_0130)
   authors:
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: true
-      orcid: 0000-0002-2548-828X
-    - name_zh: 贾毓洁
-      name_en: Yujie Jia
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 朱雨萌
-      name_en: Yumeng Zhu
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 叶继元
-      name_en: Jiyuan Ye
-      is_self: false
-      corresponding: false
-      orcid: ""
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: true
+    orcid: 0000-0002-2548-828X
+  - name_zh: 贾毓洁
+    name_en: Yujie Jia
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 朱雨萌
+    name_en: Yumeng Zhu
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 叶继元
+    name_en: Jiyuan Ye
+    is_self: false
+    corresponding: false
+    orcid: ''
   keywords_zh:
-    - 生成式人工智能
-    - 语言偏见
-    - 人文社会科学
-    - 学术评价
-    - 混合方法
+  - 生成式人工智能
+  - 语言偏见
+  - 人文社会科学
+  - 学术评价
+  - 混合方法
   keywords_en:
-    - generative AI
-    - language bias
-    - humanities and social sciences
-    - academic evaluation
-    - mixed-methods
+  - generative AI
+  - language bias
+  - humanities and social sciences
+  - academic evaluation
+  - mixed-methods
   tldr_zh: 对23个学科1150篇中文社科论文的中英文对照实验发现，GenAI评价存在双向且依赖模型的语言偏见：GPT-4o偏向英文（d=1.10），DeepSeek-V3偏向中文（d=0.87）。
-  tldr_en: "A within-subjects study of 1,150 HSS papers across 23 disciplines reveals bidirectional, model-dependent language bias in GenAI evaluation: GPT-4o favors English (d = 1.10), while DeepSeek-V3 favors Chinese (d = 0.87)."
-  note_zh: ""
-  note_en: ""
-  citation_gbt_override: ""
-  citation_apa_override: ""
-- slug: "2026-03-24"
-  date: "2026-03-24"
+  tldr_en: 'A within-subjects study of 1,150 HSS papers across 23 disciplines reveals bidirectional, model-dependent language bias in GenAI evaluation: GPT-4o favors English (d = 1.10), while DeepSeek-V3 favors Chinese (d = 0.87).'
+  note_zh: ''
+  note_en: ''
+  citation_gbt_override: ''
+  citation_apa_override: ''
+- slug: '2026-03-24'
+  date: '2026-03-24'
   published_date: 2026-07
-  uploaded_at: "2026-03-31"
-  updated_at: "2026-12-17"
+  uploaded_at: '2026-03-31'
+  updated_at: '2026-12-17'
   pub_type: journal-article
   paper_lang: zh
   status: published
   title_zh: 数智时代的中国索引学：流变、趋向与展望
-  title_en: "Chinese Index Studies in the Digital Intelligence Era: Evolution, Trends, and Prospects"
+  title_en: 'Chinese Index Studies in the Digital Intelligence Era: Evolution, Trends, and Prospects'
   venue_zh: 图书馆论坛
   venue_en: Library Tribune
-  volume: "46"
-  issue: "7"
+  volume: '46'
+  issue: '7'
   pages: 25-37
-  doi: ""
+  doi: ''
   doi_exempt: true
-  pdf: /files/publications/2026-zhu-chinese-index-studies-digital-intelligence.pdf
-  external_url: ""
+  pdf: "/files/publications/2026-zhu-chinese-index-studies-digital-intelligence.pdf"
+  external_url: ''
   indexing:
-    - CSSCI
+  - CSSCI
   funding:
-    - 国家社会科学基金重大项目(24&ZD323)
-    - 南京大学中国特色哲学社会科学自主知识体系建构“引领工程”重大研究专项(202430059)
-    - 江苏省研究生科研与实践创新计划项目(KYCX25_0130)
+  - 国家社会科学基金重大项目(24&ZD323)
+  - 南京大学中国特色哲学社会科学自主知识体系建构“引领工程”重大研究专项(202430059)
+  - 江苏省研究生科研与实践创新计划项目(KYCX25_0130)
   authors:
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: false
-      orcid: 0000-0002-2548-828X
-    - name_zh: 朱雨萌
-      name_en: Yumeng Zhu
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 叶继元
-      name_en: Jiyuan Ye
-      is_self: false
-      corresponding: false
-      orcid: ""
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: false
+    orcid: 0000-0002-2548-828X
+  - name_zh: 朱雨萌
+    name_en: Yumeng Zhu
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 叶继元
+    name_en: Jiyuan Ye
+    is_self: false
+    corresponding: false
+    orcid: ''
   keywords_zh:
-    - 索引
-    - 索引学
-    - 数智时代
-    - 知识体系
-    - 学科建设
+  - 索引
+  - 索引学
+  - 数智时代
+  - 知识体系
+  - 学科建设
   keywords_en:
-    - index
-    - index studies
-    - digital intelligence era
-    - knowledge system
-    - disciplinary construction
+  - index
+  - index studies
+  - digital intelligence era
+  - knowledge system
+  - disciplinary construction
   tldr_zh: 结合2014—2024年文献计量与BERTopic主题建模，提炼数智时代中国索引学智能化、垂直化、学术化、科学化四大趋向与四对核心矛盾。
   tldr_en: Combines bibliometrics and BERTopic modeling (2014–2024) to identify four developmental trends and four core tensions in Chinese index studies in the digital intelligence era.
-  note_zh: ""
-  note_en: ""
-  citation_gbt_override: ""
-  citation_apa_override: ""
-- slug: "2026-02-19"
-  date: "2026-02-19"
-  published_date: "2026-02-19"
-  uploaded_at: "2026-02-19"
-  updated_at: "2026-12-17"
+  note_zh: ''
+  note_en: ''
+  citation_gbt_override: ''
+  citation_apa_override: ''
+- slug: '2026-02-19'
+  date: '2026-02-19'
+  published_date: '2026-02-19'
+  uploaded_at: '2026-02-19'
+  updated_at: '2026-12-17'
   pub_type: journal-article
   paper_lang: en
   status: published
@@ -589,65 +589,65 @@
   title_en: Can Generative AI Effectively Perform Quality Evaluation within Social Sciences? A Case Study in Library and Information Science
   venue_zh: Scientometrics
   venue_en: Scientometrics
-  volume: "131"
-  issue: ""
+  volume: '131'
+  issue: ''
   pages: 8759-8779
   doi: 10.1007/s11192-026-05570-9
   doi_exempt: false
-  pdf: /files/publications/2026-zhu-genai-quality-evaluation-social-sciences.pdf
+  pdf: "/files/publications/2026-zhu-genai-quality-evaluation-social-sciences.pdf"
   external_url: https://rdcu.be/e4Fad
   indexing:
-    - SSCI Q1
-    - SCIE Q1
+  - SSCI Q1
+  - SCIE Q1
   funding:
-    - 国家社会科学基金重大项目(24&ZD323)
-    - 江苏省研究生科研与实践创新计划项目(KYCX25_0130)
+  - 国家社会科学基金重大项目(24&ZD323)
+  - 江苏省研究生科研与实践创新计划项目(KYCX25_0130)
   authors:
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: false
-      orcid: 0000-0002-2548-828X
-    - name_zh: Robin Haunschild
-      name_en: Robin Haunschild
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 叶继元
-      name_en: Jiyuan Ye
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 谢欢
-      name_en: Huan Xie
-      is_self: false
-      corresponding: false
-      orcid: ""
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: false
+    orcid: 0000-0002-2548-828X
+  - name_zh: Robin Haunschild
+    name_en: Robin Haunschild
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 叶继元
+    name_en: Jiyuan Ye
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 谢欢
+    name_en: Huan Xie
+    is_self: false
+    corresponding: false
+    orcid: ''
   keywords_zh:
-    - 社会科学学术评价
-    - 研究质量评价
-    - 学术评价
-    - 生成式人工智能
-    - ChatGPT
-    - DeepSeek
+  - 社会科学学术评价
+  - 研究质量评价
+  - 学术评价
+  - 生成式人工智能
+  - ChatGPT
+  - DeepSeek
   keywords_en:
-    - Academic evaluation in social sciences
-    - Research quality evaluation
-    - Academic evaluation
-    - Generative AI
-    - ChatGPT
-    - DeepSeek
+  - Academic evaluation in social sciences
+  - Research quality evaluation
+  - Academic evaluation
+  - Generative AI
+  - ChatGPT
+  - DeepSeek
   tldr_zh: 基于GPT-4o与DeepSeek-V3在图书情报学高质量论文中开展研究质量评价，发现生成式AI评分与被引及下载量呈有限正相关，且偏好技术与方法导向表达、相对低估高理论抽象与强社会语境研究。
   tldr_en: Evaluates GPT-4o and DeepSeek-V3 for research quality assessment in library and information science, finding positive yet limited correlations with citations and downloads alongside preferences for technical/methodological framing over high theoretical abstraction.
-  note_zh: ""
-  note_en: ""
-  citation_gbt_override: ""
-  citation_apa_override: ""
-- slug: "2026-01-30"
-  date: "2026-01-30"
+  note_zh: ''
+  note_en: ''
+  citation_gbt_override: ''
+  citation_apa_override: ''
+- slug: '2026-01-30'
+  date: '2026-01-30'
   published_date: 2026-05
-  uploaded_at: "2026-02-06"
-  updated_at: "2026-12-17"
+  uploaded_at: '2026-02-06'
+  updated_at: '2026-12-17'
   pub_type: journal-article
   paper_lang: en
   status: published
@@ -655,56 +655,56 @@
   title_en: How Does Information Resource Value of AI-Generated Content Emerge? An Exploratory Study from the User Evaluation Perspective
   venue_zh: Journal of the Association for Information Science and Technology
   venue_en: Journal of the Association for Information Science and Technology
-  volume: "77"
-  issue: "5"
+  volume: '77'
+  issue: '5'
   pages: 747-764
   doi: 10.1002/asi.70061
   doi_exempt: false
-  pdf: /files/publications/2026-zhu-information-resource-value-aigc-emerge.pdf
-  external_url: ""
+  pdf: "/files/publications/2026-zhu-information-resource-value-aigc-emerge.pdf"
+  external_url: ''
   indexing:
-    - SSCI Q1
-    - SCIE Q1
+  - SSCI Q1
+  - SCIE Q1
   funding:
-    - 国家社会科学基金重大项目(24&ZD323)
-    - 江苏省研究生科研与实践创新计划项目(KYCX25_0130)
+  - 国家社会科学基金重大项目(24&ZD323)
+  - 江苏省研究生科研与实践创新计划项目(KYCX25_0130)
   authors:
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: true
-      orcid: 0000-0002-2548-828X
-    - name_zh: 李晨雨
-      name_en: Chenyu Li
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 叶继元
-      name_en: Jiyuan Ye
-      is_self: false
-      corresponding: false
-      orcid: ""
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: true
+    orcid: 0000-0002-2548-828X
+  - name_zh: 李晨雨
+    name_en: Chenyu Li
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 叶继元
+    name_en: Jiyuan Ye
+    is_self: false
+    corresponding: false
+    orcid: ''
   keywords_zh:
-    - 人工智能生成内容
-    - 信息资源价值
-    - 用户评价
-    - 增值框架
+  - 人工智能生成内容
+  - 信息资源价值
+  - 用户评价
+  - 增值框架
   keywords_en:
-    - AI-generated content
-    - information resource value
-    - user evaluation
-    - value-added framework
+  - AI-generated content
+  - information resource value
+  - user evaluation
+  - value-added framework
   tldr_zh: 基于22位资深AIGC用户深度访谈提出AIGC价值增值框架，揭示价值暴露、形成、锚定与实现四个用户—AIGC交互阶段。
-  tldr_en: "Based on in-depth interviews with 22 experienced users, this study proposes the AIGC-Value-Added Framework comprising four interaction phases: value exposure, forming, anchoring, and realization."
-  note_zh: ""
-  note_en: ""
-  citation_gbt_override: ""
-  citation_apa_override: ""
-- slug: "2025-11-25"
-  date: "2025-11-25"
+  tldr_en: 'Based on in-depth interviews with 22 experienced users, this study proposes the AIGC-Value-Added Framework comprising four interaction phases: value exposure, forming, anchoring, and realization.'
+  note_zh: ''
+  note_en: ''
+  citation_gbt_override: ''
+  citation_apa_override: ''
+- slug: '2025-11-25'
+  date: '2025-11-25'
   published_date: 2025-11
-  uploaded_at: "2025-12-10"
-  updated_at: "2026-12-17"
+  uploaded_at: '2025-12-10'
+  updated_at: '2026-12-17'
   pub_type: journal-article
   paper_lang: zh
   status: published
@@ -712,165 +712,175 @@
   title_en: Implications of OCLC for Institutional and Mechanism Reform of China's Document and Information Resources Guarantee System
   venue_zh: 图书馆学研究
   venue_en: Research on Library Science
-  volume: ""
-  issue: "11"
+  volume: ''
+  issue: '11'
   pages: 36-47
   doi: 10.15941/j.cnki.issn1001-0424.2025.11.001
   doi_exempt: false
-  pdf: /files/publications/2025-jia-oclc-reform-document-guarantee-system.pdf
-  external_url: ""
+  pdf: "/files/publications/2025-jia-oclc-reform-document-guarantee-system.pdf"
+  external_url: ''
   indexing:
-    - CSSCI
+  - CSSCI
   funding:
-    - 国家社会科学基金重大项目(19ZDA346)
-    - 国家社会科学基金重大项目(24&ZD323)
-    - 南京大学中国特色哲学社会科学自主知识体系建构“引领工程”重大研究专项(202430059)
+  - 国家社会科学基金重大项目(19ZDA346)
+  - 国家社会科学基金重大项目(24&ZD323)
+  - 南京大学中国特色哲学社会科学自主知识体系建构“引领工程”重大研究专项(202430059)
   authors:
-    - name_zh: 贾毓洁
-      name_en: Yujie Jia
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 叶继元
-      name_en: Jiyuan Ye
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: false
-      orcid: 0000-0002-2548-828X
+  - name_zh: 贾毓洁
+    name_en: Yujie Jia
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 叶继元
+    name_en: Jiyuan Ye
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: false
+    orcid: 0000-0002-2548-828X
   keywords_zh:
-    - 联机计算机图书馆中心
-    - 文献信息资源
-    - 保障体系重构
-    - 体制机制改革
+  - 联机计算机图书馆中心
+  - 文献信息资源
+  - 保障体系重构
+  - 体制机制改革
   keywords_en:
-    - OCLC
-    - document information resource
-    - guarantee system reconstruction
-    - system and mechanism reform
+  - OCLC
+  - document information resource
+  - guarantee system reconstruction
+  - system and mechanism reform
   tldr_zh: 结合SWOT分析与CALIS/NSTL/CASHL案例研究，提出借鉴OCLC非营利与联盟合作经验重构我国文献信息资源保障体系的体制机制路径。
   tldr_en: Using SWOT and case studies of CALIS, NSTL, and CASHL, this study draws on OCLC's non-profit consortial model to inform reforms in China's document and information resources guarantee system.
-  note_zh: ""
-  note_en: ""
-  citation_gbt_override: ""
-  citation_apa_override: ""
-- slug: "2025-11-14"
-  date: "2025-11-14"
+  note_zh: ''
+  note_en: ''
+  citation_gbt_override: ''
+  citation_apa_override: ''
+- slug: '2025-11-14'
+  date: '2025-11-14'
   published_date: 2025-11
-  uploaded_at: "2025-06-15"
-  updated_at: "2026-12-17"
+  uploaded_at: '2025-06-15'
+  updated_at: '2026-12-17'
   pub_type: paper-conference
   paper_lang: en
   status: published
-  title_zh: "LISGPT: Research on the Construction of a Library and Information Science Academic LLM Based on the Boundary Knowledge Enhance Framework"
-  title_en: "LISGPT: Research on the Construction of a Library and Information Science Academic LLM Based on the Boundary Knowledge Enhance Framework"
+  title_zh: 'LISGPT: Research on the Construction of a Library and Information Science Academic LLM Based on the Boundary Knowledge Enhance Framework'
+  title_en: 'LISGPT: Research on the Construction of a Library and Information Science Academic LLM Based on the Boundary Knowledge Enhance Framework'
   venue_zh: 2025 ASIS&T Annual Meeting
   venue_en: 2025 ASIS&T Annual Meeting
-  volume: "62"
-  issue: "1"
+  volume: '62'
+  issue: '1'
   pages: 848-859
-  doi: ""
+  doi: ''
   doi_exempt: false
-  pdf: /files/publications/2025-zhu-lisgpt-academic-llm-boundary-knowledge.pdf
-  external_url: ""
+  pdf: "/files/publications/2025-zhu-lisgpt-academic-llm-boundary-knowledge.pdf"
+  external_url: ''
   indexing:
-    - 国际会议
+  - 国际会议
   funding:
-    - 国家社会科学基金重大项目(24&ZD323)
-    - 江苏省研究生科研与实践创新计划项目(KYCX25_0130)
+  - 国家社会科学基金重大项目(24&ZD323)
+  - 江苏省研究生科研与实践创新计划项目(KYCX25_0130)
   authors:
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: true
-      orcid: 0000-0002-2548-828X
-    - name_zh: 段永康
-      name_en: Yongkang Duan
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 胡恒嘉
-      name_en: Hengjia Hu
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 靳健
-      name_en: Jian Jin
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 叶继元
-      name_en: Jiyuan Ye
-      is_self: false
-      corresponding: false
-      orcid: ""
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: true
+    orcid: 0000-0002-2548-828X
+  - name_zh: 段永康
+    name_en: Yongkang Duan
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 胡恒嘉
+    name_en: Hengjia Hu
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 靳健
+    name_en: Jian Jin
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 叶继元
+    name_en: Jiyuan Ye
+    is_self: false
+    corresponding: false
+    orcid: ''
   keywords_zh:
-    - LISGPT
-    - 学术大语言模型
-    - 图书情报学
-    - 边界知识增强
+  - LISGPT
+  - 学术大语言模型
+  - 图书情报学
+  - 边界知识增强
   keywords_en:
-    - LISGPT
-    - Academic Large Language Model
-    - Large Language Model
-    - Library and Information Science
-    - Boundary Knowledge Enhance
+  - LISGPT
+  - Academic Large Language Model
+  - Large Language Model
+  - Library and Information Science
+  - Boundary Knowledge Enhance
   tldr_zh: 提出边界知识增强框架（BKE）与DBKO训练方法，基于27.6万条图情专业问答数据构建LISGPT，在文献关键词预测等任务上优于主流商业模型。
   tldr_en: Introduces the Boundary Knowledge Enhance (BKE) framework and DBKO training on 276,083 LIS QA pairs to build LISGPT, outperforming commercial baselines in keyword prediction (F1 = 0.3973).
-  note_zh: ""
-  note_en: ""
+  note_zh: ''
+  note_en: ''
   citation_gbt_override: "<b>ZHU Y*</b>, DUAN Y, HU H, et al. LISGPT: research on the construction of a library and information science academic LLM based on the boundary knowledge enhance framework[J]. Proceedings of the Association for Information Science and Technology, 2025, 62(1): 848-859."
   citation_apa_override: "<b>Zhu, Y.*</b>, Duan, Y., Hu, H., Jin, J., & Ye, J. (2025). LISGPT: Research on the construction of a library and information science academic LLM based on the boundary knowledge enhance framework. <i>Proceedings of the Association for Information Science and Technology, 62</i>(1), 848–859."
-- slug: "2025-09-05"
-  date: "2025-09-05"
-  published_date: "2025-09-05"
-  uploaded_at: "2025-06-03"
-  updated_at: "2026-12-17"
+- slug: '2025-09-05'
+  date: '2025-09-05'
+  published_date: '2025-09-05'
+  uploaded_at: '2025-06-03'
+  updated_at: '2026-12-17'
   pub_type: paper-conference
   paper_lang: en
   status: published
-  title_zh: "Beyond the Binary: The System of All-round Evaluation of Research and Its Practices in China"
-  title_en: "Beyond the Binary: The System of All-round Evaluation of Research and Its Practices in China"
+  title_zh: 'Beyond the Binary: The System of All-round Evaluation of Research and Its Practices in China'
+  title_en: 'Beyond the Binary: The System of All-round Evaluation of Research and Its Practices in China'
   venue_zh: STI-ENID 2025
   venue_en: STI-ENID 2025
-  volume: ""
-  issue: ""
-  pages: ""
-  doi: ""
+  volume: ''
+  issue: ''
+  pages: ''
+  doi: ''
   doi_exempt: false
-  pdf: /files/publications/2025-zhu-beyond-binary-system-all-round.pdf
-  external_url: 10.48550/arXiv.2509.08546 Focus to learn more
+  pdf: "/files/publications/2025-zhu-beyond-binary-system-all-round.pdf"
+  external_url: https://doi.org/10.48550/arXiv.2509.08546
   indexing:
-    - 国际会议
+  - 国际会议
   funding:
-    - 国家社会科学基金重大项目(24&ZD323)
+  - 国家社会科学基金重大项目(24&ZD323)
   authors:
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: true
-      orcid: 0000-0002-2548-828X
-    - name_zh: 叶继元
-      name_en: Jiyuan Ye
-      is_self: false
-      corresponding: false
-      orcid: ""
-  keywords_zh: []
-  keywords_en: []
-  tldr_zh: ""
-  tldr_en: ""
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: true
+    orcid: 0000-0002-2548-828X
+  - name_zh: 叶继元
+    name_en: Jiyuan Ye
+    is_self: false
+    corresponding: false
+    orcid: ''
+  keywords_zh:
+  - 学术评价
+  - 全评价体系
+  - 定性与定量评价
+  - 科研评价改革
+  - 中国实践
+  keywords_en:
+  - research evaluation
+  - System of All-round Evaluation of Research (SAER)
+  - qualitative and quantitative evaluation
+  - research assessment reform
+  - China
+  tldr_zh: 梳理科研评价中定性与定量方法的二元对立困境，系统介绍融合形式评价、内容评价与效用评价三大维度及六大要素的学术“全评价”体系（SAER）及其中国实践。
+  tldr_en: Reviews the qualitative-quantitative binary in research assessment and introduces China's System of All-round Evaluation of Research (SAER), integrating form, content, and utility dimensions with six evaluation elements.
   note_zh: "[了解会议](https://www.stienid2025.org/)"
   note_en: "[About the conference](https://www.stienid2025.org/)"
-  citation_gbt_override: ""
-  citation_apa_override: ""
-- slug: "2025-08-23"
-  date: "2025-08-23"
+  citation_gbt_override: ''
+  citation_apa_override: ''
+- slug: '2025-08-23'
+  date: '2025-08-23'
   published_date: 2026-01
-  uploaded_at: "2025-08-23"
-  updated_at: "2026-12-17"
+  uploaded_at: '2025-08-23'
+  updated_at: '2026-12-17'
   pub_type: journal-article
   paper_lang: en
   status: published
@@ -878,121 +888,126 @@
   title_en: A Quasi-Experimental Analysis of Capabilities and Limitations of Generative AI in Academic Content Evaluation in Social Sciences
   venue_zh: Information Processing & Management
   venue_en: Information Processing & Management
-  volume: "63"
-  issue: "1"
-  pages: "104365"
+  volume: '63'
+  issue: '1'
+  pages: '104365'
   doi: 10.1016/j.ipm.2025.104365
   doi_exempt: false
-  pdf: /files/publications/2026-zhu-capabilities-limitations-genai-content-eval.pdf
-  external_url: ""
+  pdf: "/files/publications/2026-zhu-capabilities-limitations-genai-content-eval.pdf"
+  external_url: ''
   indexing:
-    - SSCI Q1
-    - SCIE Q1
+  - SSCI Q1
+  - SCIE Q1
   funding:
-    - 国家社会科学基金重大项目(24&ZD323)
-    - 江苏省研究生科研与实践创新计划项目(KYCX25_0130)
+  - 国家社会科学基金重大项目(24&ZD323)
+  - 江苏省研究生科研与实践创新计划项目(KYCX25_0130)
   authors:
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: false
-      orcid: 0000-0002-2548-828X
-    - name_zh: 陆泳溶
-      name_en: Yongrong Lu
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 谢欢
-      name_en: Huan Xie
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 叶继元
-      name_en: Jiyuan Ye
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 陈铭
-      name_en: Ming Chen
-      is_self: false
-      corresponding: false
-      orcid: ""
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: false
+    orcid: 0000-0002-2548-828X
+  - name_zh: 陆泳溶
+    name_en: Yongrong Lu
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 谢欢
+    name_en: Huan Xie
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 叶继元
+    name_en: Jiyuan Ye
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 陈铭
+    name_en: Ming Chen
+    is_self: false
+    corresponding: false
+    orcid: ''
   keywords_zh:
-    - 社会科学学术评价
-    - 学术内容评价
-    - 生成式人工智能
-    - 准实验
-    - SSS-ACE模型
+  - 社会科学学术评价
+  - 学术内容评价
+  - 生成式人工智能
+  - 准实验
+  - SSS-ACE模型
   keywords_en:
-    - Academic evaluation in social sciences
-    - Academic content evaluation
-    - Academic evaluation
-    - Generative AI
-    - ChatGPT
-    - SSS-ACE model
+  - Academic evaluation in social sciences
+  - Academic content evaluation
+  - Academic evaluation
+  - Generative AI
+  - ChatGPT
+  - SSS-ACE model
   tldr_zh: 基于600篇社科学术文本与8种主流大模型的准实验发现，生成式AI有助于提升初筛效率，但总分可靠性不足（准确率66.35%）且模型间存在显著差异。
   tldr_en: A quasi-experiment across 600 social science texts and 8 LLMs shows generative AI aids preliminary evaluation efficiency, yet total scores remain unreliable (66.35% precision) with significant inter-model inconsistency.
-  note_zh: ""
-  note_en: ""
+  note_zh: ''
+  note_en: ''
   citation_gbt_override: "<b>ZHU Y</b>, LU Y, XIE H, et al. A quasi-experimental analysis of capabilities and limitations of generative AI in academic content evaluation in social sciences[J]. Information Processing & Management, 2026, 63(1): 104365."
-  citation_apa_override: <b>Zhu, Y.</b>, Lu, Y., Xie, H., Ye, J., & Chen, M. (2026). A quasi-experimental analysis of capabilities and limitations of generative AI in academic content evaluation in social sciences. <i>Information Processing & Management, 63</i>(1), Article 104365.
-- slug: "2025-06-26"
-  date: "2025-06-26"
+  citation_apa_override: "<b>Zhu, Y.</b>, Lu, Y., Xie, H., Ye, J., & Chen, M. (2026). A quasi-experimental analysis of capabilities and limitations of generative AI in academic content evaluation in social sciences. <i>Information Processing & Management, 63</i>(1), Article 104365."
+- slug: '2025-06-26'
+  date: '2025-06-26'
   published_date: 2025-06
-  uploaded_at: "2025-07-01"
-  updated_at: "2026-12-17"
+  uploaded_at: '2025-07-01'
+  updated_at: '2026-12-17'
   pub_type: journal-article
   paper_lang: zh
   status: published
   title_zh: 数智时代构建中国特色学术评价体系的机遇与挑战——中国特色、智能学术评价及其治理问题再思考
-  title_en: "Opportunities and Challenges in Building a Chinese-Style Research Evaluation System in the Digital Intelligence Era: Rethinking Chinese Characteristics, Intelligent Research Evaluation, and Governance"
+  title_en: 'Opportunities and Challenges in Building a Chinese-Style Research Evaluation System in the Digital Intelligence Era: Rethinking Chinese Characteristics, Intelligent Research Evaluation, and Governance'
   venue_zh: 中国编辑
   venue_en: Chinese Editors Journal
-  volume: ""
-  issue: "6"
+  volume: ''
+  issue: '6'
   pages: 16-20
-  doi: ""
+  doi: ''
   doi_exempt: false
-  pdf: /files/publications/2025-ye-chinese-style-research-evaluation-system.pdf
-  external_url: ""
+  pdf: "/files/publications/2025-ye-chinese-style-research-evaluation-system.pdf"
+  external_url: ''
   indexing:
-    - CSSCI
+  - CSSCI
   funding:
-    - 国家社会科学基金重大项目(24&ZD323)
+  - 国家社会科学基金重大项目(24&ZD323)
   authors:
-    - name_zh: 叶继元
-      name_en: Jiyuan Ye
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 贾毓洁
-      name_en: Yujie Jia
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: false
-      orcid: 0000-0002-2548-828X
+  - name_zh: 叶继元
+    name_en: Jiyuan Ye
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 贾毓洁
+    name_en: Yujie Jia
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: false
+    orcid: 0000-0002-2548-828X
   keywords_zh:
-    - 中国特色哲学社会科学
-    - 学术评价
-    - 数据伦理
-    - 智能评价
-    - 评价体系
-  keywords_en: []
+  - 中国特色哲学社会科学
+  - 学术评价
+  - 数据伦理
+  - 智能评价
+  - 评价体系
+  keywords_en:
+  - philosophy and social sciences with Chinese characteristics
+  - academic evaluation
+  - data ethics
+  - intelligent evaluation
+  - evaluation system
   tldr_zh: 系统梳理中国特色、智能学术评价及其治理研讨会专家观点，明确“解决中国问题、凝练自主知识、再与他者交流”及AI赋能评价路径。
   tldr_en: Synthesizes expert perspectives on building a Chinese-style, AI-enabled research evaluation system and highlights governance challenges in globalization, AI risk, and data ethics.
-  note_zh: ""
-  note_en: ""
-  citation_gbt_override: ""
-  citation_apa_override: ""
-- slug: "2025-02-07"
-  date: "2025-02-07"
+  note_zh: ''
+  note_en: ''
+  citation_gbt_override: ''
+  citation_apa_override: ''
+- slug: '2025-02-07'
+  date: '2025-02-07'
   published_date: 2025-11
-  uploaded_at: "2025-02-08"
-  updated_at: "2026-12-17"
+  uploaded_at: '2025-02-08'
+  updated_at: '2026-12-17'
   pub_type: journal-article
   paper_lang: zh
   status: published
@@ -1000,152 +1015,168 @@
   title_en: Analysis of the Discrete Distribution Patterns of AI-Generated Content Based on the Zipf-Mandelbrot Law
   venue_zh: 现代情报
   venue_en: Journal of Modern Information
-  volume: "45"
-  issue: "11"
+  volume: '45'
+  issue: '11'
   pages: 167-177
   doi: 10.3969/j.issn.1008-0821.2025.11.015
   doi_exempt: false
-  pdf: /files/publications/2025-zhu-discrete-distribution-aigc-zipf-mandelbrot.pdf
-  external_url: ""
+  pdf: "/files/publications/2025-zhu-discrete-distribution-aigc-zipf-mandelbrot.pdf"
+  external_url: ''
   indexing:
-    - CSSCI
+  - CSSCI
   funding:
-    - 国家社会科学基金重大项目(24&ZD323)
-    - 江苏省研究生科研与实践创新计划项目(KYCX25_0130)
+  - 国家社会科学基金重大项目(24&ZD323)
+  - 江苏省研究生科研与实践创新计划项目(KYCX25_0130)
   authors:
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: false
-      orcid: 0000-0002-2548-828X
-    - name_zh: 蔡凌晨
-      name_en: Lingchen Cai
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 陆泳溶
-      name_en: Yongrong Lu
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 张逸勤
-      name_en: Yiqin Zhang
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 叶继元
-      name_en: Jiyuan Ye
-      is_self: false
-      corresponding: true
-      orcid: ""
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: false
+    orcid: 0000-0002-2548-828X
+  - name_zh: 蔡凌晨
+    name_en: Lingchen Cai
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 陆泳溶
+    name_en: Yongrong Lu
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 张逸勤
+    name_en: Yiqin Zhang
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 叶继元
+    name_en: Jiyuan Ye
+    is_self: false
+    corresponding: true
+    orcid: ''
   keywords_zh:
-    - 人工智能生成内容
-    - 生成式人工智能
-    - 信息分布
-    - 齐夫定律
-    - Zipf-Mandelbrot定律
+  - 人工智能生成内容
+  - 生成式人工智能
+  - 信息分布
+  - 齐夫定律
+  - Zipf-Mandelbrot定律
   keywords_en:
-    - artificial intelligence generated-content
-    - generative artificial intelligence
-    - information distribution
-    - Zipf's law
-    - Zipf-Mandelbrot's law
+  - artificial intelligence generated-content
+  - generative artificial intelligence
+  - information distribution
+  - Zipf's law
+  - Zipf-Mandelbrot's law
   tldr_zh: 对比AIGC与15种人类自然语料证实AIGC离散分布符合“最省力法则”，且不同大模型的Zipf-Mandelbrot参数具有模型性能评估潜力。
   tldr_en: Comparing AIGC against 15 human corpora shows AIGC follows the Zipf-Mandelbrot principle of least effort, with model-specific parameters offering potential for LLM evaluation.
-  note_zh: ""
-  note_en: ""
-  citation_gbt_override: ""
-  citation_apa_override: ""
-- slug: "2024-12-28"
-  date: "2024-12-28"
+  note_zh: ''
+  note_en: ''
+  citation_gbt_override: ''
+  citation_apa_override: ''
+- slug: '2024-12-28'
+  date: '2024-12-28'
   published_date: 2024-12
-  uploaded_at: "2024-11-02"
-  updated_at: "2026-12-17"
+  uploaded_at: '2024-11-02'
+  updated_at: '2026-12-17'
   pub_type: journal-article
   paper_lang: zh
   status: published
   title_zh: 综合性期刊学科论文与专业期刊同学科论文影响力对比研究：以CSSCI收录经济学论文为例
-  title_en: "A Comparative Study of the Impact of Disciplinary Papers in Comprehensive and Specialized Journals: The Case of CSSCI-Indexed Economics Papers"
+  title_en: 'A Comparative Study of the Impact of Disciplinary Papers in Comprehensive and Specialized Journals: The Case of CSSCI-Indexed Economics Papers'
   venue_zh: 江南大学学报(人文社会科学版)
   venue_en: Journal of Jiangnan University (Humanities & Social Sciences)
-  volume: "23"
-  issue: "6"
+  volume: '23'
+  issue: '6'
   pages: 5-18
-  doi: ""
+  doi: ''
   doi_exempt: false
-  pdf: /files/publications/2024-ye-impact-comprehensive-specialized-journals.pdf
-  external_url: ""
+  pdf: "/files/publications/2024-ye-impact-comprehensive-specialized-journals.pdf"
+  external_url: ''
   indexing:
-    - 普通期刊
+  - 普通期刊
   funding:
-    - 国家社会科学基金重大项目(24&ZD323)
+  - 国家社会科学基金重大项目(24&ZD323)
   authors:
-    - name_zh: 叶继元
-      name_en: Jiyuan Ye
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: false
-      orcid: 0000-0002-2548-828X
+  - name_zh: 叶继元
+    name_en: Jiyuan Ye
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: false
+    orcid: 0000-0002-2548-828X
   keywords_zh:
-    - 综合性期刊
-    - 专业期刊
-    - 经济学期刊
-    - 论文影响力评价
-    - 引文分析
-    - 学术评价
-  keywords_en: []
+  - 综合性期刊
+  - 专业期刊
+  - 经济学期刊
+  - 论文影响力评价
+  - 引文分析
+  - 学术评价
+  keywords_en:
+  - comprehensive journals
+  - specialized journals
+  - economics journals
+  - paper impact evaluation
+  - citation analysis
+  - academic evaluation
   tldr_zh: 以CSSCI收录经济学论文为样本实证表明，综合性期刊中的“综合性转型刊”论文影响力已与专业期刊无明显差异，转型建设初见成效。
   tldr_en: Using CSSCI-indexed economics articles, this citation study shows that transformed comprehensive journals now match specialized journals in disciplinary paper impact.
-  note_zh: ""
-  note_en: ""
-  citation_gbt_override: ""
-  citation_apa_override: ""
-- slug: "2024-12-10"
-  date: "2024-12-10"
+  note_zh: ''
+  note_en: ''
+  citation_gbt_override: ''
+  citation_apa_override: ''
+- slug: '2024-12-10'
+  date: '2024-12-10'
   published_date: 2025-03
-  uploaded_at: "2024-12-24"
-  updated_at: "2026-11-26"
+  uploaded_at: '2024-12-24'
+  updated_at: '2026-12-17'
   pub_type: paper-conference
   paper_lang: en
   status: published
-  title_zh: "Multidimensional Impact of Large Language Models on Scientific Research: Methodological Integration, Efficiency Gains, and Shifts in Funding Patterns"
-  title_en: "Multidimensional Impact of Large Language Models on Scientific Research: Methodological Integration, Efficiency Gains, and Shifts in Funding Patterns"
+  title_zh: 'Multidimensional Impact of Large Language Models on Scientific Research: Methodological Integration, Efficiency Gains, and Shifts in Funding Patterns'
+  title_en: 'Multidimensional Impact of Large Language Models on Scientific Research: Methodological Integration, Efficiency Gains, and Shifts in Funding Patterns'
   venue_zh: iConference 2025 [Posters Track]
   venue_en: iConference 2025 [Posters Track]
-  volume: ""
-  issue: ""
-  pages: ""
-  doi: ""
+  volume: ''
+  issue: ''
+  pages: ''
+  doi: ''
   doi_exempt: true
-  pdf: ""
+  pdf: ''
   external_url: https://www.ischools.org/iconference
   indexing:
-    - 国际会议
+  - 国际会议
   funding: []
   authors:
-    - name_zh: Q. Zhang
-      name_en: Q. Zhang
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: false
-      orcid: 0000-0002-2548-828X
-    - name_zh: H. Gong
-      name_en: H. Gong
-      is_self: false
-      corresponding: false
-      orcid: ""
-  keywords_zh: []
-  keywords_en: []
-  tldr_zh: ""
-  tldr_en: ""
+  - name_zh: Q. Zhang
+    name_en: Q. Zhang
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: false
+    orcid: 0000-0002-2548-828X
+  - name_zh: H. Gong
+    name_en: H. Gong
+    is_self: false
+    corresponding: false
+    orcid: ''
+  keywords_zh:
+  - 大语言模型
+  - 科学研究
+  - 方法融合
+  - 科研效率
+  - 基金资助模式
+  keywords_en:
+  - large language models
+  - scientific research
+  - methodological integration
+  - research efficiency
+  - funding patterns
+  tldr_zh: 在 iConference 2025 海报单元中从方法融合、科研效率提升与基金资助模式演变三个维度，系统探讨大语言模型对科学研究活动的多维影响。
+  tldr_en: Presented at the iConference 2025 Posters Track, this work examines the multidimensional impact of large language models on scientific research across methodological integration, efficiency gains, and shifts in funding patterns.
   note_zh: |-
     海报原文暂未公开。
 
@@ -1174,13 +1205,13 @@
     Onsite Academic Program in Bloomington, Indiana, USA: March 18-22, 2025
 
     Hosted by Indiana University
-  citation_gbt_override: "ZHANG Q, <b>ZHU Y</b>, GONG H. Multidimensional impact of large language models on scientific research: methodological integration, efficiency gains, and shifts in funding patterns[C]//iConference 2025. 2025."
-  citation_apa_override: "Zhang, Q., <b>Zhu, Y.</b>, & Gong, H. (2025). <i>Multidimensional impact of large language models on scientific research: Methodological integration, efficiency gains, and shifts in funding patterns</i> [Poster presentation]. iConference 2025."
-- slug: "2024-09-29"
-  date: "2024-09-29"
-  published_date: "2026"
-  uploaded_at: "2024-09-30"
-  updated_at: "2026-12-17"
+  citation_gbt_override: 'ZHANG Q, <b>ZHU Y</b>, GONG H. Multidimensional impact of large language models on scientific research: methodological integration, efficiency gains, and shifts in funding patterns[C]//iConference 2025. 2025.'
+  citation_apa_override: 'Zhang, Q., <b>Zhu, Y.</b>, & Gong, H. (2025). <i>Multidimensional impact of large language models on scientific research: Methodological integration, efficiency gains, and shifts in funding patterns</i> [Poster presentation]. iConference 2025.'
+- slug: '2024-09-29'
+  date: '2024-09-29'
+  published_date: '2026'
+  uploaded_at: '2024-09-30'
+  updated_at: '2026-12-17'
   pub_type: chapter
   paper_lang: zh
   status: published
@@ -1188,34 +1219,44 @@
   title_en: Exploring the Principles and Models of Human-AI Interaction in Index/Database Indexing
   venue_zh: 2024年索引国际学术研讨会暨中国索引学会学术年会/中国索引
   venue_en: 2024 International Symposium on Indexing and Annual Conference of the China Society of Indexers / China Index
-  volume: "14"
-  issue: ""
-  pages: ""
-  doi: ""
+  volume: '14'
+  issue: ''
+  pages: ''
+  doi: ''
   doi_exempt: true
-  pdf: ""
+  pdf: ''
   external_url: http://isi.lib.pku.edu.cn/Home/Default
   indexing:
-    - 国内会议
+  - 国内会议
   funding:
-    - 国家社会科学基金重大项目(24&ZD323)
-    - 南京大学中国特色哲学社会科学自主知识体系建构“引领工程”重大研究专项(202430059)
-    - 江苏省研究生科研与实践创新计划项目(26CXJH0170)
+  - 国家社会科学基金重大项目(24&ZD323)
+  - 南京大学中国特色哲学社会科学自主知识体系建构“引领工程”重大研究专项(202430059)
+  - 江苏省研究生科研与实践创新计划项目(26CXJH0170)
   authors:
-    - name_zh: 叶继元
-      name_en: Jiyuan Ye
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: false
-      orcid: 0000-0002-2548-828X
-  keywords_zh: []
-  keywords_en: []
-  tldr_zh: ""
-  tldr_en: ""
+  - name_zh: 叶继元
+    name_en: Jiyuan Ye
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: false
+    orcid: 0000-0002-2548-828X
+  keywords_zh:
+  - 人机交互
+  - 索引编制
+  - 数据库标引
+  - 智慧索引
+  - 索引原理与模式
+  keywords_en:
+  - human-AI interaction
+  - indexing
+  - database indexing
+  - intelligent indexing
+  - indexing principles and models
+  tldr_zh: 面向数智时代智慧索引发展趋势，探讨人机交互协同开展索引与数据库编制的底层原理、工作模式与实践路径，收录于《中国索引》第十四辑。
+  tldr_en: Explores the foundational principles and operational models of human-AI interaction in index and database indexing for the digital intelligence era, published in China Index (Vol. 14).
   note_zh: |-
     [了解会议](http://isi.lib.pku.edu.cn/Home/Default)
 
@@ -1224,13 +1265,13 @@
     [Conference website](http://isi.lib.pku.edu.cn/Home/Default)
 
     [Announcement of selected submissions](http://isi.lib.pku.edu.cn/Home/Detail/8992fc29-3410-4603-a701-3c5321eca50e)
-  citation_gbt_override: "叶继元, <b>朱禹</b>. 人机交互编制索引/数据库的原理与模式[M]//中国索引: 第十四辑. 北京: 中央编译出版社, 2026."
+  citation_gbt_override: '叶继元, <b>朱禹</b>. 人机交互编制索引/数据库的原理与模式[M]//中国索引: 第十四辑. 北京: 中央编译出版社, 2026.'
   citation_apa_override: Ye, J., & <b>Zhu, Y.</b> (2026). Principles and models of human-AI interaction in index/database indexing. In <i>China Index</i> (Vol. 14). Central Compilation & Translation Press.
-- slug: "2024-09-19"
-  date: "2024-09-19"
+- slug: '2024-09-19'
+  date: '2024-09-19'
   published_date: 2024-11
-  uploaded_at: "2024-05-11"
-  updated_at: "2026-12-17"
+  uploaded_at: '2024-05-11'
+  updated_at: '2026-12-17'
   pub_type: journal-article
   paper_lang: zh
   status: published
@@ -1238,167 +1279,167 @@
   title_en: The Inherent Attributes of Artificial Intelligence-Generated Content and Its Impact on the Discipline of Information Resources Management
   venue_zh: 信息资源管理学报
   venue_en: Journal of Information Resources Management
-  volume: "14"
-  issue: "6"
+  volume: '14'
+  issue: '6'
   pages: 60-72
-  doi: ""
+  doi: ''
   doi_exempt: false
-  pdf: /files/publications/2024-zhu-inherent-attributes-aigc-irm-discipline.pdf
+  pdf: "/files/publications/2024-zhu-inherent-attributes-aigc-irm-discipline.pdf"
   external_url: https://mp.weixin.qq.com/s/uGhr5UujcQQI7nDaFNRn-Q
   indexing:
-    - CSSCI
+  - CSSCI
   funding:
-    - 国家社会科学基金重大项目(19ZDA346)
-    - 南京大学中国特色哲学社会科学自主知识体系建构“引领工程”重大研究专项(202430059)
+  - 国家社会科学基金重大项目(19ZDA346)
+  - 南京大学中国特色哲学社会科学自主知识体系建构“引领工程”重大研究专项(202430059)
   authors:
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: false
-      orcid: 0000-0002-2548-828X
-    - name_zh: 陈关泽
-      name_en: Guanze Chen
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 叶继元
-      name_en: Jiyuan Ye
-      is_self: false
-      corresponding: false
-      orcid: ""
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: false
+    orcid: 0000-0002-2548-828X
+  - name_zh: 陈关泽
+    name_en: Guanze Chen
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 叶继元
+    name_en: Jiyuan Ye
+    is_self: false
+    corresponding: false
+    orcid: ''
   keywords_zh:
-    - 人工智能生成内容
-    - 信息资源
-    - 信息链
-    - 生成式人工智能
-    - ChatGPT
-    - 信息资源管理
-    - 未来议题
+  - 人工智能生成内容
+  - 信息资源
+  - 信息链
+  - 生成式人工智能
+  - ChatGPT
+  - 信息资源管理
+  - 未来议题
   keywords_en:
-    - Artificial intelligence generated content
-    - Information resources
-    - Information chain
-    - Generative artificial intelligence
-    - Information resources management
+  - Artificial intelligence generated content
+  - Information resources
+  - Information chain
+  - Generative artificial intelligence
+  - Information resources management
   tldr_zh: 从知识哲学、现实需求与学科建设三层面论证AIGC的本质属性是信息资源价值性，并提出信息资源管理学科亟待解决的六大AIGC议题。
   tldr_en: Argues from epistemic, practical, and disciplinary perspectives that the inherent attribute of AIGC is its information resource value and identifies six core IRM research topics.
   note_zh: "*本文入选2024中国信息资源管理学界十大学术热点之一“通用人工智能时代的信息资源管理学”的代表文章*，[点击链接查看](https://mp.weixin.qq.com/s/uGhr5UujcQQI7nDaFNRn-Q)。"
   note_en: "*This paper was selected as a representative publication for one of the Top Ten Academic Topics in Chinese Information Resources Management in 2024: “Information Resources Management in the Era of General Artificial Intelligence.”* [Learn more](https://mp.weixin.qq.com/s/uGhr5UujcQQI7nDaFNRn-Q)."
-  citation_gbt_override: ""
-  citation_apa_override: ""
-- slug: "2024-09-04"
-  date: "2024-09-04"
+  citation_gbt_override: ''
+  citation_apa_override: ''
+- slug: '2024-09-04'
+  date: '2024-09-04'
   published_date: 2025-02
-  uploaded_at: "2024-09-02"
-  updated_at: "2026-12-17"
+  uploaded_at: '2024-09-02'
+  updated_at: '2026-12-17'
   pub_type: journal-article
   paper_lang: zh
   status: published
   title_zh: 图书馆学的人工智能生成内容（AIGC）：概念框架与研究进路
-  title_en: "AI-Generated Content in Library Science: Conceptual Framework and Research Agenda"
+  title_en: 'AI-Generated Content in Library Science: Conceptual Framework and Research Agenda'
   venue_zh: 第十七届全国图书馆学博士生学术论坛/图书馆论坛
   venue_en: 17th National Doctoral Forum on Library Science / Library Tribune
-  volume: "45"
-  issue: "2"
+  volume: '45'
+  issue: '2'
   pages: 62-71
-  doi: ""
+  doi: ''
   doi_exempt: false
-  pdf: /files/publications/2025-zhu-aigc-library-science-conceptual-framework.pdf
+  pdf: "/files/publications/2025-zhu-aigc-library-science-conceptual-framework.pdf"
   external_url: https://mp.weixin.qq.com/s/kpLUyAYoHQB50SAzVg30dw
   indexing:
-    - CSSCI
+  - CSSCI
   funding:
-    - 南京大学中国特色哲学社会科学自主知识体系建构“引领工程”重大研究专项(202430059)
+  - 南京大学中国特色哲学社会科学自主知识体系建构“引领工程”重大研究专项(202430059)
   authors:
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: true
-      orcid: 0000-0002-2548-828X
-    - name_zh: 叶继元
-      name_en: Jiyuan Ye
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 贾毓洁
-      name_en: Yujie Jia
-      is_self: false
-      corresponding: false
-      orcid: ""
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: true
+    orcid: 0000-0002-2548-828X
+  - name_zh: 叶继元
+    name_en: Jiyuan Ye
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 贾毓洁
+    name_en: Yujie Jia
+    is_self: false
+    corresponding: false
+    orcid: ''
   keywords_zh:
-    - AIGC
-    - 生成式AI
-    - ChatGPT
-    - 信息资源
-    - 概念辨析
+  - AIGC
+  - 生成式AI
+  - ChatGPT
+  - 信息资源
+  - 概念辨析
   keywords_en:
-    - AIGC
-    - generative AI
-    - ChatGPT
-    - information resources
-    - conceptual analysis
+  - AIGC
+  - generative AI
+  - ChatGPT
+  - information resources
+  - conceptual analysis
   tldr_zh: 利用共词分析归纳以内容与生产模式为核心的AIGC概念框架，构建涵盖资源、服务、技术、需求四要素的图书馆学AIGC研究进路。
   tldr_en: Synthesizes a dual-dimension conceptual framework of AIGC (content and production mode) via co-word analysis and establishes a four-element library science research agenda.
   note_zh: "[了解会议](https://mp.weixin.qq.com/s/kpLUyAYoHQB50SAzVg30dw)"
   note_en: "[About the conference](https://mp.weixin.qq.com/s/kpLUyAYoHQB50SAzVg30dw)"
   citation_gbt_override: "<b>朱禹*</b>, 叶继元, 贾毓洁. 图书馆学的人工智能生成内容（AIGC）：概念框架与研究进路[J]. 图书馆论坛, 2025, 45(2): 62-71."
   citation_apa_override: "<b>Zhu, Y.*</b>, Ye, J., & Jia, Y. (2025). AI-generated content in library science: Conceptual framework and research agenda. <i>Library Tribune, 45</i>(2), 62–71."
-- slug: "2024-06-13"
-  date: "2024-06-13"
-  published_date: "2024"
-  uploaded_at: "2024-06-13"
-  updated_at: "2026-12-17"
+- slug: '2024-06-13'
+  date: '2024-06-13'
+  published_date: '2024'
+  uploaded_at: '2024-06-13'
+  updated_at: '2026-12-17'
   pub_type: journal-article
   paper_lang: zh
   status: published
   title_zh: 人工智能生成内容（AIGC）研究综述：国际进展与热点议题
-  title_en: "A Review of Artificial Intelligence-Generated Content: International Progress and Research Agenda"
+  title_en: 'A Review of Artificial Intelligence-Generated Content: International Progress and Research Agenda'
   venue_zh: 信息与管理研究
   venue_en: Journal of Information and Management
-  volume: "9"
-  issue: "4"
+  volume: '9'
+  issue: '4'
   pages: 13-27
-  doi: ""
+  doi: ''
   doi_exempt: false
-  pdf: /files/publications/2024-zhu-review-aigc-international-progress-agenda.pdf
-  external_url: ""
+  pdf: "/files/publications/2024-zhu-review-aigc-international-progress-agenda.pdf"
+  external_url: ''
   indexing:
-    - 普通期刊
+  - 普通期刊
   funding: []
   authors:
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: true
-      orcid: 0000-0002-2548-828X
-    - name_zh: 叶继元
-      name_en: Jiyuan Ye
-      is_self: false
-      corresponding: false
-      orcid: ""
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: true
+    orcid: 0000-0002-2548-828X
+  - name_zh: 叶继元
+    name_en: Jiyuan Ye
+    is_self: false
+    corresponding: false
+    orcid: ''
   keywords_zh:
-    - 人工智能生成内容
-    - 文献综述
-    - 内容分析
-    - 国际进展
-    - 热点议题
+  - 人工智能生成内容
+  - 文献综述
+  - 内容分析
+  - 国际进展
+  - 热点议题
   keywords_en:
-    - Artificial intelligence generated content
-    - Literature review
-    - Content analysis
-    - International advancements
-    - Research agendas
+  - Artificial intelligence generated content
+  - Literature review
+  - Content analysis
+  - International advancements
+  - Research agendas
   tldr_zh: 结合文献计量与内容分析梳理国际AIGC研究演进，归纳出“技术底座”与“应用回音”两大脉络及概念、影响、应用、未来四大议题。
   tldr_en: Combines bibliometric and content analysis to chart international AIGC research into "technical foundation" and "application echoes" and outlines five future research directions.
-  note_zh: ""
-  note_en: ""
-  citation_gbt_override: ""
-  citation_apa_override: ""
-- slug: "2024-04-14"
-  date: "2024-04-14"
+  note_zh: ''
+  note_en: ''
+  citation_gbt_override: ''
+  citation_apa_override: ''
+- slug: '2024-04-14'
+  date: '2024-04-14'
   published_date: 2024-10
-  uploaded_at: "2024-03-23"
-  updated_at: "2026-12-17"
+  uploaded_at: '2024-03-23'
+  updated_at: '2026-12-17'
   pub_type: journal-article
   paper_lang: zh
   status: published
@@ -1406,42 +1447,42 @@
   title_en: Generative AI-Driven Indexing and Its Application in Academic Norms and Evaluation
   venue_zh: 首届全国信息资源管理年会暨博士生学术论坛会议/图书馆杂志
   venue_en: 1st National Annual Conference on Information Resources Management and Doctoral Forum / Library Journal
-  volume: "43"
-  issue: "10"
+  volume: '43'
+  issue: '10'
   pages: 50-59
   doi: 10.13663/j.cnki.lj.2024.10.005
   doi_exempt: false
-  pdf: /files/publications/2024-zhu-genai-driven-indexing-academic-norms.pdf
+  pdf: "/files/publications/2024-zhu-genai-driven-indexing-academic-norms.pdf"
   external_url: https://mp.weixin.qq.com/s/R9FXO8p12GiWQ7Y_SOQ32g
   indexing:
-    - CSSCI
+  - CSSCI
   funding:
-    - 国家社会科学基金重大项目(19ZDA346)
+  - 国家社会科学基金重大项目(19ZDA346)
   authors:
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: false
-      orcid: 0000-0002-2548-828X
-    - name_zh: 叶继元
-      name_en: Jiyuan Ye
-      is_self: false
-      corresponding: false
-      orcid: ""
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: false
+    orcid: 0000-0002-2548-828X
+  - name_zh: 叶继元
+    name_en: Jiyuan Ye
+    is_self: false
+    corresponding: false
+    orcid: ''
   keywords_zh:
-    - 索引
-    - 主题索引
-    - 生成式人工智能
-    - 检索增强生成
-    - 学术规范
-    - 学术评价
+  - 索引
+  - 主题索引
+  - 生成式人工智能
+  - 检索增强生成
+  - 学术规范
+  - 学术评价
   keywords_en:
-    - Index
-    - Subject index
-    - Generative artificial intelligence
-    - Retrieval-augmented generation
-    - Academic norm
-    - Academic evaluation
+  - Index
+  - Subject index
+  - Generative artificial intelligence
+  - Retrieval-augmented generation
+  - Academic norm
+  - Academic evaluation
   tldr_zh: 提出利用生成式AI与RAG技术基于摘要索引词对期刊论文进行主题标引的方案，设计论文摘要索引数据库系统以服务学术规范与评价。
   tldr_en: Proposes a generative AI and RAG-based indexing approach using abstract keywords to build a scholarly index database supporting academic norms and research evaluation.
   note_zh: |-
@@ -1459,12 +1500,12 @@
 
     [Conference review](https://kns.cnki.net/kcms2/article/abstract?v=Z-eERPAUDzxiuKsb00cv8t7jGve7qShqfwLMsTK8Qvnrk0QGeKeidPEw1hKsg03lRHbtGcJqwU574l2LR189IAIvKzUYMqf7560vnSDHD7wpAUTokgKpd3hQ0u9Ro857HfQhEIPtkduP_Jx6qvXsDwUkcCUC4drbRAejWfHXzGqLO9oGGXujKX5tmqrNZOmT&uniplatform=NZKPT&language=CHS): Li, Y., Bai, B., Cheng, L., et al. (2024). Discipline construction and talent cultivation of information resources management in the new era: A review of the 1st National Annual Conference on Information Resources Management and Doctoral Forum. *Library Tribune*.
   citation_gbt_override: "<b>朱禹</b>, 叶继元. 生成式人工智能驱动的索引编制方法及其在学术规范和评价中的应用[J]. 图书馆杂志, 2024, 43(10): 50-59."
-  citation_apa_override: <b>Zhu, Y.</b>, & Ye, J. (2024). Generative AI-driven indexing and its application in academic norms and evaluation. <i>Library Journal, 43</i>(10), 50–59.
-- slug: "2023-10-19"
-  date: "2023-10-19"
+  citation_apa_override: "<b>Zhu, Y.</b>, & Ye, J. (2024). Generative AI-driven indexing and its application in academic norms and evaluation. <i>Library Journal, 43</i>(10), 50–59."
+- slug: '2023-10-19'
+  date: '2023-10-19'
   published_date: 2024-10
-  uploaded_at: "2023-10-23"
-  updated_at: "2026-12-17"
+  uploaded_at: '2023-10-23'
+  updated_at: '2026-12-17'
   pub_type: journal-article
   paper_lang: zh
   status: published
@@ -1472,42 +1513,42 @@
   title_en: Service Scenarios and Pathways for Future Learning Centers in the Context of Educational Transformation
   venue_zh: 第十六届图书馆管理与服务创新论坛/图书馆
   venue_en: 16th Forum on Library Management and Service Innovation / Library
-  volume: ""
-  issue: "10"
+  volume: ''
+  issue: '10'
   pages: 102-108
-  doi: ""
+  doi: ''
   doi_exempt: false
-  pdf: /files/publications/2024-zhu-service-scenarios-future-learning-centers.pdf
+  pdf: "/files/publications/2024-zhu-service-scenarios-future-learning-centers.pdf"
   external_url: http://cflms.lib.sjtu.edu.cn/2023/index.html
   indexing:
-    - CSSCI
+  - CSSCI
   funding:
-    - 四川大学高等教育教学改革工程(第十期)研究项目(SCU10015)
+  - 四川大学高等教育教学改革工程(第十期)研究项目(SCU10015)
   authors:
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: true
-      orcid: 0000-0002-2548-828X
-    - name_zh: 樊伟
-      name_en: Wei Fan
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 陆泳溶
-      name_en: Yongrong Lu
-      is_self: false
-      corresponding: false
-      orcid: ""
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: true
+    orcid: 0000-0002-2548-828X
+  - name_zh: 樊伟
+    name_en: Wei Fan
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 陆泳溶
+    name_en: Yongrong Lu
+    is_self: false
+    corresponding: false
+    orcid: ''
   keywords_zh:
-    - 高校图书馆
-    - 未来学习中心
-    - 变革教育
-    - 服务场景
+  - 高校图书馆
+  - 未来学习中心
+  - 变革教育
+  - 服务场景
   keywords_en:
-    - University library
-    - Future learning center
-    - Transforming education
+  - University library
+  - Future learning center
+  - Transforming education
   tldr_zh: 基于2327篇硕博士学位论文“致谢”内容分析，厘清未来学习中心的“五情景、六特性、七效用”及“内容+能力+连通”建设路径。
   tldr_en: Through content analysis of acknowledgements from 2,327 master's and doctoral theses, this study maps service scenarios and a "content + capability + connectivity" pathway for future learning centers.
   note_zh: |-
@@ -1525,73 +1566,73 @@
 
     [Conference review](https://kns.cnki.net/kcms2/article/abstract?v=nouGVBS_tgcZTTmLjnL22Mhm1BTiJk2ehKoQ_of7nrJMaDH86557yPfU4rSeYB9GKjo2m7_1mjMBjV1h5jT8y1KUXw0MRROmLQyEaWQ9XnW1DuMj5l23kautZwAHWSnRoACV45R57eT78wW5wZXQYQ==&uniplatform=NZKPT&language=CHS): Zhang, H., Lin, X., Guo, J., et al. (2023). Technology, talent, and innovation: The development of academic libraries in the context of educational transformation. *Journal of Academic Libraries*, 41(6), 50-55.
   citation_gbt_override: "<b>朱禹*</b>, 樊伟, 陆泳溶. 变革教育背景下未来学习中心的服务场景与路径[J]. 图书馆, 2024(10): 102-108."
-  citation_apa_override: <b>Zhu, Y.*</b>, Fan, W., & Lu, Y. (2024). Service scenarios and pathways for future learning centers in the context of educational transformation. <i>Library</i>, (10), 102–108.
-- slug: "2023-07-10"
-  date: "2023-07-10"
+  citation_apa_override: "<b>Zhu, Y.*</b>, Fan, W., & Lu, Y. (2024). Service scenarios and pathways for future learning centers in the context of educational transformation. <i>Library</i>, (10), 102–108."
+- slug: '2023-07-10'
+  date: '2023-07-10'
   published_date: 2023-07
-  uploaded_at: "2023-09-29"
-  updated_at: "2026-12-17"
+  uploaded_at: '2023-09-29'
+  updated_at: '2026-12-17'
   pub_type: journal-article
   paper_lang: zh
   status: published
   title_zh: 生成式人工智能治理行动框架：基于AIGC事故报道文本的内容分析
-  title_en: "Generative Artificial Intelligence Governance Action Framework: A Content Analysis of AIGC Incident Reports"
+  title_en: 'Generative Artificial Intelligence Governance Action Framework: A Content Analysis of AIGC Incident Reports'
   venue_zh: 图书情报知识
   venue_en: Documentation, Information & Knowledge
-  volume: "40"
-  issue: "4"
+  volume: '40'
+  issue: '4'
   pages: 41-51
   doi: 10.13366/j.dik.2023.04.041
   doi_exempt: false
-  pdf: /files/publications/2023-zhu-genai-governance-action-framework-aigc.pdf
-  external_url: ""
+  pdf: "/files/publications/2023-zhu-genai-governance-action-framework-aigc.pdf"
+  external_url: ''
   indexing:
-    - CSSCI
+  - CSSCI
   funding: []
   authors:
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: true
-      orcid: 0000-0002-2548-828X
-    - name_zh: 陈关泽
-      name_en: Guanze Chen
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 陆泳溶
-      name_en: Yongrong Lu
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 樊伟
-      name_en: Wei Fan
-      is_self: false
-      corresponding: false
-      orcid: ""
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: true
+    orcid: 0000-0002-2548-828X
+  - name_zh: 陈关泽
+    name_en: Guanze Chen
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 陆泳溶
+    name_en: Yongrong Lu
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 樊伟
+    name_en: Wei Fan
+    is_self: false
+    corresponding: false
+    orcid: ''
   keywords_zh:
-    - 生成式人工智能
-    - 人工智能生成内容
-    - 信息治理
-    - 行动框架
-    - 内容分析
+  - 生成式人工智能
+  - 人工智能生成内容
+  - 信息治理
+  - 行动框架
+  - 内容分析
   keywords_en:
-    - Generative artificial intelligence
-    - Artificial Intelligence Generated Content (AIGC)
-    - Information governance
-    - Action framework
-    - Content analysis
+  - Generative artificial intelligence
+  - Artificial Intelligence Generated Content (AIGC)
+  - Information governance
+  - Action framework
+  - Content analysis
   tldr_zh: 基于AI事故数据库（AIID）内容分析构建AIGC事故三级类目，提出政府、企业、社会“多元+协调+制衡”及“情境—意识—行动”治理框架。
   tldr_en: Using content analysis of the AI Incident Database (AIID), this study builds a three-tier AIGC incident taxonomy and proposes a multi-actor "Situation–Awareness–Action" governance framework.
-  note_zh: ""
-  note_en: ""
-  citation_gbt_override: ""
-  citation_apa_override: ""
-- slug: "2022-09-10"
-  date: "2022-09-10"
+  note_zh: ''
+  note_en: ''
+  citation_gbt_override: ''
+  citation_apa_override: ''
+- slug: '2022-09-10'
+  date: '2022-09-10'
   published_date: 2022-05
-  uploaded_at: "2023-09-29"
-  updated_at: "2026-11-26"
+  uploaded_at: '2023-09-29'
+  updated_at: '2026-12-17'
   pub_type: preprint
   paper_lang: zh
   status: preprint
@@ -1599,35 +1640,45 @@
   title_en: Network Analysis of Collaborative Education among University Alliances in the Chengdu-Chongqing Economic Circle
   venue_zh: 第十三届全国科学计量学与科教评价研讨会
   venue_en: 13th National Conference on Scientometrics and Science and Education Evaluation
-  volume: ""
-  issue: ""
-  pages: ""
-  doi: ""
+  volume: ''
+  issue: ''
+  pages: ''
+  doi: ''
   doi_exempt: true
-  pdf: ""
+  pdf: ''
   external_url: https://chinaxiv.org/abs/202205.00102
   indexing:
-    - 国内会议
+  - 国内会议
   funding: []
   authors:
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: false
-      orcid: 0000-0002-2548-828X
-  keywords_zh: []
-  keywords_en: []
-  tldr_zh: ""
-  tldr_en: ""
-  note_zh: ""
-  note_en: ""
-  citation_gbt_override: <b>朱禹</b>. 成渝经济圈下高校联盟协同育人网络分析[EB/OL]. (2022-05). https://chinaxiv.org/abs/202205.00102.
-  citation_apa_override: <b>Zhu, Y.</b> (2022). <i>Network analysis of collaborative education among university alliances in the Chengdu-Chongqing Economic Circle</i> [Preprint]. ChinaXiv. https://chinaxiv.org/abs/202205.00102
-- slug: "2022-07-24"
-  date: "2022-07-24"
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: false
+    orcid: 0000-0002-2548-828X
+  keywords_zh:
+  - 成渝地区双城经济圈
+  - 高校联盟
+  - 协同网络
+  - 协同育人
+  - 社会网络分析
+  keywords_en:
+  - Chengdu-Chongqing Economic Circle
+  - university alliances
+  - collaborative network
+  - collaborative education
+  - social network analysis
+  tldr_zh: 基于成渝地区双城经济圈高校联盟20所高校协同育人数据，运用社会网络分析法（SNA）发现其呈现双核心、多层次的紧密连通结构并提出区域高校联盟协同育人机制。
+  tldr_en: Applies social network analysis (SNA) to collaborative education data from 20 universities in the Chengdu-Chongqing Economic Circle alliance, revealing a tightly connected dual-core, multi-tier network and proposing collaborative mechanisms.
+  note_zh: ''
+  note_en: ''
+  citation_gbt_override: "<b>朱禹</b>. 成渝经济圈下高校联盟协同育人网络分析[EB/OL]. (2022-05). https://chinaxiv.org/abs/202205.00102."
+  citation_apa_override: "<b>Zhu, Y.</b> (2022). <i>Network analysis of collaborative education among university alliances in the Chengdu-Chongqing Economic Circle</i> [Preprint]. ChinaXiv. https://chinaxiv.org/abs/202205.00102"
+- slug: '2022-07-24'
+  date: '2022-07-24'
   published_date: 2022-07
-  uploaded_at: "2023-09-29"
-  updated_at: "2026-12-17"
+  uploaded_at: '2023-09-29'
+  updated_at: '2026-12-17'
   pub_type: journal-article
   paper_lang: zh
   status: published
@@ -1635,94 +1686,104 @@
   title_en: Analysis of the Correlation between Forward Patent Citations and Patent Abandonment in the Safety and Emergency Industry
   venue_zh: 情报学报
   venue_en: Journal of the China Society for Scientific and Technical Information
-  volume: "41"
-  issue: "7"
+  volume: '41'
+  issue: '7'
   pages: 676-683
   doi: 10.3772/j.issn.1000-0135.2022.07.002
   doi_exempt: false
-  pdf: /files/publications/2022-li-patent-citations-abandonment-safety-industry.pdf
-  external_url: ""
+  pdf: "/files/publications/2022-li-patent-citations-abandonment-safety-industry.pdf"
+  external_url: ''
   indexing:
-    - CSSCI
+  - CSSCI
   funding:
-    - 国家社会科学基金西部项目(20XTQ008)
+  - 国家社会科学基金西部项目(20XTQ008)
   authors:
-    - name_zh: 李睿
-      name_en: Rui Li
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 张瀚东
-      name_en: Handong Zhang
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: false
-      orcid: 0000-0002-2548-828X
-    - name_zh: 龙瑞
-      name_en: Rui Long
-      is_self: false
-      corresponding: false
-      orcid: ""
+  - name_zh: 李睿
+    name_en: Rui Li
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 张瀚东
+    name_en: Handong Zhang
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: false
+    orcid: 0000-0002-2548-828X
+  - name_zh: 龙瑞
+    name_en: Rui Long
+    is_self: false
+    corresponding: false
+    orcid: ''
   keywords_zh:
-    - 专利被引
-    - 专利评价
-    - 专利权放弃
+  - 专利被引
+  - 专利评价
+  - 专利权放弃
   keywords_en:
-    - forward patent citation
-    - patent evaluation
-    - patent waiver
+  - forward patent citation
+  - patent evaluation
+  - patent waiver
   tldr_zh: 基于24510项安全应急产业授权发明专利实证发现，发生被引的专利与专利权放弃存在显著相关性，为专利被引的评价意义提供了新视角。
   tldr_en: An empirical analysis of 24,510 granted invention patents in safety and emergency industries reveals a statistically significant association between forward patent citations and patent abandonment.
-  note_zh: ""
-  note_en: ""
-  citation_gbt_override: ""
-  citation_apa_override: ""
-- slug: "2021-06-10"
-  date: "2021-06-10"
-  published_date: "2021"
-  uploaded_at: "2023-09-29"
-  updated_at: "2026-11-26"
+  note_zh: ''
+  note_en: ''
+  citation_gbt_override: ''
+  citation_apa_override: ''
+- slug: '2021-06-10'
+  date: '2021-06-10'
+  published_date: '2021'
+  uploaded_at: '2023-09-29'
+  updated_at: '2026-12-17'
   pub_type: chapter
   paper_lang: zh
   status: published
   title_zh: 破解胡焕庸线视角下甘洛机场对脱贫攻坚促进甘洛旅游产业发展的支撑
-  title_en: "Supporting the Development of Ganluo's Tourism Industry for Poverty Alleviation through Ganluo Airport: A Hu Huanyong Line Perspective"
+  title_en: 'Supporting the Development of Ganluo''s Tourism Industry for Poverty Alleviation through Ganluo Airport: A Hu Huanyong Line Perspective'
   venue_zh: 脱贫攻坚与乡村振兴的理论与实践
   venue_en: Theory and Practice of Poverty Alleviation and Rural Revitalization
-  volume: ""
-  issue: ""
+  volume: ''
+  issue: ''
   pages: 145-159
-  doi: ""
+  doi: ''
   doi_exempt: true
-  pdf: ""
+  pdf: ''
   external_url: http://product.dangdang.com/29286280.html
   indexing: []
   funding: []
   authors:
-    - name_zh: 董凯宁
-      name_en: Kaining Dong
-      is_self: false
-      corresponding: false
-      orcid: ""
-    - name_zh: 朱禹
-      name_en: Yu Zhu
-      is_self: true
-      corresponding: false
-      orcid: 0000-0002-2548-828X
-    - name_zh: 罗骏
-      name_en: Jun Luo
-      is_self: false
-      corresponding: false
-      orcid: ""
-  keywords_zh: []
-  keywords_en: []
-  tldr_zh: ""
-  tldr_en: ""
-  note_zh: ""
-  note_en: ""
-  citation_gbt_override: "董凯宁, <b>朱禹</b>, 罗骏. 破解胡焕庸线视角下甘洛机场对脱贫攻坚促进甘洛旅游产业发展的支撑[C]//王猛志. 脱贫攻坚与乡村振兴的理论与实践. 成都: 四川大学出版社, 2021: 145-159."
+  - name_zh: 董凯宁
+    name_en: Kaining Dong
+    is_self: false
+    corresponding: false
+    orcid: ''
+  - name_zh: 朱禹
+    name_en: Yu Zhu
+    is_self: true
+    corresponding: false
+    orcid: 0000-0002-2548-828X
+  - name_zh: 罗骏
+    name_en: Jun Luo
+    is_self: false
+    corresponding: false
+    orcid: ''
+  keywords_zh:
+  - 胡焕庸线
+  - 甘洛机场
+  - 脱贫攻坚
+  - 旅游产业
+  - 乡村振兴
+  keywords_en:
+  - Hu Huanyong Line
+  - Ganluo Airport
+  - poverty alleviation
+  - tourism industry
+  - rural revitalization
+  tldr_zh: 从破解“胡焕庸线”区域发展制约的视角，探讨甘洛机场交通基础设施建设对脱贫攻坚及甘洛旅游产业发展的支撑作用，收录于《脱贫攻坚与乡村振兴的理论与实践》。
+  tldr_en: Examines how Ganluo Airport infrastructure supports poverty alleviation and local tourism development from the perspective of bridging the Hu Huanyong Line divide, published in Theory and Practice of Poverty Alleviation and Rural Revitalization.
+  note_zh: ''
+  note_en: ''
+  citation_gbt_override: '董凯宁, <b>朱禹</b>, 罗骏. 破解胡焕庸线视角下甘洛机场对脱贫攻坚促进甘洛旅游产业发展的支撑[C]//王猛志. 脱贫攻坚与乡村振兴的理论与实践. 成都: 四川大学出版社, 2021: 145-159.'
   citation_apa_override: Dong, K., <b>Zhu, Y.</b>, & Luo, J. (2021). Supporting the development of Ganluo tourism through Ganluo Airport for poverty alleviation from the perspective of the Hu Huanyong Line. In M. Wang (Ed.), <i>Theory and practice of poverty alleviation and rural revitalization</i> (pp. 145–159). Sichuan University Press.
