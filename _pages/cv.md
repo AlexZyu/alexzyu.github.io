@@ -15,7 +15,7 @@ body_en_before_publications: |
   Education
   ======
   
-  * 2026.08-2027.02 Visiting Scholar, Dietrich College of Humanities and Social Sciences, Carnegie Mellon University, USA
+  * 2026.08-2027.02 [Visiting Scholar](https://www.cmu.edu/dietrich/sds/people/post-docs/yu-zhu.html), Dietrich College of Humanities and Social Sciences, Carnegie Mellon University, USA
   * 2025.07-2025.09 Visiting Scholar, Information Service CPT, Max Planck Institute for Solid State Research, Germany
   * 2023.09-present Ph.D. in Management, Information Resources Management (Library Science), School of Information Management, Nanjing University (Master's-Ph.D. program, in progress)
   * 2019.09-2023.06 Bachelor of Management, Information Resources Management, School of Public Administration, Sichuan University
@@ -54,6 +54,7 @@ body_en_after_publications: |
     * Frontiers in Research Metrics and Analytics
     * AI and Ethics
     * MetaROR
+    * Acta Psychologica
   
   Other Activities
   ======
@@ -77,7 +78,7 @@ body_en_after_publications: |
 
 教育经历
 ======
-* 2026.08-2027.02 美国卡内基梅隆大学迪特里希人文与社会科学学院访问学者
+* 2026.08-2027.02 [美国卡内基梅隆大学迪特里希人文与社会科学学院访问学者](https://www.cmu.edu/dietrich/sds/people/post-docs/yu-zhu.html)
 * 2025.07-2025.09 德国马克斯·普朗克固态研究所IVS-CPT访问学者
 * 2023.09-至今 南京大学信息管理学院信息资源管理专业（图书馆学方向） 管理学博士（硕博连读，在读）
 * 2019.09-2023.06 四川大学公共管理学院信息资源管理专业 管理学学士
@@ -125,6 +126,7 @@ body_en_after_publications: |
     ** Frontiers in Communication
   * AI and Ethics
   * MetaROR
+  * Acta Psychologica
   
   
 <!-- 工作经历
