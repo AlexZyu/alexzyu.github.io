@@ -1,15 +1,16 @@
 ---
 layout: archive
+title: "Awards"
 permalink: /en/portfolio/
 author_profile: true
 lang: en
 translation_url: /portfolio/
-source_collection: pages
-translation_key: page-portfolio
+translation_key: "page-portfolio"
 ---
 
 {% include base_path %}
 
-{% for post in site.portfolio %}
+{% assign lang_awards = site.portfolio | where: "lang", page.lang | sort: "order" %}
+{% for post in lang_awards %}
   {% include archive-single.html %}
 {% endfor %}

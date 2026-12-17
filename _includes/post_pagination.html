@@ -6,15 +6,23 @@
   {% assign ui_locale = site.locale %}
 {% endif %}
 
-{% if page.previous or page.next %}
+{% if page.collection == "publications" or page.collection == "portfolio" %}
+  {% assign nav_prev = page.prev_in_lang %}
+  {% assign nav_next = page.next_in_lang %}
+{% else %}
+  {% assign nav_prev = page.previous %}
+  {% assign nav_next = page.next %}
+{% endif %}
+
+{% if nav_prev or nav_next %}
   <nav class="pagination">
-    {% if page.previous %}
-      <a href="{{ base_path }}{{ page.previous.url }}" class="pagination--pager" title="{{ page.previous.title | markdownify | strip_html }}">{{ site.data.ui-text[ui_locale].pagination_previous | default: "Previous" }}</a>
+    {% if nav_prev %}
+      <a href="{{ base_path }}{{ nav_prev.url }}" class="pagination--pager" title="{{ nav_prev.title | markdownify | strip_html }}">{{ site.data.ui-text[ui_locale].pagination_previous | default: "Previous" }}</a>
     {% else %}
       <a href="#" class="pagination--pager disabled">{{ site.data.ui-text[ui_locale].pagination_previous | default: "Previous" }}</a>
     {% endif %}
-    {% if page.next %}
-      <a href="{{ base_path }}{{ page.next.url }}" class="pagination--pager" title="{{ page.next.title | markdownify | strip_html }}">{{ site.data.ui-text[ui_locale].pagination_next | default: "Next" }}</a>
+    {% if nav_next %}
+      <a href="{{ base_path }}{{ nav_next.url }}" class="pagination--pager" title="{{ nav_next.title | markdownify | strip_html }}">{{ site.data.ui-text[ui_locale].pagination_next | default: "Next" }}</a>
     {% else %}
       <a href="#" class="pagination--pager disabled">{{ site.data.ui-text[ui_locale].pagination_next | default: "Next" }}</a>
     {% endif %}

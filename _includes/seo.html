@@ -18,13 +18,6 @@
   {% assign site_display_description = site.description %}
 {% endif %}
 {% assign page_display_title = page.title %}
-{% assign bilingual_source = nil %}
-{% if seo_is_en and page.source_collection and page.translation_key %}
-  {% assign bilingual_items = site[page.source_collection] %}
-  {% assign bilingual_candidates = bilingual_items | where: "translation_key", page.translation_key %}
-  {% assign bilingual_source = bilingual_candidates | where: "lang", "zh" | first %}
-  {% if bilingual_source.title_en %}{% assign page_display_title = bilingual_source.title_en %}{% endif %}
-{% endif %}
 
 {% if page_display_title %}
   {% assign seo_title = page_display_title | append: " " | append: site.title_separator | append: " " | append: site_display_title %}
@@ -42,26 +35,20 @@
 
 {% assign seo_description = page.description %}
 {% unless seo_description %}
-  {% if seo_is_en %}
-    {% if page.source_collection == "publications" and bilingual_source.citation_en %}
-      {% assign seo_description = bilingual_source.citation_en %}
-    {% elsif page.source_collection == "portfolio" and bilingual_source.excerpt_en %}
-      {% assign seo_description = bilingual_source.excerpt_en %}
-    {% elsif page.excerpt %}
-      {% assign seo_description = page.excerpt %}
-    {% elsif page_display_title %}
-      {% assign seo_description = page_display_title | append: " - " | append: site_display_description %}
-    {% else %}
-      {% assign seo_description = site_display_description %}
-    {% endif %}
-  {% else %}
-    {% if page.collection == "publications" and page.citation %}
+  {% if page.collection == "publications" %}
+    {% if page.tldr and page.tldr != "" %}
+      {% assign seo_description = page.tldr %}
+    {% elsif page.citation and page.citation != "" %}
       {% assign seo_description = page.citation %}
-    {% elsif page.excerpt %}
-      {% assign seo_description = page.excerpt %}
     {% else %}
       {% assign seo_description = site_display_description %}
     {% endif %}
+  {% elsif page.excerpt %}
+    {% assign seo_description = page.excerpt %}
+  {% elsif page_display_title %}
+    {% assign seo_description = page_display_title | append: " - " | append: site_display_description %}
+  {% else %}
+    {% assign seo_description = site_display_description %}
   {% endif %}
 {% endunless %}
 {% if seo_description %}
@@ -77,9 +64,9 @@
     {% assign seo_author_twitter = seo_author.twitter %}
   {% else %}
     {% if site.data.authors and site.data.authors[seo_author] %}
-      {% assign seo_author_twitter = site.data.authors[seo_author].twitter  %}
+      {% assign seo_author_twitter = site.data.authors[seo_author].twitter %}
     {% else %}
-      {% assign seo_author_twitter = seo_author  %}
+      {% assign seo_author_twitter = seo_author %}
     {% endif %}
   {% endif %}
   {% assign seo_author_twitter = seo_author_twitter | replace: "@", "" %}
@@ -138,10 +125,91 @@
   <meta property="og:image" content="{% if page.header.overlay_image contains "://" %}{{ page.header.overlay_image }}{% else %}{{ page.header.overlay_image | prepend: "/images/" | prepend: base_path }}{% endif %}">
 {% endif %}
 
-{% assign seo_date = page.date | default: bilingual_source.date %}
-{% if seo_date %}
+{% if page.date %}
   <meta property="og:type" content="article">
-  <meta property="article:published_time" content="{{ seo_date | date_to_xmlschema }}">
+  <meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
+{% endif %}
+
+{% if page.collection == "publications" %}
+  {% assign pub_title_plain = page.title | markdownify | strip_html | strip_newlines | escape_once | strip %}
+  <meta name="citation_title" content="{{ pub_title_plain }}">
+  {% if page.authors and page.authors.size > 0 %}
+    {% for a in page.authors %}
+      {% if seo_is_en %}
+        {% assign c_author = a.name_en | default: a.name %}
+      {% else %}
+        {% assign c_author = a.name | default: a.name_en %}
+      {% endif %}
+      {% if c_author and c_author != "" %}
+        <meta name="citation_author" content="{{ c_author | escape_once }}">
+      {% endif %}
+    {% endfor %}
+  {% else %}
+    <meta name="citation_author" content="{% if seo_is_en %}Zhu, Yu{% else %}朱禹{% endif %}">
+  {% endif %}
+  {% if page.date %}
+    <meta name="citation_publication_date" content="{{ page.date | date: '%Y/%m/%d' }}">
+  {% endif %}
+  {% if page.venue and page.venue != "" %}
+    {% if page.pub_type == "paper-conference" %}
+      <meta name="citation_conference_title" content="{{ page.venue | escape_once }}">
+    {% elsif page.pub_type == "chapter" %}
+      <meta name="citation_inbook_title" content="{{ page.venue | escape_once }}">
+    {% else %}
+      <meta name="citation_journal_title" content="{{ page.venue | escape_once }}">
+    {% endif %}
+  {% endif %}
+  {% if page.volume and page.volume != "" %}
+    <meta name="citation_volume" content="{{ page.volume | escape_once }}">
+  {% endif %}
+  {% if page.issue and page.issue != "" %}
+    <meta name="citation_issue" content="{{ page.issue | escape_once }}">
+  {% endif %}
+  {% if page.pages and page.pages != "" %}
+    {% assign pages_norm = page.pages | replace: '–', '-' | replace: '—', '-' %}
+    {% assign page_parts = pages_norm | split: '-' %}
+    {% if page_parts[0] and page_parts[0] != "" %}
+      <meta name="citation_firstpage" content="{{ page_parts[0] | strip | escape_once }}">
+    {% endif %}
+    {% if page_parts[1] and page_parts[1] != "" %}
+      <meta name="citation_lastpage" content="{{ page_parts[1] | strip | escape_once }}">
+    {% endif %}
+  {% endif %}
+  {% if page.doi and page.doi != "" %}
+    <meta name="citation_doi" content="{{ page.doi | escape_once }}">
+  {% endif %}
+  <meta name="citation_language" content="{{ page.paper_lang | default: page.lang }}">
+  {% if page.pdf and page.pdf != "" and page.lang == page.paper_lang and page.pdf_absolute_encoded_url %}
+    <meta name="citation_pdf_url" content="{{ page.pdf_absolute_encoded_url }}">
+  {% endif %}
+
+  <meta name="DC.title" content="{{ pub_title_plain }}">
+  {% if page.authors and page.authors.size > 0 %}
+    {% for a in page.authors %}
+      {% if seo_is_en %}
+        {% assign dc_author = a.name_en | default: a.name %}
+      {% else %}
+        {% assign dc_author = a.name | default: a.name_en %}
+      {% endif %}
+      {% if dc_author and dc_author != "" %}
+        <meta name="DC.creator" content="{{ dc_author | escape_once }}">
+      {% endif %}
+    {% endfor %}
+  {% else %}
+    <meta name="DC.creator" content="{% if seo_is_en %}Zhu, Yu{% else %}朱禹{% endif %}">
+  {% endif %}
+  {% if page.date %}
+    <meta name="DC.date" content="{{ page.date | date: '%Y-%m-%d' }}">
+  {% endif %}
+  <meta name="DC.language" content="{% if page.paper_lang == 'en' %}en{% else %}zh-CN{% endif %}">
+  <meta name="DC.type" content="{% if page.pub_type == 'paper-conference' %}Conference Paper{% elsif page.pub_type == 'chapter' %}Book Chapter{% elsif page.pub_type == 'preprint' %}Preprint{% else %}Journal Article{% endif %}">
+  {% if page.doi and page.doi != "" %}
+    <meta name="DC.identifier" content="doi:{{ page.doi | escape_once }}">
+  {% endif %}
+  <meta name="DC.identifier" content="{{ canonical_url }}">
+  {% if page.venue and page.venue != "" %}
+    <meta name="DC.source" content="{{ page.venue | escape_once }}">
+  {% endif %}
 {% endif %}
 
 {% if paginator.previous_page %}
@@ -154,7 +222,7 @@
 {% if site.og_image %}
   <script type="application/ld+json">
     {
-      "@context": "http://schema.org",
+      "@context": "https://schema.org",
       "@type": "Organization",
       "url": {{ seo_url | jsonify }},
       "logo": {{ site.og_image | prepend: "/images/" | prepend: base_path | jsonify }}
@@ -162,19 +230,142 @@
   </script>
 {% endif %}
 
-{% if site.social %}
-  {% if seo_is_en %}
-    {% assign ld_name = site.author_en.name | default: site.title_en | default: site.name %}
-  {% else %}
-    {% assign ld_name = site.social.name | default: site.name %}
-  {% endif %}
+{% assign is_home_page = false %}
+{% if page.url == "/" or page.url == "/index.html" or page.url == "/en/" or page.url == "/en/index.html" %}
+  {% assign is_home_page = true %}
+{% endif %}
+
+{% if seo_is_en %}
+  {% assign ld_name = site.author_en.name | default: site.title_en | default: site.name %}
+  {% assign ld_job_title = site.author_en.bio | default: "Ph.D. Candidate in Library Science" %}
+  {% assign ld_affiliation = "School of Information Management, Nanjing University" %}
+  {% assign ld_university = "Nanjing University" %}
+  {% assign ld_in_lang = "en" %}
+{% else %}
+  {% assign ld_name = site.social.name | default: site.name %}
+  {% assign ld_job_title = site.author.bio | default: "信息资源管理博士研究生" %}
+  {% assign ld_affiliation = site.author.employer | default: "南京大学信息管理学院" %}
+  {% assign ld_university = "南京大学" %}
+  {% assign ld_in_lang = "zh-CN" %}
+{% endif %}
+{% assign person_id = seo_url | append: "/#person" %}
+
+{% if is_home_page %}
   <script type="application/ld+json">
     {
-      "@context" : "https://schema.org",
-      "@type" : "{% if site.social.type %}{{ site.social.type }}{% else %}Person{% endif %}",
-      "name" : {{ ld_name | jsonify }},
-      "url" : {{ seo_url | jsonify }}{% if site.social.links and site.social.links.size > 0 %},
-      "sameAs" : {{ site.social.links | jsonify }}{% endif %}
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": {{ person_id | jsonify }},
+          "name": {{ ld_name | jsonify }},
+          "alternateName": ["Yu Zhu", "ZHU Yu", "朱禹"],
+          "jobTitle": {{ ld_job_title | jsonify }},
+          "affiliation": {
+            "@type": "Organization",
+            "name": {{ ld_affiliation | jsonify }},
+            "parentOrganization": {
+              "@type": "CollegeOrUniversity",
+              "name": {{ ld_university | jsonify }}
+            }
+          },
+          "email": {{ site.author.email | prepend: "mailto:" | jsonify }},
+          "url": {{ seo_url | jsonify }},
+          "image": {{ site.author.avatar | prepend: "/images/" | prepend: seo_url | jsonify }},
+          "knowsAbout": [
+            "Research Evaluation",
+            "Library and Information Science",
+            "Information Resources Management",
+            "Generative AI in Science",
+            "Scientometrics",
+            "Academic Indexing",
+            "学术评价",
+            "图书馆学",
+            "信息资源管理",
+            "生成式人工智能"
+          ]{% if site.social.links and site.social.links.size > 0 %},
+          "sameAs": {{ site.social.links | jsonify }}{% endif %}
+        },
+        {
+          "@type": "ProfilePage",
+          "@id": {{ canonical_url | append: "#profilepage" | jsonify }},
+          "url": {{ canonical_url | jsonify }},
+          "name": {{ seo_title | default: site_display_title | jsonify }},
+          "inLanguage": {{ ld_in_lang | jsonify }},
+          "mainEntity": { "@id": {{ person_id | jsonify }} },
+          "about": { "@id": {{ person_id | jsonify }} }
+        }
+      ]
+    }
+  </script>
+{% elsif page.collection == "publications" %}
+  {% assign article_title_raw = page.title | markdownify | strip_html | strip_newlines | strip %}
+  {% assign article_desc_raw = seo_description | strip_html | strip_newlines | strip %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ScholarlyArticle",
+      "@id": {{ canonical_url | append: "#article" | jsonify }},
+      "headline": {{ article_title_raw | jsonify }},
+      "name": {{ article_title_raw | jsonify }},
+      "inLanguage": {{ ld_in_lang | jsonify }},
+      "url": {{ canonical_url | jsonify }}{% if page.date %},
+      "datePublished": {{ page.date | date: "%Y-%m-%d" | jsonify }}{% endif %},
+      "author": [
+        {% if page.authors and page.authors.size > 0 %}
+          {% for a in page.authors %}
+            {% if seo_is_en %}
+              {% assign a_label = a.name_en | default: a.name %}
+            {% else %}
+              {% assign a_label = a.name | default: a.name_en %}
+            {% endif %}
+            {
+              "@type": "Person"{% if a.is_self %},
+              "@id": {{ person_id | jsonify }}{% endif %},
+              "name": {{ a_label | jsonify }}{% if a.orcid and a.orcid != "" %},
+              "sameAs": {{ a.orcid | prepend: "https://orcid.org/" | jsonify }}{% elsif a.is_self and site.author.orcid %},
+              "sameAs": {{ site.author.orcid | jsonify }}{% endif %}
+            }{% unless forloop.last %},{% endunless %}
+          {% endfor %}
+        {% else %}
+          {
+            "@type": "Person",
+            "@id": {{ person_id | jsonify }},
+            "name": {{ ld_name | jsonify }}
+          }
+        {% endif %}
+      ]{% if page.venue and page.venue != "" %},
+      "isPartOf": {
+        "@type": "{% if page.pub_type == 'paper-conference' %}PublicationEvent{% elsif page.pub_type == 'chapter' %}Book{% else %}Periodical{% endif %}",
+        "name": {{ page.venue | jsonify }}
+      }{% endif %}{% if page.volume and page.volume != "" %},
+      "volumeNumber": {{ page.volume | jsonify }}{% endif %}{% if page.issue and page.issue != "" %},
+      "issueNumber": {{ page.issue | jsonify }}{% endif %}{% if page.pages and page.pages != "" %},
+      "pagination": {{ page.pages | jsonify }}{% endif %}{% if page.doi and page.doi != "" %},
+      "sameAs": {{ page.doi | prepend: "https://doi.org/" | jsonify }},
+      "identifier": {
+        "@type": "PropertyValue",
+        "propertyID": "DOI",
+        "value": {{ page.doi | jsonify }}
+      }{% endif %}{% if page.pdf and page.pdf != "" and page.pdf_absolute_encoded_url %},
+      "encoding": {
+        "@type": "MediaObject",
+        "encodingFormat": "application/pdf",
+        "contentUrl": {{ page.pdf_absolute_encoded_url | jsonify }}
+      }{% endif %}{% if article_desc_raw != "" %},
+      "description": {{ article_desc_raw | jsonify }}{% endif %}{% if page.keywords and page.keywords.size > 0 %},
+      "keywords": {{ page.keywords | jsonify }}{% endif %}
+    }
+  </script>
+{% elsif site.social %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "{% if site.social.type %}{{ site.social.type }}{% else %}Person{% endif %}",
+      "@id": {{ person_id | jsonify }},
+      "name": {{ ld_name | jsonify }},
+      "url": {{ seo_url | jsonify }}{% if site.social.links and site.social.links.size > 0 %},
+      "sameAs": {{ site.social.links | jsonify }}{% endif %}
     }
   </script>
 {% endif %}

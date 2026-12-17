@@ -11,18 +11,14 @@
 {% else %}
   {% assign title = post.title %}
 {% endif %}
-{% if page.lang == "en" and post.title_en %}
-  {% assign title = post.title_en | markdownify | remove: "<p>" | remove: "</p>" %}
-{% endif %}
-{% if page.lang == "en" and post.url_en %}
-  {% assign item_url = post.url_en %}
-{% else %}
-  {% assign item_url = post.url %}
-{% endif %}
+
+{% assign item_url = post.url %}
+{% assign item_excerpt = post.excerpt %}
+
 {% if page.lang == "en" %}
-  {% assign item_excerpt = post.excerpt_en %}
+  {% assign ui_locale = "en" %}
 {% else %}
-  {% assign item_excerpt = post.excerpt %}
+  {% assign ui_locale = site.locale %}
 {% endif %}
 
 <div class="{{ include.type | default: "list" }}__item">
@@ -51,30 +47,24 @@
       <p class="page__meta"><i class="fa fa-clock-o" aria-hidden="true"></i> {% include read-time.html %}</p>
     {% endif %}
 
-{% if page.lang == "en" %}
-  {% assign ui_locale = "en" %}
-{% else %}
-  {% assign ui_locale = site.locale %}
-{% endif %}
-
-        {% if post.collection == 'teaching' %}
-          <p> {{ post.type }}, <i>{{ post.venue }}</i>, {{ post.date | default: "1900-01-01" | date: "%Y" }} </p>
-        {% elsif post.collection == 'publications' %}
-          <p>{% if page.lang == "en" %}Published in{% else %}发表于{% endif %} <i>{% if page.lang == "en" and post.venue_en %}{{ post.venue_en }}{% else %}{{ post.venue }}{% endif %}</i>, {{ post.date | default: "1900-01-01" | date: "%Y" }} </p>
-        {% elsif post.date %}
-         <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {{ site.data.ui-text[ui_locale].date_label | default: "Published:" }}</strong> <time datetime="{{ post.date | default: "1900-01-01" | date_to_xmlschema }}">{{ post.date | default: "1900-01-01" | date: "%B %d, %Y" }}</time></p>
-        {% endif %}
+    {% if post.collection == 'teaching' %}
+      <p> {{ post.type }}, <i>{{ post.venue }}</i>, {{ post.date | default: "1900-01-01" | date: "%Y" }} </p>
+    {% elsif post.collection == 'publications' %}
+      <p>{% if page.lang == "en" %}Published in{% else %}发表于{% endif %} <i>{{ post.venue }}</i>, {{ post.date | default: "1900-01-01" | date: "%Y" }} </p>
+    {% elsif post.date %}
+      <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {{ site.data.ui-text[ui_locale].date_label | default: "Published:" }}</strong> <time datetime="{{ post.date | default: "1900-01-01" | date_to_xmlschema }}">{{ post.date | default: "1900-01-01" | date: "%B %d, %Y" }}</time></p>
+    {% endif %}
 
     {% if item_excerpt and site.read_more != 'enabled' %}
-    <div class="archive__item-excerpt" itemprop="description">{{ item_excerpt | markdownify }}</div>
+      <div class="archive__item-excerpt" itemprop="description">{{ item_excerpt | markdownify }}</div>
     {% elsif item_excerpt and site.read_more == 'enabled' %}
-    <p class="archive__item-excerpt" itemprop="description">{{ item_excerpt | markdownify | remove: '<p>' | remove: '</p>' }}<strong><a href="{{ base_path }}{{ item_url }}" rel="permalink"> {% if page.lang == "en" %}Read more{% else %}阅读更多{% endif %}</a></strong></p>
+      <p class="archive__item-excerpt" itemprop="description">{{ item_excerpt | markdownify | remove: '<p>' | remove: '</p>' }}<strong><a href="{{ base_path }}{{ item_url }}" rel="permalink"> {% if page.lang == "en" %}Read more{% else %}阅读更多{% endif %}</a></strong></p>
     {% endif %}
     
     {% if post.citation and post.paperurl %}
-      <p>{% if page.lang == "en" %}Citation: {{ post.citation_en | default: post.citation }}{% else %}引用本文: {{ post.citation }}{% endif %} <a href="{{ post.paperurl }}"><u>{{ post.paperurl }}</u></a></p><hr>
+      <p>{% if page.lang == "en" %}Citation: {{ post.citation }}{% else %}引用本文: {{ post.citation }}{% endif %} <a href="{{ post.paperurl }}"><u>{{ post.paperurl }}</u></a></p><hr>
     {% elsif post.citation %}
-      <p>{% if page.lang == "en" %}Citation: {{ post.citation_en | default: post.citation }}{% else %}引用本文: {{ post.citation }}{% endif %} </p><hr>
+      <p>{% if page.lang == "en" %}Citation: {{ post.citation }}{% else %}引用本文: {{ post.citation }}{% endif %} </p><hr>
     {% elsif post.paperurl %}
       <p>{% if page.lang == "en" %}Download paper <a href="{{ post.paperurl }}"><u>here</u></a>{% else %}下载本文 <a href="{{ post.paperurl }}"><u>链接</u></a>{% endif %}</p><hr>
     {% endif %}

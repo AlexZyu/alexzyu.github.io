@@ -138,6 +138,7 @@ include:
   - .htaccess
   - _pages
   - files
+  - admin
 exclude:
   - "*.sublime-project"
   - "*.sublime-workspace"
@@ -233,6 +234,11 @@ defaults:
     values:
       layout: single
       author_profile: true
+  # admin (CMS & export toolbox — excluded from sitemap and site layouts)
+  - scope:
+      path: "admin"
+    values:
+      sitemap: false
   # _publications
   - scope:
       path: ""

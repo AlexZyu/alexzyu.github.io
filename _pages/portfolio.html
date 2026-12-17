@@ -5,13 +5,12 @@ permalink: /portfolio/
 author_profile: true
 lang: zh
 translation_url: /en/portfolio/
-title_en: "Awards"
 translation_key: "page-portfolio"
 ---
 
 {% include base_path %}
 
-
-{% for post in site.portfolio %}
+{% assign lang_awards = site.portfolio | where: "lang", page.lang | sort: "order" %}
+{% for post in lang_awards %}
   {% include archive-single.html %}
 {% endfor %}

@@ -13,30 +13,10 @@ layout: default
 {% endif %}
 
 {% assign display_title = page.title %}
-{% assign bilingual_source = nil %}
-{% if is_en and page.source_collection and page.translation_key %}
-  {% assign bilingual_items = site[page.source_collection] %}
-  {% assign bilingual_candidates = bilingual_items | where: "translation_key", page.translation_key %}
-  {% assign bilingual_source = bilingual_candidates | where: "lang", "zh" | first %}
-  {% if bilingual_source.title_en %}{% assign display_title = bilingual_source.title_en %}{% endif %}
-{% endif %}
-
-{% assign entry_collection = page.source_collection | default: page.collection %}
-{% assign entry_date = page.date | default: bilingual_source.date %}
-{% assign entry_type = page.type | default: bilingual_source.type %}
-{% assign entry_paperurl = page.paperurl | default: bilingual_source.paperurl %}
-{% if is_en %}
-  {% assign entry_venue = page.venue_en | default: bilingual_source.venue_en | default: page.venue | default: bilingual_source.venue %}
-  {% assign entry_citation = page.citation_en | default: bilingual_source.citation_en | default: page.citation | default: bilingual_source.citation %}
-  {% assign entry_meta_desc = page.description | default: entry_citation | default: bilingual_source.excerpt_en | default: page.excerpt %}
+{% if page.collection == "publications" and page.citation %}
+  {% assign entry_meta_desc = page.description | default: page.tldr | default: page.citation %}
 {% else %}
-  {% assign entry_venue = page.venue %}
-  {% assign entry_citation = page.citation %}
-  {% if entry_collection == "publications" and entry_citation %}
-    {% assign entry_meta_desc = page.description | default: entry_citation %}
-  {% else %}
-    {% assign entry_meta_desc = page.description | default: page.excerpt %}
-  {% endif %}
+  {% assign entry_meta_desc = page.description | default: page.excerpt %}
 {% endif %}
 
 {% if page.header.overlay_color or page.header.overlay_image or page.header.image %}
@@ -53,9 +33,9 @@ layout: default
   {% include sidebar.html %}
 
   <article class="page" itemscope itemtype="http://schema.org/CreativeWork">
-    {% if display_title %}<meta itemprop="headline" content="{{ display_title | markdownify | strip_html | strip_newlines | escape_once }}">{% endif %}
+    {% if display_title %}<meta itemprop="headline" content="{{ display_title | markdownify | strip_html | strip_newlines | escape_once | strip }}">{% endif %}
     {% if entry_meta_desc %}<meta itemprop="description" content="{{ entry_meta_desc | markdownify | strip_html | strip_newlines | escape_once | strip }}">{% endif %}
-    {% if entry_date %}<meta itemprop="datePublished" content="{{ entry_date | date: "%B %d, %Y" }}">{% endif %}
+    {% if page.date %}<meta itemprop="datePublished" content="{{ page.date | date: "%B %d, %Y" }}">{% endif %}
     {% if page.modified %}<meta itemprop="dateModified" content="{{ page.modified | date: "%B %d, %Y" }}">{% endif %}
 
     <div class="page__inner-wrap">
@@ -65,26 +45,25 @@ layout: default
           {% if page.read_time %}
             <p class="page__meta"><i class="fa fa-clock-o" aria-hidden="true"></i> {% include read-time.html %}</p>
           {% endif %}
-        {% if page.modified %}
-          <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {{ site.data.ui-text[ui_locale].date_label | default: "Published:" }}</strong> <time datetime="{{ page.modified | date: "%Y-%m-%d" }}">{{ page.modified | date: "%B %d, %Y" }}</time></p>
-        {% endif %}
-        
-        {% if entry_collection == 'teaching' %}
-          <p> {{ entry_type }}, <i>{{ entry_venue }}</i>, {{ entry_date | default: "1900-01-01" | date: "%Y" }} </p>
-        {% elsif entry_venue and entry_date %}
-          <p>{% if is_en %}Published in{% else %}发表于{% endif %} <i>{{ entry_venue }}</i>, {{ entry_date | default: "1900-01-01" | date: "%Y" }}</p>
-        {% elsif entry_date %}
-          <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {{ site.data.ui-text[ui_locale].date_label | default: "Published:" }}</strong> <time datetime="{{ entry_date | date_to_xmlschema }}">{{ entry_date | default: "1900-01-01" | date: "%B %d, %Y" }}</time></p>
-        {% endif %}
-        
-        {% if entry_citation and entry_paperurl %}
-          <p>{% if is_en %}Recommended citation:{% else %}引用本文:{% endif %} {{ entry_citation }} <a href="{{ entry_paperurl }}"><u>{{ entry_paperurl }}</u></a></p>
-        {% elsif entry_citation %}
-          <p>{% if is_en %}Recommended citation:{% else %}引用本文:{% endif %} {{ entry_citation }}</p>
-        {% elsif entry_paperurl %}
-          <p><a href="{{ entry_paperurl }}"><u>{% if is_en %}Download paper{% else %}下载本文{% endif %}</u></a></p>
-        {% endif %}
-    
+          {% if page.modified %}
+            <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {{ site.data.ui-text[ui_locale].date_label | default: "Published:" }}</strong> <time datetime="{{ page.modified | date: "%Y-%m-%d" }}">{{ page.modified | date: "%B %d, %Y" }}</time></p>
+          {% endif %}
+
+          {% if page.collection == 'teaching' %}
+            <p> {{ page.type }}, <i>{{ page.venue }}</i>, {{ page.date | default: "1900-01-01" | date: "%Y" }} </p>
+          {% elsif page.venue and page.date %}
+            <p>{% if is_en %}Published in{% else %}发表于{% endif %} <i>{{ page.venue }}</i>, {{ page.date | default: "1900-01-01" | date: "%Y" }}</p>
+          {% elsif page.date %}
+            <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {{ site.data.ui-text[ui_locale].date_label | default: "Published:" }}</strong> <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | default: "1900-01-01" | date: "%B %d, %Y" }}</time></p>
+          {% endif %}
+
+          {% if page.citation and page.paperurl %}
+            <p>{% if is_en %}Recommended citation:{% else %}引用本文:{% endif %} {{ page.citation }} <a href="{{ page.paperurl }}"><u>{{ page.paperurl }}</u></a></p>
+          {% elsif page.citation %}
+            <p>{% if is_en %}Recommended citation:{% else %}引用本文:{% endif %} {{ page.citation }}</p>
+          {% elsif page.paperurl %}
+            <p><a href="{{ page.paperurl }}"><u>{% if is_en %}Download paper{% else %}下载本文{% endif %}</u></a></p>
+          {% endif %}
         </header>
       {% endunless %}
 

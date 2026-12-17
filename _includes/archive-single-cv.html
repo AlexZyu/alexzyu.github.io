@@ -11,14 +11,7 @@
 {% else %}
   {% assign title = post.title %}
 {% endif %}
-{% if page.lang == "en" and post.title_en %}
-  {% assign title = post.title_en | markdownify | remove: "<p>" | remove: "</p>" %}
-{% endif %}
-{% if page.lang == "en" and post.url_en %}
-  {% assign item_url = post.url_en %}
-{% else %}
-  {% assign item_url = post.url %}
-{% endif %}
+{% assign item_url = post.url %}
 
 <li class="{{ include.type | default: "list" }}__item">
   <article class="archive__item" itemscope itemtype="http://schema.org/CreativeWork">
@@ -43,6 +36,6 @@
     {% if post.read_time %}
       <p class="page__meta"><i class="fa fa-clock-o" aria-hidden="true"></i> {% include read-time.html %}</p>
     {% endif %}
-    {% if post.venue %}<p class="archive__item-excerpt" itemprop="description">{% if page.lang == "en" %}{{ post.citation_en | default: post.citation }}{% else %}{{ post.citation }}{% endif %}</p>{% endif %}
+    {% if post.venue %}<p class="archive__item-excerpt" itemprop="description">{{ post.citation }}</p>{% endif %}
   </article>
 </li>

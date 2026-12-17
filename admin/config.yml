@@ -1,0 +1,333 @@
+# ==============================================================================
+# Sveltia CMS 配置文件（个人学术主页双语内容管理）
+# 文档：https://github.com/sveltia/sveltia-cms
+# ==============================================================================
+
+backend:
+  name: github
+  # 对应 git remote origin: https://github.com/AlexZyu/alexzyu.github.io.git
+  repo: AlexZyu/alexzyu.github.io
+  branch: master
+  # 【OAuth 一键登录配置说明】
+  # 1. 部署官方 sveltia-cms-auth（https://github.com/sveltia/sveltia-cms-auth）到 Cloudflare Workers；
+  # 2. 在 GitHub OAuth App 中将回调地址设为 https://<你的Worker域名>/callback；
+  # 3. 将下方 base_url 替换为你的 Cloudflare Worker 真实 URL 即可一键 GitHub 登录。
+  # （注：在配置好 Worker 前，也可以直接在 Sveltia 登录页选择“使用 Personal Access Token 登录”。）
+  base_url: https://sveltia-cms-auth.a1exzyu1226-ffa.workers.dev
+
+site_url: https://alexzyu.github.io
+display_url: https://alexzyu.github.io
+locale: zh
+
+# 默认媒体上传目录（论文 PDF）
+media_folder: "files/publications"
+public_folder: "/files/publications"
+
+# 全局多语言配置：自动将各集合拆分到 zh/ 与 en/ 独立子目录，支持左右双栏并排编辑
+i18n:
+  structure: multiple_folders
+  locales: [zh, en]
+  default_locale: zh
+
+collections:
+  # ----------------------------------------------------------------------------
+  # 1. 发表论文（_publications/zh/<slug>.md & _publications/en/<slug>.md）
+  # ----------------------------------------------------------------------------
+  - name: "publications"
+    label: "发表论文（Publications）"
+    label_singular: "论文"
+    folder: "_publications"
+    create: true
+    delete: true
+    slug: "{{date}}"
+    i18n: true
+    summary: "{{date}} · {{title}}"
+    sortable_fields: ["date", "title", "venue"]
+    fields:
+      - label: "论文标题（Title）"
+        name: "title"
+        widget: "string"
+        required: true
+        i18n: true
+        hint: "中文栏填写中文题名（英文论文可填英文原标题），英文栏填写英文题名"
+
+      - label: "发表 / 录用日期"
+        name: "date"
+        widget: "datetime"
+        format: "YYYY-MM-DD"
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        required: true
+        i18n: duplicate
+        hint: "用于列表排序及生成 URL（/publication/YYYY-MM-DD），中英共享"
+
+      - label: "文献类型"
+        name: "pub_type"
+        widget: "select"
+        required: true
+        default: "journal-article"
+        i18n: duplicate
+        options:
+          - { label: "期刊论文（Journal Article）", value: "journal-article" }
+          - { label: "会议论文（Conference Paper）", value: "paper-conference" }
+          - { label: "专著 / 章节（Book Chapter）", value: "chapter" }
+          - { label: "预印本（Preprint）", value: "preprint" }
+
+      - label: "论文原文语种"
+        name: "paper_lang"
+        widget: "select"
+        required: true
+        default: "zh"
+        i18n: duplicate
+        hint: "决定 Google Scholar citation_pdf_url 在中文页还是英文页输出，防止重复拆条"
+        options:
+          - { label: "中文（zh）", value: "zh" }
+          - { label: "英文（en）", value: "en" }
+
+      - label: "期刊 / 会议名称（Venue）"
+        name: "venue"
+        widget: "string"
+        required: true
+        i18n: true
+
+      - label: "卷（Volume）"
+        name: "volume"
+        widget: "string"
+        required: false
+        i18n: duplicate
+
+      - label: "期（Issue / Number）"
+        name: "issue"
+        widget: "string"
+        required: false
+        i18n: duplicate
+
+      - label: "页码 / 文章号（Pages）"
+        name: "pages"
+        widget: "string"
+        required: false
+        i18n: duplicate
+        hint: "如 19-25 或 104129"
+
+      - label: "DOI（不含前缀）"
+        name: "doi"
+        widget: "string"
+        required: false
+        i18n: duplicate
+        hint: "仅填纯 DOI（如 10.1002/asi.70031），不要包含 https://doi.org/ 前缀"
+
+      - label: "论文 PDF 文件"
+        name: "pdf"
+        widget: "file"
+        required: false
+        i18n: duplicate
+        media_folder: "/files/publications"
+        public_folder: "/files/publications"
+        hint: "上传至 files/publications/，建议优先使用英文/拼音短文件名"
+
+      - label: "外部全文 / 会议链接（External URL）"
+        name: "external_url"
+        widget: "string"
+        required: false
+        i18n: duplicate
+        hint: "无站内 PDF 或需指向出版商/会议官网时填写完整 https:// URL"
+
+      - label: "收录级别 / 索引标签（Indexing）"
+        name: "indexing"
+        widget: "select"
+        multiple: true
+        required: false
+        i18n: duplicate
+        options:
+          - "SSCI Q1"
+          - "SSCI Q2"
+          - "SSCI"
+          - "SCIE Q1"
+          - "SCIE"
+          - "CSSCI"
+          - "CSSCI扩展版"
+          - "北大核心"
+          - "CCF-A"
+          - "CCF-B"
+          - "CCF-C"
+          - "国际会议"
+          - "国内会议"
+          - "预印本"
+          - "专著/章节"
+
+      - label: "本人作者位次"
+        name: "author_role"
+        widget: "select"
+        required: false
+        i18n: duplicate
+        options:
+          - "独立作者"
+          - "第一作者"
+          - "第一作者兼通信作者"
+          - "共同第一作者"
+          - "通信作者"
+          - "第二作者"
+          - "第二作者兼通信作者"
+          - "第三作者"
+          - "第三作者兼通信作者"
+          - "参与作者"
+
+      - label: "本人是否为通信作者"
+        name: "is_corresponding"
+        widget: "boolean"
+        default: false
+        required: false
+        i18n: duplicate
+
+      - label: "资助基金项目（Funding）"
+        name: "funding"
+        widget: "list"
+        required: false
+        i18n: duplicate
+        summary: "{{fields.item}}"
+        field:
+          label: "基金编号 / 名称"
+          name: "item"
+          widget: "string"
+
+      - label: "作者列表（Authors）"
+        name: "authors"
+        widget: "list"
+        required: false
+        i18n: duplicate
+        summary: "{{fields.name}} / {{fields.name_en}}"
+        hint: "按论文实际署名顺序填写，用于自动生成 BibTeX、RIS、CSL-JSON 及 Google Scholar citation_author"
+        fields:
+          - { label: "中文姓名", name: "name", widget: "string", required: false }
+          - { label: "英文姓名（如 Zhu, Yu）", name: "name_en", widget: "string", required: false }
+          - { label: "是否本人", name: "is_self", widget: "boolean", default: false, required: false }
+          - { label: "是否通信作者", name: "corresponding", widget: "boolean", default: false, required: false }
+          - { label: "ORCID（选填）", name: "orcid", widget: "string", required: false }
+
+      - label: "标准引文（中文 GB/T 7714 / 英文 APA 7）"
+        name: "citation"
+        widget: "text"
+        required: false
+        i18n: true
+        hint: "中文栏按 GB/T 7714 填写，英文栏按 APA 7 填写（可用 <b> 加粗本人姓名）"
+
+      - label: "一句话核心摘要（TL;DR）"
+        name: "tldr"
+        widget: "text"
+        required: false
+        i18n: true
+        hint: "选填：1–2 句核心发现，用于 SEO 描述与大模型 GEO 检索"
+
+      - label: "关键词（Keywords）"
+        name: "keywords"
+        widget: "list"
+        required: false
+        i18n: true
+        field:
+          label: "关键词"
+          name: "keyword"
+          widget: "string"
+
+      - label: "正文内容（详情页展示）"
+        name: "body"
+        widget: "markdown"
+        required: false
+        i18n: true
+
+  # ----------------------------------------------------------------------------
+  # 2. 获奖情况（_portfolio/zh/<slug>.md & _portfolio/en/<slug>.md）
+  # ----------------------------------------------------------------------------
+  - name: "portfolio"
+    label: "获奖情况（Awards）"
+    label_singular: "奖项"
+    folder: "_portfolio"
+    create: true
+    delete: true
+    slug: "portfolio-{{order}}"
+    i18n: true
+    summary: "#{{order}} · {{title}}"
+    sortable_fields: ["order", "award_date", "title"]
+    fields:
+      - label: "奖项名称（Title）"
+        name: "title"
+        widget: "string"
+        required: true
+        i18n: true
+
+      - label: "获奖时间"
+        name: "award_date"
+        widget: "string"
+        required: false
+        i18n: duplicate
+        hint: "如 2026-10 或 2026"
+
+      - label: "奖项级别"
+        name: "award_level"
+        widget: "select"
+        required: false
+        i18n: duplicate
+        options:
+          - "国际级"
+          - "国家级"
+          - "省部级"
+          - "校级"
+          - "学术会议/学会"
+          - "其他"
+
+      - label: "展示序号（Order）"
+        name: "order"
+        widget: "number"
+        value_type: "int"
+        required: true
+        i18n: duplicate
+        hint: "用于列表排序及文件名编号（新增时按当前最大序号 +1）"
+
+      - label: "颁奖 / 授予单位（Issuer）"
+        name: "issuer"
+        widget: "string"
+        required: false
+        i18n: true
+
+      - label: "列表简要说明（Excerpt）"
+        name: "excerpt"
+        widget: "text"
+        required: false
+        i18n: true
+
+      - label: "奖项详情正文"
+        name: "body"
+        widget: "markdown"
+        required: false
+        i18n: true
+
+  # ----------------------------------------------------------------------------
+  # 3. 核心双语页面（_pages/core/zh/*.md & _pages/core/en/*.md）
+  # ----------------------------------------------------------------------------
+  - name: "core_pages"
+    label: "核心页面（首页 / 简历 / 研究 / 报告）"
+    label_singular: "核心页面"
+    folder: "_pages/core"
+    create: false
+    delete: false
+    i18n: true
+    media_folder: "/images"
+    public_folder: "/images"
+    summary: "{{title}}"
+    fields:
+      - label: "页面标题（Title）"
+        name: "title"
+        widget: "string"
+        required: true
+        i18n: true
+
+      - label: "页面摘要（SEO Description）"
+        name: "excerpt"
+        widget: "text"
+        required: false
+        i18n: true
+
+      - label: "页面正文（Markdown）"
+        name: "body"
+        widget: "markdown"
+        required: true
+        i18n: true
