@@ -1,5 +1,5 @@
 /* ============================================================================
- * Scholar Studio · 主控制台交互与状态管理
+ * Scholar Studio · 低认知负荷学术工作台主控逻辑（Swiss Minimalism）
  * ============================================================================ */
 (function () {
   'use strict';
@@ -15,10 +15,14 @@
     '国际会议', '国内会议', '预印本', '专著/章节'
   ];
 
+  var INLINE_INDEXING_QUICK = ['SSCI Q1', 'CSSCI', '国际会议', 'SCIE Q1'];
+
   var FUNDING_PRESETS = [
     '24&ZD323', '26CXJH0170', 'KYCX25_0130', '2025JTZD06',
     '202430059', '19ZDA346', 'SCU10015', '20XTQ008'
   ];
+
+  var INLINE_FUNDING_QUICK = ['24&ZD323', '26CXJH0170', 'KYCX25_0130'];
 
   var TALK_CAT_LABELS = {
     talk: '学术报告',
@@ -27,36 +31,60 @@
   };
 
   var VIEW_TITLES = {
-    overview: '概览与缺项体检',
+    overview: '概览与体检',
     publications: '论文库',
     awards: '奖项库',
     talks: '学术报告与会议',
     pages: '双语页面文稿',
-    exports: '报奖与引文导出'
+    exports: '报奖与导出'
   };
 
   var CORE_PAGE_SLUGS = ['about', 'cv', 'research'];
+
+  // 统一 1.5px stroke Lucide 风格内联 SVG（彻底零 Emoji）
+  function svgIcon(paths, cls) {
+    return '<svg class="icon ' + (cls || 'icon-sm') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+  }
+
+  var ICONS = {
+    check: svgIcon('<polyline points="20 6 9 17 4 12"/>'),
+    copy: svgIcon('<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
+    edit: svgIcon('<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>'),
+    trash: svgIcon('<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'),
+    upload: svgIcon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>'),
+    search: svgIcon('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>'),
+    sparkles: svgIcon('<path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"/>'),
+    star: svgIcon('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'),
+    up: svgIcon('<polyline points="18 15 12 9 6 15"/>'),
+    down: svgIcon('<polyline points="6 9 12 15 18 9"/>'),
+    x: svgIcon('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'),
+    file: svgIcon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>'),
+    paperclip: svgIcon('<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>'),
+    external: svgIcon('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>'),
+    plus: svgIcon('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>')
+  };
 
   var state = {
     mode: 'guest', // 'github' | 'readonly'
     token: '',
     user: null,
     activeView: 'overview',
+    overviewMissingFilter: 'all', // 'all' | 'missing_doi' | ...
+    pubStatusSeg: 'all', // 'all' | 'any_missing' | 'clean'
     activeTalkCat: 'all',
     activeCorePage: 'about',
-    corePageMode: 'edit', // 'edit' | 'preview'
+    corePageMode: 'edit',
     activeExportTab: 'publications',
+    activeExportPreset: '',
     expSelectedIndexing: new Set(),
 
-    // 原始基线（用于单文件撤回与 dirty 判定）
     baseline: {
       publications: [],
       awards: [],
       talks: [],
-      pages: {} // key: 'zh/about' -> { fmObj, title, body, raw }
+      pages: {}
     },
 
-    // 当前内存工作副本
     data: {
       publications: [],
       awards: [],
@@ -64,16 +92,17 @@
       pages: {}
     },
 
-    // 脏标记与待上传 PDF 队列
-    dirtyFiles: new Set(), // '_data/publications.yml', '_data/awards.yml', '_data/talks.yml', '_pages/core/zh/about.md', ...
-    pendingUploads: [], // [{ path: 'files/publications/xxx.pdf', filename, size, base64 }]
+    dirtyFiles: new Set(),
+    pendingUploads: [],
 
-    // 抽屉状态
     drawer: {
       open: false,
       kind: null, // 'publication' | 'award' | 'talk'
-      index: -1, // -1 表示新增
-      draft: null
+      index: -1,
+      draft: null,
+      onlyMissing: false,
+      previewTab: 'cite', // 'cite' | 'bibtex'
+      navList: [] // 论文连续补录时的索引序列
     }
   };
 
@@ -91,7 +120,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       el.classList.remove('show');
-    }, 2600);
+    }, 2400);
   }
 
   function escapeHtml(s) {
@@ -103,7 +132,6 @@
       .replace(/'/g, '&#39;');
   }
 
-  // 仅保留引文允许的 <b> / <i> 标签，其余转义防 XSS
   function sanitizeCiteHtml(s) {
     return escapeHtml(s)
       .replace(/&lt;b&gt;/gi, '<b>')
@@ -271,7 +299,7 @@
         window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload));
       }
     } catch (e) {
-      // 超出 localStorage 配额（如大 PDF）时仍保留在内存中，不阻断编辑
+      // 超出配额时保留在内存中
     }
   }
 
@@ -297,15 +325,42 @@
       (draft.dirtyFiles || []).forEach(function (f) { state.dirtyFiles.add(f); });
       state.pendingUploads = Array.isArray(draft.pendingUploads) ? draft.pendingUploads : [];
       showToast('已恢复本地草稿');
-    } catch (e) {
-      // ignore corrupted draft
-    }
+    } catch (e) {}
   }
 
   function markDirty(filePath) {
     state.dirtyFiles.add(filePath);
     saveLocalDraft();
     updateTopbarStatus();
+  }
+
+  function queuePdfFile(file, pubObj, onDone) {
+    if (!file) return;
+    if (!/\.pdf$/i.test(file.name)) {
+      showToast('请选择 .pdf 格式文件');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var dataUrl = String(reader.result || '');
+      var b64 = dataUrl.indexOf(',') !== -1 ? dataUrl.split(',')[1] : dataUrl;
+      var repoPath = 'files/publications/' + file.name;
+      var publicPath = '/' + repoPath;
+      state.pendingUploads = state.pendingUploads.filter(function (u) { return u.path !== repoPath; });
+      state.pendingUploads.push({
+        path: repoPath,
+        filename: file.name,
+        size: file.size,
+        base64: b64
+      });
+      pubObj.pdf = publicPath;
+      var today = todayIso();
+      if (!pubObj.uploaded_at) pubObj.uploaded_at = today;
+      pubObj.updated_at = today;
+      markDirty('_data/publications.yml');
+      if (typeof onDone === 'function') onDone(publicPath, file);
+    };
+    reader.readAsDataURL(file);
   }
 
   function discardAllDrafts() {
@@ -315,7 +370,7 @@
     try { window.localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (e) {}
     updateTopbarStatus();
     renderAllViews();
-    showToast('已放弃全部本地草稿，恢复至仓库最新状态');
+    showToast('已放弃全部本地草稿，恢复至仓库状态');
   }
 
   function revertSingleFile(filePath) {
@@ -368,13 +423,13 @@
         avatarEl.textContent = (state.user.login || 'U').slice(0, 1).toUpperCase();
       }
       $('userName').textContent = state.user.name || state.user.login;
-      $('userMode').textContent = 'GitHub 已连接 · 可发布';
+      $('userMode').textContent = 'GitHub 已连接';
       $('readonlyPill').hidden = true;
       $('corePageReadonlyNotice').hidden = true;
     } else {
       $('userAvatar').textContent = '预';
       $('userName').textContent = '只读预览模式';
-      $('userMode').textContent = '数据源 ./data/exports.json';
+      $('userMode').textContent = '读取 exports.json';
       $('readonlyPill').hidden = false;
       $('corePageReadonlyNotice').hidden = false;
     }
@@ -385,6 +440,7 @@
     var dirtyPill = $('btnDirtySummary');
     var discardBtn = $('btnDiscardDraft');
     var pubBtn = $('btnPublish');
+    var pubLabel = $('btnPublishLabel');
 
     if (totalPending > 0) {
       dirtyPill.hidden = false;
@@ -396,9 +452,11 @@
     }
 
     pubBtn.disabled = (totalPending === 0);
-    pubBtn.textContent = state.mode === 'github'
-      ? (totalPending > 0 ? ('🚀 发布上线（' + totalPending + '）') : '🚀 发布上线')
-      : '🔑 登录并发布';
+    if (pubLabel) {
+      pubLabel.textContent = state.mode === 'github'
+        ? (totalPending > 0 ? ('发布上线（' + totalPending + '）') : '发布上线')
+        : '登录并发布';
+    }
   }
 
   function loadFromGitHub(token) {
@@ -484,11 +542,11 @@
         state.dirtyFiles.clear();
         state.pendingUploads = [];
         enterShell();
-        showToast('已加载只读预览数据（' + pubs.length + ' 篇论文 · ' + awards.length + ' 项奖项）');
+        showToast('已加载只读预览数据（' + pubs.length + ' 篇论文）');
       });
   }
 
-  /* ==================== 视图切换与渲染 ==================== */
+  /* ==================== 视图切换与总渲染 ==================== */
   function switchView(viewName) {
     state.activeView = viewName;
     $('topbarTitle').textContent = VIEW_TITLES[viewName] || 'Scholar Studio';
@@ -533,137 +591,266 @@
     $('navTalkCount').textContent = String(state.data.talks.length);
   }
 
-  /* ==================== 1. 概览与缺项体检 ==================== */
+  /* ==================== 1. 概览：单行 KPI + 横向缺项胶囊 + 行内快速补缺 ==================== */
   function renderOverview() {
     var pubs = state.data.publications;
     var awards = state.data.awards;
     var talks = state.data.talks;
 
     var pubChecks = ['missing_doi', 'missing_vol_issue', 'missing_pages', 'missing_pdf', 'missing_indexing', 'missing_funding', 'missing_tldr', 'missing_keywords'];
-    var awardChecks = ['missing_date', 'missing_level', 'missing_issuer_zh', 'missing_issuer_en'];
-    var talkChecks = ['missing_date', 'missing_title_en', 'missing_location_zh'];
-
-    var counts = { publications: {}, awards: {}, talks: {} };
-    pubChecks.forEach(function (k) { counts.publications[k] = 0; });
-    awardChecks.forEach(function (k) { counts.awards[k] = 0; });
-    talkChecks.forEach(function (k) { counts.talks[k] = 0; });
+    var pubCounts = {};
+    pubChecks.forEach(function (k) { pubCounts[k] = 0; });
 
     var totalSlots = pubs.length * 8 + awards.length * 4 + talks.length * 3;
     var missingSlots = 0;
+    var awardMissingTotal = 0;
+    var talkMissingTotal = 0;
 
-    var pubMissingList = pubs.map(function (p, idx) {
+    var pubItems = pubs.map(function (p, idx) {
       var m = Cite.computeMissingFields(p, 'publication');
-      m.forEach(function (k) { counts.publications[k] = (counts.publications[k] || 0) + 1; });
+      m.forEach(function (k) { pubCounts[k] = (pubCounts[k] || 0) + 1; });
       missingSlots += m.length;
       return { pub: p, idx: idx, missing: m };
     });
 
     awards.forEach(function (a) {
       var m = Cite.computeMissingFields(a, 'award');
-      m.forEach(function (k) { counts.awards[k] = (counts.awards[k] || 0) + 1; });
+      awardMissingTotal += m.length;
       missingSlots += m.length;
     });
 
     talks.forEach(function (t) {
       var m = Cite.computeMissingFields(t, 'talk');
-      m.forEach(function (k) { counts.talks[k] = (counts.talks[k] || 0) + 1; });
+      talkMissingTotal += m.length;
       missingSlots += m.length;
     });
 
     var completeness = totalSlots > 0 ? Math.round(((totalSlots - missingSlots) / totalSlots) * 100) : 100;
-    var firstAuthorCount = pubs.filter(Cite.isFirstAuthor).length;
+    var firstCount = pubs.filter(Cite.isFirstAuthor).length;
     var corrCount = pubs.filter(Cite.isCorrespondingAuthor).length;
 
-    $('overviewStats').innerHTML =
-      '<div class="stat-card">' +
-        '<div class="stat-label">发表与录用论文</div>' +
-        '<div class="stat-value">' + pubs.length + '</div>' +
-        '<div class="stat-sub">一作 ' + firstAuthorCount + ' 篇 · 通信 ' + corrCount + ' 篇</div>' +
-      '</div>' +
-      '<div class="stat-card">' +
-        '<div class="stat-label">获奖与荣誉</div>' +
-        '<div class="stat-value">' + awards.length + '</div>' +
-        '<div class="stat-sub">国家级 ' + awards.filter(function (a) { return a.level === '国家级'; }).length + ' 项</div>' +
-      '</div>' +
-      '<div class="stat-card">' +
-        '<div class="stat-label">学术报告与会议</div>' +
-        '<div class="stat-value">' + talks.length + '</div>' +
-        '<div class="stat-sub">报告 ' + talks.filter(function (t) { return t.category === 'talk'; }).length + ' · 参会 ' + talks.filter(function (t) { return t.category === 'conference'; }).length + '</div>' +
-      '</div>' +
-      '<div class="stat-card">' +
-        '<div class="stat-label">全库元数据完整度</div>' +
-        '<div class="stat-value">' + completeness + '%</div>' +
-        '<div class="progress-track"><div class="progress-fill" style="width:' + completeness + '%"></div></div>' +
+    // 顶部精简单行 KPI 条
+    $('overviewKpiStrip').innerHTML =
+      '<div class="kpi-item"><span class="kpi-num">' + pubs.length + '</span><span class="kpi-label">论文（一作 ' + firstCount + ' · 通信 ' + corrCount + '）</span></div>' +
+      '<div class="kpi-sep" aria-hidden="true"></div>' +
+      '<div class="kpi-item"><span class="kpi-num">' + awards.length + '</span><span class="kpi-label">奖项</span></div>' +
+      '<div class="kpi-sep" aria-hidden="true"></div>' +
+      '<div class="kpi-item"><span class="kpi-num">' + talks.length + '</span><span class="kpi-label">报告与会议</span></div>' +
+      '<div class="kpi-sep" aria-hidden="true"></div>' +
+      '<div class="kpi-completeness">' +
+        '<span class="kpi-label">完整度</span>' +
+        '<span class="kpi-num" style="font-size:18px;">' + completeness + '%</span>' +
+        '<div class="mini-progress" aria-hidden="true"><div class="mini-progress-fill" style="width:' + completeness + '%"></div></div>' +
       '</div>';
 
-    var matrixItems = [];
-    pubChecks.forEach(function (k) { matrixItems.push({ key: k, kind: 'publications', kindLabel: '论文库' }); });
-    awardChecks.forEach(function (k) { matrixItems.push({ key: k, kind: 'awards', kindLabel: '奖项库' }); });
-    talkChecks.forEach(function (k) { matrixItems.push({ key: k, kind: 'talks', kindLabel: '学术报告' }); });
+    // 0 缺项的库统一收敛为一行绿字提示
+    var cleanParts = [];
+    if (awardMissingTotal === 0) cleanParts.push('奖项库（' + awards.length + '）');
+    if (talkMissingTotal === 0) cleanParts.push('学术报告（' + talks.length + '）');
+    if (missingSlots === 0) {
+      $('cleanSummarySlot').innerHTML = '<span class="clean-notice">' + ICONS.check + '<span>全库元数据均已 100% 完整</span></span>';
+    } else if (cleanParts.length > 0) {
+      $('cleanSummarySlot').innerHTML = '<span class="clean-notice">' + ICONS.check + '<span>' + cleanParts.join('与') + '已 100% 完整</span></span>';
+    } else {
+      $('cleanSummarySlot').innerHTML = '';
+    }
 
-    $('healthMatrix').innerHTML = matrixItems.map(function (it) {
-      var cnt = (counts[it.kind] && counts[it.kind][it.key]) || 0;
-      var cls = cnt > 0 ? 'has-issue' : 'is-clean';
-      return '<button type="button" class="health-item ' + cls + '" data-jump-kind="' + it.kind + '" data-jump-key="' + it.key + '">' +
-        '<div>' +
-          '<div class="health-label">' + escapeHtml(Cite.MISSING_FIELD_LABELS[it.key] || it.key) + '</div>' +
-          '<div class="health-kind">' + it.kindLabel + '</div>' +
+    // 仅渲染有缺项的横向胶囊条（彻底砍掉 15 个方格矩阵）
+    var activePubCapsules = pubChecks.filter(function (k) { return pubCounts[k] > 0; });
+    if (state.overviewMissingFilter !== 'all' && !pubCounts[state.overviewMissingFilter]) {
+      state.overviewMissingFilter = 'all';
+    }
+
+    var pubsWithMissing = pubItems.filter(function (x) { return x.missing.length > 0; });
+    var capsuleHtml = '';
+    if (activePubCapsules.length > 0) {
+      capsuleHtml += '<button type="button" class="missing-capsule ' + (state.overviewMissingFilter === 'all' ? 'active' : '') + '" data-ov-miss="all">' +
+        '<span>全部待补论文</span><span class="missing-capsule-cnt">' + pubsWithMissing.length + '</span></button>';
+      activePubCapsules.forEach(function (k) {
+        capsuleHtml += '<button type="button" class="missing-capsule ' + (state.overviewMissingFilter === k ? 'active' : '') + '" data-ov-miss="' + k + '">' +
+          '<span>' + escapeHtml(Cite.MISSING_FIELD_LABELS[k] || k) + '</span><span class="missing-capsule-cnt">' + pubCounts[k] + '</span></button>';
+      });
+    }
+    $('missingCapsuleBar').innerHTML = capsuleHtml;
+    $('missingCapsuleBar').querySelectorAll('button[data-ov-miss]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.overviewMissingFilter = btn.dataset.ovMiss;
+        renderOverview();
+      });
+    });
+
+    // 渲染行内快速补缺清单（Inline Quick-Fill）
+    var activeKey = state.overviewMissingFilter;
+    var filtered = pubsWithMissing.filter(function (x) {
+      return activeKey === 'all' ? true : x.missing.indexOf(activeKey) !== -1;
+    });
+
+    var listEl = $('quickfillList');
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div class="empty-state">当前维度下无待补全条目，全部元数据已就绪。</div>';
+      return;
+    }
+
+    // 确定每一行的主补缺控件类型
+    var quickOrder = ['missing_indexing', 'missing_doi', 'missing_vol_issue', 'missing_pages', 'missing_funding', 'missing_pdf', 'missing_tldr', 'missing_keywords'];
+    function pickRowFocus(missingArr) {
+      if (activeKey !== 'all') return activeKey;
+      for (var i = 0; i < quickOrder.length; i++) {
+        if (missingArr.indexOf(quickOrder[i]) !== -1) return quickOrder[i];
+      }
+      return missingArr[0];
+    }
+
+    var navIndices = filtered.map(function (x) { return x.idx; });
+
+    listEl.innerHTML = filtered.map(function (x) {
+      var p = x.pub;
+      var focus = pickRowFocus(x.missing);
+      var badges = x.missing.map(function (k) {
+        return '<span class="pill pill-amber">' + escapeHtml(Cite.MISSING_FIELD_LABELS[k] || k) + '</span>';
+      }).join('');
+
+      var inlineControls = '';
+      if (focus === 'missing_indexing') {
+        inlineControls = INLINE_INDEXING_QUICK.map(function (tag) {
+          return '<button type="button" class="chip" data-qf-act="indexing" data-qf-idx="' + x.idx + '" data-qf-val="' + escapeHtml(tag) + '">' + escapeHtml(tag) + '</button>';
+        }).join('');
+      } else if (focus === 'missing_funding') {
+        inlineControls = INLINE_FUNDING_QUICK.map(function (code) {
+          return '<button type="button" class="chip" data-qf-act="funding-chip" data-qf-idx="' + x.idx + '" data-qf-val="' + escapeHtml(code) + '">' + escapeHtml(code) + '</button>';
+        }).join('') +
+        '<input type="text" class="input input-sm" style="width:128px;" data-qf-input="funding" data-qf-idx="' + x.idx + '" placeholder="输入基金号回车">';
+      } else if (focus === 'missing_doi') {
+        inlineControls =
+          '<input type="text" class="input input-sm" style="width:185px;" data-qf-input="doi" data-qf-idx="' + x.idx + '" placeholder="10.xxxx/... 回车保存">' +
+          '<button type="button" class="btn btn-sm" data-qf-act="doi-exempt" data-qf-idx="' + x.idx + '" title="此刊无 DOI，豁免体检">豁免</button>';
+      } else if (focus === 'missing_vol_issue' || focus === 'missing_pages') {
+        inlineControls =
+          '<input type="text" class="input input-sm" style="width:54px;" data-qf-vi="volume" data-qf-idx="' + x.idx + '" value="' + escapeHtml(p.volume) + '" placeholder="卷">' +
+          '<input type="text" class="input input-sm" style="width:54px;" data-qf-vi="issue" data-qf-idx="' + x.idx + '" value="' + escapeHtml(p.issue) + '" placeholder="期">' +
+          '<input type="text" class="input input-sm" style="width:78px;" data-qf-vi="pages" data-qf-idx="' + x.idx + '" value="' + escapeHtml(p.pages) + '" placeholder="页码">' +
+          '<button type="button" class="btn btn-primary btn-sm" data-qf-act="save-vi" data-qf-idx="' + x.idx + '">保存</button>';
+      } else if (focus === 'missing_pdf') {
+        inlineControls =
+          '<label class="btn btn-sm">' + ICONS.upload + '<span>传 PDF</span><input type="file" accept=".pdf,application/pdf" data-qf-pdf="' + x.idx + '" hidden></label>';
+      } else {
+        inlineControls =
+          '<button type="button" class="btn btn-sm" data-qf-act="open-missing" data-qf-idx="' + x.idx + '">仅看缺项补填</button>';
+      }
+
+      inlineControls += '<button type="button" class="btn btn-ghost btn-sm" data-qf-act="open-detail" data-qf-idx="' + x.idx + '">详情</button>';
+
+      return '<div class="quickfill-row">' +
+        '<div class="quickfill-info">' +
+          '<div class="quickfill-title" data-qf-act="open-detail" data-qf-idx="' + x.idx + '">' +
+            escapeHtml((Cite.extractYear(p.published_date) || Cite.extractYear(p.date)) + ' · ' + (p.title_zh || p.title_en)) +
+          '</div>' +
+          '<div class="quickfill-meta">' +
+            '<span>' + escapeHtml(p.venue_zh || p.venue_en) + '</span>' +
+            badges +
+          '</div>' +
         '</div>' +
-        '<span class="health-count">' + (cnt > 0 ? cnt : '✓') + '</span>' +
-      '</button>';
+        '<div class="quickfill-controls">' + inlineControls + '</div>' +
+      '</div>';
     }).join('');
 
-    $('healthMatrix').querySelectorAll('.health-item').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var kind = btn.dataset.jumpKind;
-        var key = btn.dataset.jumpKey;
-        if (kind === 'publications') {
-          $('pubListMissing').value = key;
-          switchView('publications');
-        } else if (kind === 'awards') {
-          $('awardListMissing').value = key;
-          switchView('awards');
-        } else if (kind === 'talks') {
-          $('talkListMissing').value = key;
-          switchView('talks');
+    bindQuickfillEvents(listEl, navIndices);
+  }
+
+  function mutatePubInline(idx, mutator, toastMsg) {
+    var pub = state.data.publications[idx];
+    if (!pub) return;
+    mutator(pub);
+    var today = todayIso();
+    if (!pub.uploaded_at) pub.uploaded_at = today;
+    pub.updated_at = today;
+    markDirty('_data/publications.yml');
+    renderAllViews();
+    showToast(toastMsg);
+  }
+
+  function bindQuickfillEvents(container, navIndices) {
+    container.querySelectorAll('[data-qf-act]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var idx = parseInt(el.dataset.qfIdx, 10);
+        var act = el.dataset.qfAct;
+        if (act === 'indexing') {
+          var tag = el.dataset.qfVal;
+          mutatePubInline(idx, function (p) {
+            if (p.indexing.indexOf(tag) === -1) p.indexing.push(tag);
+          }, '已标注收录级别：' + tag);
+        } else if (act === 'funding-chip') {
+          var code = el.dataset.qfVal;
+          mutatePubInline(idx, function (p) {
+            if (p.funding.indexOf(code) === -1) p.funding.push(code);
+          }, '已添加基金编号：' + code);
+        } else if (act === 'doi-exempt') {
+          mutatePubInline(idx, function (p) { p.doi_exempt = true; }, '已设为豁免 DOI 体检');
+        } else if (act === 'save-vi') {
+          var vEl = container.querySelector('input[data-qf-vi="volume"][data-qf-idx="' + idx + '"]');
+          var iEl = container.querySelector('input[data-qf-vi="issue"][data-qf-idx="' + idx + '"]');
+          var pEl = container.querySelector('input[data-qf-vi="pages"][data-qf-idx="' + idx + '"]');
+          mutatePubInline(idx, function (p) {
+            if (vEl) p.volume = vEl.value.trim();
+            if (iEl) p.issue = iEl.value.trim();
+            if (pEl) p.pages = pEl.value.trim();
+          }, '已保存卷/期/页码');
+        } else if (act === 'open-missing') {
+          openPubDrawer(idx, { onlyMissing: true, navList: navIndices });
+        } else if (act === 'open-detail') {
+          openPubDrawer(idx, { onlyMissing: false, navList: navIndices });
         }
       });
     });
 
-    var topMissing = pubMissingList
-      .filter(function (x) { return x.missing.length > 0; })
-      .sort(function (a, b) { return b.missing.length - a.missing.length; })
-      .slice(0, 6);
-
-    var tbody = $('priorityPubsBody');
-    if (topMissing.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" class="empty-state">🎉 全部论文核心元数据均已完整！</td></tr>';
-    } else {
-      tbody.innerHTML = topMissing.map(function (x) {
-        var badges = x.missing.map(function (k) {
-          return '<span class="pill pill-amber">' + escapeHtml(Cite.MISSING_FIELD_LABELS[k] || k) + '</span>';
-        }).join('');
-        return '<tr data-open-pub="' + x.idx + '">' +
-          '<td>' + escapeHtml(Cite.extractYear(x.pub.date)) + '</td>' +
-          '<td>' +
-            '<div class="row-title-zh">' + escapeHtml(x.pub.title_zh || x.pub.title_en) + '</div>' +
-            '<div class="row-title-en">' + escapeHtml(x.pub.venue_zh || x.pub.venue_en) + '</div>' +
-          '</td>' +
-          '<td>' + badges + '</td>' +
-          '<td><button type="button" class="btn btn-sm">补全 →</button></td>' +
-        '</tr>';
-      }).join('');
-      tbody.querySelectorAll('tr[data-open-pub]').forEach(function (tr) {
-        tr.addEventListener('click', function () {
-          openPubDrawer(parseInt(tr.dataset.openPub, 10));
-        });
+    container.querySelectorAll('input[data-qf-input]').forEach(function (inp) {
+      inp.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        var val = inp.value.trim();
+        if (!val) return;
+        var idx = parseInt(inp.dataset.qfIdx, 10);
+        var kind = inp.dataset.qfInput;
+        if (kind === 'doi') {
+          var clean = val.replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '').replace(/^doi:\s*/i, '');
+          mutatePubInline(idx, function (p) { p.doi = clean; }, '已保存 DOI：' + clean);
+        } else if (kind === 'funding') {
+          mutatePubInline(idx, function (p) {
+            if (p.funding.indexOf(val) === -1) p.funding.push(val);
+          }, '已添加基金项目：' + val);
+        }
       });
-    }
+    });
+
+    container.querySelectorAll('input[data-qf-vi]').forEach(function (inp) {
+      inp.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        var idx = inp.dataset.qfIdx;
+        var btn = container.querySelector('button[data-qf-act="save-vi"][data-qf-idx="' + idx + '"]');
+        if (btn) btn.click();
+      });
+    });
+
+    container.querySelectorAll('input[data-qf-pdf]').forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        var idx = parseInt(inp.dataset.qfPdf, 10);
+        var pub = state.data.publications[idx];
+        if (inp.files && inp.files[0] && pub) {
+          queuePdfFile(inp.files[0], pub, function (publicPath) {
+            renderAllViews();
+            showToast('PDF 已挂入待发布队列：' + publicPath);
+          });
+        }
+      });
+    });
   }
 
-  /* ==================== 2. 论文库列表与双列编辑抽屉 ==================== */
+  /* ==================== 2. 论文库：清爽两行高扫读 + 悬停快捷复制 ==================== */
   function populatePubListFilters() {
-    var years = Array.from(new Set(state.data.publications.map(function (p) { return Cite.extractYear(p.date); }).filter(Boolean))).sort().reverse();
+    var years = Array.from(new Set(state.data.publications.map(function (p) {
+      return Cite.extractYear(p.published_date) || Cite.extractYear(p.date);
+    }).filter(Boolean))).sort().reverse();
     var ySel = $('pubListYear');
     var prevY = ySel.value;
     ySel.innerHTML = '<option value="">全部年份</option>' + years.map(function (y) {
@@ -674,7 +861,7 @@
     var idxs = Array.from(new Set([].concat.apply([], state.data.publications.map(function (p) { return p.indexing || []; })))).sort();
     var iSel = $('pubListIndexing');
     var prevI = iSel.value;
-    iSel.innerHTML = '<option value="">全部收录级别</option>' + idxs.map(function (t) {
+    iSel.innerHTML = '<option value="">全部收录</option>' + idxs.map(function (t) {
       return '<option value="' + escapeHtml(t) + '">' + escapeHtml(t) + '</option>';
     }).join('');
     iSel.value = prevI;
@@ -682,20 +869,21 @@
 
   function renderPublicationList() {
     var q = $('pubListSearch').value.trim().toLowerCase();
+    var seg = state.pubStatusSeg;
     var yearF = $('pubListYear').value;
     var idxF = $('pubListIndexing').value;
     var missF = $('pubListMissing').value;
-    var sortF = $('pubListSort') ? $('pubListSort').value : 'date';
+    var sortF = $('pubListSort').value;
 
     var rows = [];
     state.data.publications.forEach(function (p, idx) {
       var missing = Cite.computeMissingFields(p, 'publication');
       var effYear = Cite.extractYear(p.published_date) || Cite.extractYear(p.date);
+      if (seg === 'any_missing' && missing.length === 0) return;
+      if (seg === 'clean' && missing.length > 0) return;
       if (yearF && effYear !== yearF && Cite.extractYear(p.date) !== yearF) return;
       if (idxF && (p.indexing || []).indexOf(idxF) === -1) return;
-      if (missF === 'any_missing' && missing.length === 0) return;
-      if (missF === 'clean' && missing.length > 0) return;
-      if (missF && missF !== 'any_missing' && missF !== 'clean' && missing.indexOf(missF) === -1) return;
+      if (missF && missing.indexOf(missF) === -1) return;
       if (q) {
         var hay = [
           p.title_zh, p.title_en, p.venue_zh, p.venue_en, p.doi, p.published_date,
@@ -717,57 +905,92 @@
       });
     }
 
-    var tbody = $('pubListBody');
+    var container = $('pubListContainer');
     if (rows.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" class="empty-state">没有匹配的论文记录</td></tr>';
+      container.innerHTML = '<div class="empty-state">没有匹配的论文记录</div>';
       return;
     }
 
-    tbody.innerHTML = rows.map(function (r) {
+    var navList = rows.map(function (r) { return r.idx; });
+
+    container.innerHTML = rows.map(function (r) {
       var p = r.pub;
+      var year = Cite.extractYear(p.published_date) || Cite.extractYear(p.date);
       var role = Cite.computeAuthorRole(p.authors);
-      var missHtml = r.missing.length === 0
-        ? '<span class="pill pill-green">✓ 完整</span>'
-        : r.missing.slice(0, 4).map(function (k) {
-            return '<span class="pill pill-amber">' + escapeHtml(Cite.MISSING_FIELD_LABELS[k] || k) + '</span>';
-          }).join('') + (r.missing.length > 4 ? '<span class="pill pill-amber">+' + (r.missing.length - 4) + '</span>' : '');
 
-      var tagsHtml = '';
-      if (role) tagsHtml += '<span class="pill pill-green">' + escapeHtml(role) + '</span>';
+      var badgesHtml = '';
+      if (role) badgesHtml += '<span class="pill pill-green">' + escapeHtml(role) + '</span>';
       (p.indexing || []).forEach(function (t) {
-        tagsHtml += '<span class="pill pill-blue">' + escapeHtml(t) + '</span>';
+        badgesHtml += '<span class="pill pill-primary">' + escapeHtml(t) + '</span>';
       });
-      if (p.pdf) tagsHtml += '<span class="pill pill-gray">PDF</span>';
+      if (p.pdf) badgesHtml += '<span class="pill pill-gray">PDF</span>';
 
-      var metaDates = [];
-      if (p.published_date) metaDates.push('发表 ' + escapeHtml(p.published_date));
-      if (p.uploaded_at) metaDates.push('上传 ' + escapeHtml(p.uploaded_at));
-      if (p.updated_at) metaDates.push('更新 ' + escapeHtml(p.updated_at));
+      var missHtml = r.missing.length === 0
+        ? '<span class="pill pill-green">' + ICONS.check + '完整</span>'
+        : r.missing.slice(0, 3).map(function (k) {
+            return '<span class="pill pill-amber">' + escapeHtml(Cite.MISSING_FIELD_LABELS[k] || k) + '</span>';
+          }).join('') + (r.missing.length > 3 ? '<span class="pill pill-amber">+' + (r.missing.length - 3) + '</span>' : '');
 
-      return '<tr data-pub-idx="' + r.idx + '">' +
-        '<td><strong>' + escapeHtml(Cite.extractYear(p.published_date) || Cite.extractYear(p.date)) + '</strong></td>' +
-        '<td>' +
-          '<div class="row-title-zh">' + escapeHtml(p.title_zh || p.title_en || '（未命名论文）') + '</div>' +
-          (p.title_en && p.title_en !== p.title_zh ? '<div class="row-title-en">' + escapeHtml(p.title_en) + '</div>' : '') +
-          (metaDates.length ? '<div class="row-title-en" style="margin-top:2px;font-size:11px;">' + metaDates.join(' · ') + '</div>' : '') +
-          '<div style="margin-top:4px;">' + missHtml + '</div>' +
-        '</td>' +
-        '<td>' +
-          '<div>' + escapeHtml(p.venue_zh || p.venue_en) + '</div>' +
-          (p.venue_en && p.venue_en !== p.venue_zh ? '<div class="row-title-en">' + escapeHtml(p.venue_en) + '</div>' : '') +
-        '</td>' +
-        '<td>' + tagsHtml + '</td>' +
-      '</tr>';
+      var dateHints = [];
+      if (p.published_date) dateHints.push('发表 ' + escapeHtml(p.published_date));
+      if (p.updated_at) dateHints.push('更新 ' + escapeHtml(p.updated_at));
+
+      return '<div class="list-row" tabindex="0" role="button" data-pub-idx="' + r.idx + '">' +
+        '<div class="list-row-top">' +
+          '<div class="list-row-main">' +
+            '<span class="list-year">' + escapeHtml(year) + '</span>' +
+            '<span class="list-title">' + escapeHtml(p.title_zh || p.title_en || '（未命名论文）') + '</span>' +
+          '</div>' +
+          '<div class="list-badges">' + badgesHtml + '</div>' +
+        '</div>' +
+        '<div class="list-row-bottom">' +
+          '<div class="list-sub-left">' +
+            '<span>' + escapeHtml(p.venue_zh || p.venue_en) + '</span>' +
+            (dateHints.length ? '<span>· ' + dateHints.join(' · ') + '</span>' : '') +
+            missHtml +
+          '</div>' +
+          '<div class="row-hover-actions">' +
+            '<button type="button" class="btn btn-sm" data-row-act="copy-gbt" data-pub-idx="' + r.idx + '">' + ICONS.copy + '<span>复制 GB</span></button>' +
+            '<button type="button" class="btn btn-sm" data-row-act="copy-apa" data-pub-idx="' + r.idx + '">' + ICONS.copy + '<span>复制 APA</span></button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-row-act="edit" data-pub-idx="' + r.idx + '">' + ICONS.edit + '<span>编辑</span></button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
     }).join('');
 
-    tbody.querySelectorAll('tr[data-pub-idx]').forEach(function (tr) {
-      tr.addEventListener('click', function () {
-        openPubDrawer(parseInt(tr.dataset.pubIdx, 10));
+    container.querySelectorAll('.list-row[data-pub-idx]').forEach(function (row) {
+      row.addEventListener('click', function (e) {
+        if (e.target.closest('button[data-row-act]')) return;
+        openPubDrawer(parseInt(row.dataset.pubIdx, 10), { navList: navList });
+      });
+      row.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target === row) {
+          openPubDrawer(parseInt(row.dataset.pubIdx, 10), { navList: navList });
+        }
+      });
+    });
+
+    container.querySelectorAll('button[data-row-act]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var idx = parseInt(btn.dataset.pubIdx, 10);
+        var act = btn.dataset.rowAct;
+        var p = state.data.publications[idx];
+        if (!p) return;
+        if (act === 'copy-gbt') {
+          copyToClipboard(Cite.stripHtml(Cite.formatGbt7714(p)), '已复制 GB/T 7714 引文');
+        } else if (act === 'copy-apa') {
+          copyToClipboard(Cite.stripHtml(Cite.formatApa7(p)), '已复制 APA 7 引文');
+        } else if (act === 'edit') {
+          openPubDrawer(idx, { navList: navList });
+        }
       });
     });
   }
 
-  function openPubDrawer(index) {
+  /* ==================== 论文双列渐进披露抽屉 + 连续补录 ==================== */
+  function openPubDrawer(index, options) {
+    var opts = options || {};
     var isNew = index < 0;
     var today = todayIso();
     var item = isNew
@@ -784,12 +1007,48 @@
         })
       : deepClone(state.data.publications[index]);
 
-    state.drawer = { open: true, kind: 'publication', index: index, draft: item };
+    var defaultNav = state.data.publications.map(function (_, i) { return i; });
+    var navList = Array.isArray(opts.navList) && opts.navList.length ? opts.navList : defaultNav;
+    var onlyMissing = opts.onlyMissing != null ? !!opts.onlyMissing : state.drawer.onlyMissing;
+    if (isNew) onlyMissing = false;
+
+    state.drawer = {
+      open: true,
+      kind: 'publication',
+      index: index,
+      draft: item,
+      onlyMissing: onlyMissing,
+      previewTab: state.drawer.previewTab || 'cite',
+      navList: isNew ? [] : navList
+    };
+
     $('editorDrawer').classList.remove('drawer-narrow');
     $('drawerTitle').textContent = isNew ? '新增论文' : ('编辑论文 · ' + (item.slug || item.date));
+
+    // 抽屉顶栏连续翻页与「仅看缺项」开关
+    var pos = navList.indexOf(index);
+    var showNav = !isNew && pos !== -1 && navList.length > 1;
+    $('drawerPos').hidden = !showNav;
+    if (showNav) $('drawerPos').textContent = (pos + 1) + ' / ' + navList.length;
+
+    $('btnToggleOnlyMissing').hidden = isNew;
+    $('btnToggleOnlyMissing').classList.toggle('active', onlyMissing);
+    $('btnToggleOnlyMissing').setAttribute('aria-pressed', String(onlyMissing));
+
+    $('btnDrawerPrev').hidden = !showNav;
+    $('btnDrawerNext').hidden = !showNav;
+    if (showNav) {
+      $('btnDrawerPrev').disabled = (pos <= 0);
+      $('btnDrawerNext').disabled = (pos >= navList.length - 1);
+    }
+
+    var hasNext = showNav && pos < navList.length - 1;
+    $('btnDrawerSaveNext').hidden = !hasNext;
+    $('btnDrawerSave').classList.toggle('btn-primary', !hasNext);
+
     $('drawerFooterLeft').innerHTML = isNew
-      ? '<span class="card-sub">暂存后点击顶栏「发布上线」一次性提交</span>'
-      : '<button type="button" class="btn btn-danger-ghost btn-sm" id="btnDrawerDelete">🗑 删除此论文</button>';
+      ? '<span class="section-sub">暂存后点击顶栏「发布上线」一次性原子提交</span>'
+      : '<button type="button" class="btn btn-danger-ghost btn-sm" id="btnDrawerDelete">' + ICONS.trash + '<span>删除此论文</span></button>';
 
     renderPubDrawerBody();
     openDrawerShell();
@@ -797,7 +1056,7 @@
     var delBtn = $('btnDrawerDelete');
     if (delBtn) {
       delBtn.addEventListener('click', function () {
-        if (!window.confirm('确认从列表中删除论文「' + (item.title_zh || item.title_en) + '」？')) return;
+        if (!window.confirm('确认删除论文「' + (item.title_zh || item.title_en) + '」？')) return;
         state.data.publications.splice(index, 1);
         markDirty('_data/publications.yml');
         closeDrawerShell();
@@ -809,135 +1068,167 @@
 
   function renderPubDrawerBody() {
     var p = state.drawer.draft;
-    var missing = new Set(Cite.computeMissingFields(p, 'publication'));
+    var missingArr = Cite.computeMissingFields(p, 'publication');
+    var missing = new Set(missingArr);
     var has = function (k) { return missing.has(k); };
-    var dot = function (k) { return has(k) ? '<span class="field-missing-dot" title="体检提示：此项待补全"></span>' : ''; };
+    var dot = function (k) { return has(k) ? '<span class="field-missing-dot" title="此项待补全"></span>' : ''; };
+    var fieldCls = function (keys) {
+      var arr = Array.isArray(keys) ? keys : [keys];
+      var hit = arr.some(function (k) { return k && has(k); });
+      return hit ? 'field-missing' : 'is-filled-hidden';
+    };
+
+    var seoMissingCount = (has('missing_tldr') ? 1 : 0) + (has('missing_keywords') ? 1 : 0);
+    var openSeo = state.drawer.onlyMissing && seoMissingCount > 0;
+    var openAdv = !!(p.citation_gbt_override || p.citation_apa_override);
+
+    var allDoneBanner = (state.drawer.onlyMissing && missingArr.length === 0)
+      ? '<div class="clean-notice" style="margin-bottom:16px;width:100%;justify-content:center;">' + ICONS.check + '<span>当前论文全部元数据均已完整，可按 ⌘↵ 进入下一篇</span></div>'
+      : '';
+
+    $('drawerBody').classList.toggle('only-missing-active', state.drawer.onlyMissing);
 
     $('drawerBody').innerHTML =
-      '<div class="smart-bar">' +
-        '<div class="smart-bar-title">' +
-          '<span>⚡ 智能预填工具栏（输入 DOI 自动拉取 / 粘贴引文智能解析 / 拖拽上传 PDF）</span>' +
-          '<button type="button" class="btn btn-sm" id="btnOpenCiteModal">✨ 粘贴引文解析</button>' +
-        '</div>' +
-        '<div class="smart-bar-row">' +
-          '<input type="text" class="input" id="smartDoiInput" placeholder="输入 DOI（如 10.1002/asi.70079），并发查 Crossref + OpenAlex" value="' + escapeHtml(p.doi) + '">' +
-          '<button type="button" class="btn btn-primary btn-sm" id="btnFetchDoi">🔍 自动抓取元数据</button>' +
-        '</div>' +
-        '<label class="dropzone" id="pdfDropzone">' +
-          '<span id="pdfDropLabel">📄 拖拽或点击选择 PDF 文件上传至 <code>/files/publications/</code>' + (p.pdf ? ('（当前：<code>' + escapeHtml(p.pdf) + '</code>）') : '') + '</span>' +
-          '<input type="file" accept=".pdf,application/pdf" id="pdfFileInput" hidden>' +
-          '<span class="btn btn-sm">选择 PDF</span>' +
-        '</label>' +
+      allDoneBanner +
+      '<div class="smart-bar is-filled-hidden" id="pdfDropzone">' +
+        '<input type="text" class="input" id="smartDoiInput" placeholder="输入 DOI 自动抓取（Crossref + OpenAlex）" value="' + escapeHtml(p.doi) + '">' +
+        '<button type="button" class="btn btn-primary btn-sm" id="btnFetchDoi">' + ICONS.search + '<span>DOI 抓取</span></button>' +
+        '<button type="button" class="btn btn-sm" id="btnOpenCiteModal">' + ICONS.sparkles + '<span>粘贴引文</span></button>' +
+        '<label class="btn btn-sm">' + ICONS.upload + '<span>传 PDF</span><input type="file" accept=".pdf,application/pdf" id="pdfFileInput" hidden></label>' +
       '</div>' +
 
       '<div class="editor-two-col">' +
         '<div id="pubFormCol">' +
-          '<div class="form-group-title">基础与时间信息</div>' +
-          '<div class="form-grid-3">' +
-            '<div class="form-field"><label>URL Slug（唯一标识）</label><input class="input" data-f="slug" value="' + escapeHtml(p.slug) + '"></div>' +
+          /* ① 核心书目（默认展开） */
+          '<div class="form-section-title is-filled-hidden"><span>1 · 核心书目</span><span class="section-sub" id="pdfStatusInline">' + (p.pdf ? ('PDF: ' + escapeHtml(p.pdf)) : '未绑定 PDF') + '</span></div>' +
+          '<div class="form-field is-filled-hidden"><label>中文题名 (title_zh)</label><input class="input" data-f="title_zh" value="' + escapeHtml(p.title_zh) + '"></div>' +
+          '<div class="form-field is-filled-hidden"><label>英文题名 (title_en)</label><input class="input" data-f="title_en" value="' + escapeHtml(p.title_en) + '"></div>' +
+          '<div class="form-grid-2 is-filled-hidden">' +
+            '<div class="form-field"><label>中文期刊 / 会议 (venue_zh)</label><input class="input" data-f="venue_zh" value="' + escapeHtml(p.venue_zh) + '"></div>' +
+            '<div class="form-field"><label>英文期刊 / 会议 (venue_en)</label><input class="input" data-f="venue_en" value="' + escapeHtml(p.venue_en) + '"></div>' +
+          '</div>' +
+          '<div class="form-grid-3 is-filled-hidden">' +
             '<div class="form-field"><label>发表日期 (published_date)</label><input class="input" data-f="published_date" value="' + escapeHtml(p.published_date) + '" placeholder="YYYY-MM-DD / YYYY-MM / YYYY"></div>' +
-            '<div class="form-field"><label>归档/排序日期 (date)</label><input class="input" type="date" data-f="date" value="' + escapeHtml(p.date) + '"></div>' +
-          '</div>' +
-          '<div class="form-grid-3">' +
-            '<div class="form-field"><label>状态</label><select class="select" data-f="status">' +
-              '<option value="published"' + (p.status === 'published' ? ' selected' : '') + '>已发表 (published)</option>' +
-              '<option value="accepted"' + (p.status === 'accepted' ? ' selected' : '') + '>已录用 (accepted)</option>' +
-              '<option value="preprint"' + (p.status === 'preprint' ? ' selected' : '') + '>预印本 (preprint)</option>' +
-              '<option value="not-presented"' + (p.status === 'not-presented' ? ' selected' : '') + '>录用未报告 (not-presented)</option>' +
-            '</select></div>' +
-            '<div class="form-field"><label>上传日期 (uploaded_at)</label><input class="input" type="date" data-f="uploaded_at" value="' + escapeHtml(p.uploaded_at) + '"></div>' +
-            '<div class="form-field"><label>最近修改 (保存自动刷新)</label><input class="input" type="date" data-f="updated_at" value="' + escapeHtml(p.updated_at) + '"></div>' +
-          '</div>' +
-          '<div class="form-grid-2">' +
             '<div class="form-field"><label>文献类型</label><select class="select" data-f="pub_type">' +
-              '<option value="journal-article"' + (p.pub_type === 'journal-article' ? ' selected' : '') + '>期刊论文 (journal-article)</option>' +
-              '<option value="paper-conference"' + (p.pub_type === 'paper-conference' ? ' selected' : '') + '>会议论文 (paper-conference)</option>' +
-              '<option value="chapter"' + (p.pub_type === 'chapter' ? ' selected' : '') + '>专著/章节 (chapter)</option>' +
-              '<option value="preprint"' + (p.pub_type === 'preprint' ? ' selected' : '') + '>预印本 (preprint)</option>' +
+              '<option value="journal-article"' + (p.pub_type === 'journal-article' ? ' selected' : '') + '>期刊论文</option>' +
+              '<option value="paper-conference"' + (p.pub_type === 'paper-conference' ? ' selected' : '') + '>会议论文</option>' +
+              '<option value="chapter"' + (p.pub_type === 'chapter' ? ' selected' : '') + '>专著 / 章节</option>' +
+              '<option value="preprint"' + (p.pub_type === 'preprint' ? ' selected' : '') + '>预印本</option>' +
             '</select></div>' +
-            '<div class="form-field"><label>论文原文语种（决定 Scholar PDF 绑定页）</label><select class="select" data-f="paper_lang">' +
-              '<option value="zh"' + (p.paper_lang === 'zh' ? ' selected' : '') + '>中文论文 (zh)</option>' +
-              '<option value="en"' + (p.paper_lang === 'en' ? ' selected' : '') + '>英文论文 (en)</option>' +
-            '</select></div>' +
-          '</div>' +
-
-          '<div class="form-field"><label>中文题名 (title_zh)</label><input class="input" data-f="title_zh" value="' + escapeHtml(p.title_zh) + '"></div>' +
-          '<div class="form-field"><label>英文题名 (title_en)</label><input class="input" data-f="title_en" value="' + escapeHtml(p.title_en) + '"></div>' +
-          '<div class="form-grid-2">' +
-            '<div class="form-field"><label>中文期刊/会议名 (venue_zh)</label><input class="input" data-f="venue_zh" value="' + escapeHtml(p.venue_zh) + '"></div>' +
-            '<div class="form-field"><label>英文期刊/会议名 (venue_en)</label><input class="input" data-f="venue_en" value="' + escapeHtml(p.venue_en) + '"></div>' +
+            '<div class="form-field"><label>原文语种 / 状态</label><div style="display:flex;gap:6px;">' +
+              '<select class="select" data-f="paper_lang" aria-label="原文语种"><option value="zh"' + (p.paper_lang === 'zh' ? ' selected' : '') + '>中</option><option value="en"' + (p.paper_lang === 'en' ? ' selected' : '') + '>英</option></select>' +
+              '<select class="select" data-f="status" aria-label="状态">' +
+                '<option value="published"' + (p.status === 'published' ? ' selected' : '') + '>已刊</option>' +
+                '<option value="accepted"' + (p.status === 'accepted' ? ' selected' : '') + '>录用</option>' +
+                '<option value="preprint"' + (p.status === 'preprint' ? ' selected' : '') + '>预印</option>' +
+                '<option value="not-presented"' + (p.status === 'not-presented' ? ' selected' : '') + '>未报告</option>' +
+              '</select>' +
+            '</div></div>' +
           '</div>' +
 
           '<div class="form-grid-3">' +
-            '<div class="form-field ' + (has('missing_vol_issue') ? 'field-missing' : '') + '"><label>卷 (volume)' + dot('missing_vol_issue') + '</label><input class="input" data-f="volume" value="' + escapeHtml(p.volume) + '"></div>' +
-            '<div class="form-field ' + (has('missing_vol_issue') ? 'field-missing' : '') + '"><label>期 (issue)' + dot('missing_vol_issue') + '</label><input class="input" data-f="issue" value="' + escapeHtml(p.issue) + '"></div>' +
-            '<div class="form-field ' + (has('missing_pages') ? 'field-missing' : '') + '"><label>页码/文章号 (pages)' + dot('missing_pages') + '</label><input class="input" data-f="pages" value="' + escapeHtml(p.pages) + '"></div>' +
+            '<div class="form-field ' + fieldCls('missing_vol_issue') + '"><label>卷 (volume)' + dot('missing_vol_issue') + '</label><input class="input" data-f="volume" value="' + escapeHtml(p.volume) + '"></div>' +
+            '<div class="form-field ' + fieldCls('missing_vol_issue') + '"><label>期 (issue)' + dot('missing_vol_issue') + '</label><input class="input" data-f="issue" value="' + escapeHtml(p.issue) + '"></div>' +
+            '<div class="form-field ' + fieldCls('missing_pages') + '"><label>页码 / 文章号 (pages)' + dot('missing_pages') + '</label><input class="input" data-f="pages" value="' + escapeHtml(p.pages) + '"></div>' +
           '</div>' +
 
           '<div class="form-grid-2">' +
-            '<div class="form-field ' + (has('missing_doi') ? 'field-missing' : '') + '"><label>纯 DOI（不含 https://doi.org/）' + dot('missing_doi') + '</label><input class="input" data-f="doi" value="' + escapeHtml(p.doi) + '"></div>' +
-            '<div class="form-field ' + (has('missing_pdf') ? 'field-missing' : '') + '"><label>站内 PDF 路径' + dot('missing_pdf') + '</label><input class="input" data-f="pdf" value="' + escapeHtml(p.pdf) + '" placeholder="/files/publications/xxx.pdf"></div>' +
-          '</div>' +
-          '<div class="form-grid-2">' +
-            '<div class="form-field"><label>外部链接 (external_url)</label><input class="input" data-f="external_url" value="' + escapeHtml(p.external_url) + '" placeholder="https://..."></div>' +
-            '<div class="form-field" style="display:flex;align-items:flex-end;padding-bottom:8px;">' +
-              '<label class="checkbox-inline"><input type="checkbox" id="chkDoiExempt"' + (p.doi_exempt ? ' checked' : '') + '> 此篇无需 DOI（豁免缺失体检）</label>' +
+            '<div class="form-field ' + fieldCls('missing_doi') + '"><label>纯 DOI（不含前缀）' + dot('missing_doi') + '</label><input class="input" data-f="doi" value="' + escapeHtml(p.doi) + '" placeholder="10.xxxx/..."></div>' +
+            '<div class="form-field ' + fieldCls('missing_pdf') + '"><label>站内 PDF 路径' + dot('missing_pdf') + '</label>' +
+              '<div style="display:flex;gap:6px;"><input class="input" data-f="pdf" value="' + escapeHtml(p.pdf) + '" placeholder="/files/publications/xxx.pdf">' +
+              '<label class="btn btn-sm" style="flex-shrink:0;">' + ICONS.upload + '<span>上传</span><input type="file" accept=".pdf,application/pdf" id="pdfFileInputInline" hidden></label></div>' +
             '</div>' +
           '</div>' +
 
-          '<div class="form-group-title" style="display:flex;justify-content:space-between;align-items:center;">' +
-            '<span>作者列表（实时位次：<strong id="liveAuthorRole" style="color:var(--green);">' + escapeHtml(Cite.computeAuthorRole(p.authors) || '未标记本人') + '</strong>）</span>' +
-            '<button type="button" class="btn btn-sm" id="btnAddAuthor">+ 添加作者</button>' +
+          /* ② 作者与报奖标签（默认展开） */
+          '<div class="form-section-title is-filled-hidden">' +
+            '<span>2 · 作者与报奖标签（位次：<strong id="liveAuthorRole" style="color:var(--accent-green);">' + escapeHtml(Cite.computeAuthorRole(p.authors) || '未标记本人') + '</strong>）</span>' +
+            '<button type="button" class="btn btn-sm" id="btnAddAuthor">' + ICONS.plus + '<span>添加作者</span></button>' +
           '</div>' +
-          '<div class="form-field">' +
-            '<table class="author-table"><thead><tr><th>中文名</th><th>英文名 (如 Yu Zhu)</th><th style="width:128px;text-align:center;">本人 / 通信 / 排序</th></tr></thead>' +
+          '<div class="form-field is-filled-hidden">' +
+            '<table class="author-table"><thead><tr><th>中文名</th><th>英文名（如 Yu Zhu）</th><th style="width:146px;text-align:center;">本人 / 通信 / 排序</th></tr></thead>' +
             '<tbody id="authorRowsBody"></tbody></table>' +
           '</div>' +
-
-          '<div class="form-group-title">收录级别与基金资助</div>' +
-          '<div class="form-field ' + (has('missing_indexing') ? 'field-missing' : '') + '">' +
-            '<label>收录级别（点击胶囊快速勾选）' + dot('missing_indexing') + '</label>' +
+          '<div class="form-field ' + fieldCls('missing_indexing') + '">' +
+            '<label>收录级别（点击胶囊勾选）' + dot('missing_indexing') + '</label>' +
             '<div class="chip-list" id="pubIndexingChipList"></div>' +
-            '<div style="display:flex;gap:6px;"><input class="input" id="customIndexingInput" placeholder="自定义收录标签，回车添加"><button type="button" class="btn btn-sm" id="btnAddIndexing">添加</button></div>' +
+            '<div style="display:flex;gap:6px;"><input class="input input-sm" id="customIndexingInput" placeholder="自定义收录标签，回车添加"><button type="button" class="btn btn-sm" id="btnAddIndexing">添加</button></div>' +
           '</div>' +
-          '<div class="form-field ' + (has('missing_funding') ? 'field-missing' : '') + '">' +
-            '<label>基金项目编号（点击常用基金号或自定义）' + dot('missing_funding') + '</label>' +
+          '<div class="form-field ' + fieldCls('missing_funding') + '">' +
+            '<label>基金资助编号（点击常用基金或输入回车）' + dot('missing_funding') + '</label>' +
             '<div class="chip-list" id="pubFundingChipList"></div>' +
-            '<div style="display:flex;gap:6px;"><input class="input" id="customFundingInput" placeholder="输入新基金编号/名称，回车添加"><button type="button" class="btn btn-sm" id="btnAddFunding">添加</button></div>' +
+            '<div style="display:flex;gap:6px;"><input class="input input-sm" id="customFundingInput" placeholder="输入基金编号/名称，回车添加"><button type="button" class="btn btn-sm" id="btnAddFunding">添加</button></div>' +
           '</div>' +
 
-          '<div class="form-group-title">SEO / GEO 摘要、关键词与备注</div>' +
-          '<div class="form-grid-2">' +
-            '<div class="form-field ' + (has('missing_keywords') ? 'field-missing' : '') + '"><label>中文关键词（逗号分隔）' + dot('missing_keywords') + '</label><input class="input" id="inputKwZh" value="' + escapeHtml((p.keywords_zh || []).join('，')) + '"></div>' +
-            '<div class="form-field ' + (has('missing_keywords') ? 'field-missing' : '') + '"><label>英文关键词（逗号分隔）' + dot('missing_keywords') + '</label><input class="input" id="inputKwEn" value="' + escapeHtml((p.keywords_en || []).join(', ')) + '"></div>' +
-          '</div>' +
-          '<div class="form-field ' + (has('missing_tldr') ? 'field-missing' : '') + '"><label>一句话核心发现 · 中文 (tldr_zh)' + dot('missing_tldr') + '</label><textarea class="textarea" data-f="tldr_zh" rows="2">' + escapeHtml(p.tldr_zh) + '</textarea></div>' +
-          '<div class="form-field ' + (has('missing_tldr') ? 'field-missing' : '') + '"><label>One-sentence TL;DR · English (tldr_en)' + dot('missing_tldr') + '</label><textarea class="textarea" data-f="tldr_en" rows="2">' + escapeHtml(p.tldr_en) + '</textarea></div>' +
-          '<div class="form-grid-2">' +
-            '<div class="form-field"><label>详情页中文补充说明 (note_zh)</label><textarea class="textarea" data-f="note_zh" rows="2">' + escapeHtml(p.note_zh) + '</textarea></div>' +
-            '<div class="form-field"><label>详情页英文补充说明 (note_en)</label><textarea class="textarea" data-f="note_en" rows="2">' + escapeHtml(p.note_en) + '</textarea></div>' +
-          '</div>' +
+          /* ③ 摘要与关键词（渐进披露折叠组） */
+          '<details class="disclosure ' + (seoMissingCount > 0 ? '' : 'is-filled-hidden') + '"' + (openSeo ? ' open' : '') + '>' +
+            '<summary>' +
+              '<span>3 · 摘要与关键词（SEO / GEO）' + (seoMissingCount > 0 ? '<span class="field-missing-dot"></span>' : '') + '</span>' +
+              '<span class="section-sub">' + (seoMissingCount > 0 ? (seoMissingCount + ' 项待补') : '已完整') + '</span>' +
+            '</summary>' +
+            '<div class="disclosure-body">' +
+              '<div class="form-grid-2">' +
+                '<div class="form-field ' + fieldCls('missing_keywords') + '"><label>中文关键词（逗号分隔）' + dot('missing_keywords') + '</label><input class="input" id="inputKwZh" value="' + escapeHtml((p.keywords_zh || []).join('，')) + '"></div>' +
+                '<div class="form-field ' + fieldCls('missing_keywords') + '"><label>英文关键词（逗号分隔）' + dot('missing_keywords') + '</label><input class="input" id="inputKwEn" value="' + escapeHtml((p.keywords_en || []).join(', ')) + '"></div>' +
+              '</div>' +
+              '<div class="form-field ' + fieldCls('missing_tldr') + '"><label>一句话核心发现 · 中文 (tldr_zh)' + dot('missing_tldr') + '</label><textarea class="textarea" data-f="tldr_zh" rows="2">' + escapeHtml(p.tldr_zh) + '</textarea></div>' +
+              '<div class="form-field ' + fieldCls('missing_tldr') + '"><label>One-sentence TL;DR · English (tldr_en)' + dot('missing_tldr') + '</label><textarea class="textarea" data-f="tldr_en" rows="2">' + escapeHtml(p.tldr_en) + '</textarea></div>' +
+              '<div class="form-grid-2 is-filled-hidden">' +
+                '<div class="form-field"><label>详情页中文备注 (note_zh)</label><textarea class="textarea" data-f="note_zh" rows="2">' + escapeHtml(p.note_zh) + '</textarea></div>' +
+                '<div class="form-field"><label>详情页英文备注 (note_en)</label><textarea class="textarea" data-f="note_en" rows="2">' + escapeHtml(p.note_en) + '</textarea></div>' +
+              '</div>' +
+            '</div>' +
+          '</details>' +
+
+          /* ④ 归档、日期与高级覆盖（渐进披露折叠组） */
+          '<details class="disclosure is-filled-hidden"' + (openAdv ? ' open' : '') + '>' +
+            '<summary>' +
+              '<span>4 · 归档日期、外链与手动覆盖引文</span>' +
+              '<span class="section-sub">' + ((p.citation_gbt_override || p.citation_apa_override) ? '已启用手动覆盖' : '自动维护') + '</span>' +
+            '</summary>' +
+            '<div class="disclosure-body">' +
+              '<div class="form-grid-2">' +
+                '<div class="form-field"><label>URL Slug（唯一标识）</label><input class="input" data-f="slug" value="' + escapeHtml(p.slug) + '"></div>' +
+                '<div class="form-field"><label>归档 / 排序日期 (date)</label><input class="input" type="date" data-f="date" value="' + escapeHtml(p.date) + '"></div>' +
+              '</div>' +
+              '<div class="form-grid-2">' +
+                '<div class="form-field"><label>上传日期 (uploaded_at)</label><input class="input" type="date" data-f="uploaded_at" value="' + escapeHtml(p.uploaded_at) + '"></div>' +
+                '<div class="form-field"><label>最近修改 (保存自动刷新)</label><input class="input" type="date" data-f="updated_at" value="' + escapeHtml(p.updated_at) + '"></div>' +
+              '</div>' +
+              '<div class="form-grid-2">' +
+                '<div class="form-field"><label>外部全文链接 (external_url)</label><input class="input" data-f="external_url" value="' + escapeHtml(p.external_url) + '" placeholder="https://..."></div>' +
+                '<div class="form-field" style="display:flex;align-items:flex-end;padding-bottom:8px;">' +
+                  '<label class="checkbox-inline"><input type="checkbox" id="chkDoiExempt"' + (p.doi_exempt ? ' checked' : '') + '> 此篇无需 DOI（豁免缺失体检）</label>' +
+                '</div>' +
+              '</div>' +
+              '<div class="form-field"><label>特例手动覆盖 GB/T 7714（留空自动拼接）</label><textarea class="textarea" data-f="citation_gbt_override" rows="2">' + escapeHtml(p.citation_gbt_override) + '</textarea></div>' +
+              '<div class="form-field"><label>特例手动覆盖 APA 7（留空自动拼接）</label><textarea class="textarea" data-f="citation_apa_override" rows="2">' + escapeHtml(p.citation_apa_override) + '</textarea></div>' +
+            '</div>' +
+          '</details>' +
         '</div>' +
 
-        /* 右侧 Sticky 实时预览面板 */
+        /* 右侧 Sticky 减负预览区（Tab 切换：引文预览 / BibTeX） */
         '<div class="preview-sticky">' +
-          '<div class="preview-box">' +
-            '<div class="preview-box-label"><span>GB/T 7714-2015 实时预览</span><span id="gbtModeTag" class="pill pill-blue">自动拼接</span></div>' +
-            '<div class="preview-cite" id="livePreviewGbt"></div>' +
+          '<div class="segmented" id="previewTabSwitch" style="align-self:flex-start;">' +
+            '<button type="button" class="seg-btn ' + (state.drawer.previewTab === 'cite' ? 'active' : '') + '" data-ptab="cite">引文预览</button>' +
+            '<button type="button" class="seg-btn ' + (state.drawer.previewTab === 'bibtex' ? 'active' : '') + '" data-ptab="bibtex">BibTeX</button>' +
           '</div>' +
-          '<div class="preview-box">' +
-            '<div class="preview-box-label"><span>APA 7th 实时预览</span><span id="apaModeTag" class="pill pill-blue">自动拼接</span></div>' +
-            '<div class="preview-cite" id="livePreviewApa"></div>' +
+          '<div id="previewPaneCite"' + (state.drawer.previewTab !== 'cite' ? ' hidden' : '') + ' style="display:flex;flex-direction:column;gap:12px;">' +
+            '<div class="preview-box">' +
+              '<div class="preview-box-label"><span>GB/T 7714-2015</span><button type="button" class="btn btn-ghost btn-sm" id="btnCopyLiveGbt">' + ICONS.copy + '<span>复制</span></button></div>' +
+              '<div class="preview-cite" id="livePreviewGbt"></div>' +
+            '</div>' +
+            '<div class="preview-box">' +
+              '<div class="preview-box-label"><span>APA 7th</span><button type="button" class="btn btn-ghost btn-sm" id="btnCopyLiveApa">' + ICONS.copy + '<span>复制</span></button></div>' +
+              '<div class="preview-cite" id="livePreviewApa"></div>' +
+            '</div>' +
           '</div>' +
-          '<div class="preview-box">' +
-            '<div class="preview-box-label"><span>BibTeX（ORCID / ResearchGate）</span></div>' +
-            '<pre class="preview-code" id="livePreviewBib"></pre>' +
+          '<div id="previewPaneBib"' + (state.drawer.previewTab !== 'bibtex' ? ' hidden' : '') + '>' +
+            '<div class="preview-box">' +
+              '<div class="preview-box-label"><span>BibTeX（ORCID / ResearchGate）</span><button type="button" class="btn btn-ghost btn-sm" id="btnCopyLiveBib">' + ICONS.copy + '<span>复制</span></button></div>' +
+              '<pre class="preview-code" id="livePreviewBib"></pre>' +
+            '</div>' +
           '</div>' +
-          '<details class="override-details"' + ((p.citation_gbt_override || p.citation_apa_override) ? ' open' : '') + '>' +
-            '<summary>⚙️ 特例手动覆盖引文（留空则使用上方自动拼接）</summary>' +
-            '<div class="form-field" style="margin-top:10px;"><label>手动覆盖 GB/T 7714</label><textarea class="textarea" data-f="citation_gbt_override" rows="2" placeholder="留空自动拼接">' + escapeHtml(p.citation_gbt_override) + '</textarea></div>' +
-            '<div class="form-field"><label>手动覆盖 APA 7</label><textarea class="textarea" data-f="citation_apa_override" rows="2" placeholder="留空自动拼接">' + escapeHtml(p.citation_apa_override) + '</textarea></div>' +
-          '</details>' +
         '</div>' +
       '</div>';
 
@@ -954,10 +1245,7 @@
       var ev = el.tagName === 'SELECT' ? 'change' : 'input';
       el.addEventListener(ev, function () {
         p[el.dataset.f] = el.value;
-        if (el.dataset.f === 'doi') {
-          var sd = $('smartDoiInput');
-          if (sd) sd.value = el.value;
-        }
+        if (el.dataset.f === 'doi' && $('smartDoiInput')) $('smartDoiInput').value = el.value;
         updateLivePubPreview();
       });
     });
@@ -980,7 +1268,6 @@
       updateLivePubPreview();
     });
 
-    // 自定义收录级别与基金号
     function addCustomChip(inputId, arrKey) {
       var val = $(inputId).value.trim();
       if (!val) return;
@@ -993,13 +1280,30 @@
     $('btnAddFunding').addEventListener('click', function () { addCustomChip('customFundingInput', 'funding'); });
     $('customFundingInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addCustomChip('customFundingInput', 'funding'); } });
 
-    // 智能抓取 DOI
+    // 右侧预览 Tab 切换与一键复制
+    $('previewTabSwitch').querySelectorAll('button[data-ptab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.drawer.previewTab = btn.dataset.ptab;
+        $('previewTabSwitch').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        $('previewPaneCite').hidden = (state.drawer.previewTab !== 'cite');
+        $('previewPaneBib').hidden = (state.drawer.previewTab !== 'bibtex');
+      });
+    });
+
+    $('btnCopyLiveGbt').addEventListener('click', function () {
+      copyToClipboard(Cite.stripHtml(Cite.formatGbt7714(p)), '已复制 GB/T 7714 引文');
+    });
+    $('btnCopyLiveApa').addEventListener('click', function () {
+      copyToClipboard(Cite.stripHtml(Cite.formatApa7(p)), '已复制 APA 7 引文');
+    });
+    $('btnCopyLiveBib').addEventListener('click', function () {
+      copyToClipboard(Cite.formatBibtex(p), '已复制 BibTeX');
+    });
+
+    // DOI 自动抓取
     $('btnFetchDoi').addEventListener('click', function () {
       var doiVal = $('smartDoiInput').value.trim();
-      if (!doiVal) {
-        showToast('请先输入 DOI');
-        return;
-      }
+      if (!doiVal) return showToast('请先输入 DOI');
       var btn = $('btnFetchDoi');
       btn.disabled = true;
       btn.textContent = '抓取中...';
@@ -1007,11 +1311,8 @@
         .then(function (res) {
           var d = res.data || {};
           Object.keys(d).forEach(function (k) {
-            if (k === 'authors' && Array.isArray(d.authors) && d.authors.length > 0) {
-              p.authors = d.authors;
-            } else if (d[k]) {
-              p[k] = d[k];
-            }
+            if (k === 'authors' && Array.isArray(d.authors) && d.authors.length > 0) p.authors = d.authors;
+            else if (d[k]) p[k] = d[k];
           });
           if (state.drawer.index < 0 && d.date) p.slug = d.date;
           renderPubDrawerBody();
@@ -1020,62 +1321,40 @@
         .catch(function (err) {
           showToast('DOI 抓取失败：' + err.message);
           btn.disabled = false;
-          btn.textContent = '🔍 自动抓取元数据';
+          btn.innerHTML = ICONS.search + '<span>DOI 抓取</span>';
         });
     });
 
-    // 打开粘贴引文解析弹窗
     $('btnOpenCiteModal').addEventListener('click', function () {
       $('citePasteInput').value = '';
       $('citeModal').hidden = false;
       $('citePasteInput').focus();
     });
 
-    // PDF 拖拽与选择上传
-    var dz = $('pdfDropzone');
-    var fi = $('pdfFileInput');
-    function handlePdfFile(file) {
-      if (!file) return;
-      if (!/\.pdf$/i.test(file.name)) {
-        showToast('请选择 .pdf 格式文件');
-        return;
-      }
-      var reader = new FileReader();
-      reader.onload = function () {
-        var dataUrl = String(reader.result || '');
-        var b64 = dataUrl.indexOf(',') !== -1 ? dataUrl.split(',')[1] : dataUrl;
-        var repoPath = 'files/publications/' + file.name;
-        var publicPath = '/' + repoPath;
-        // 去重入队
-        state.pendingUploads = state.pendingUploads.filter(function (u) { return u.path !== repoPath; });
-        state.pendingUploads.push({
-          path: repoPath,
-          filename: file.name,
-          size: file.size,
-          base64: b64
-        });
-        p.pdf = publicPath;
+    // PDF 拖拽与双入口选择上传
+    function onPdfPicked(file) {
+      queuePdfFile(file, p, function (publicPath) {
         var pdfInput = $('drawerBody').querySelector('[data-f="pdf"]');
         if (pdfInput) pdfInput.value = publicPath;
-        $('pdfDropLabel').innerHTML = '✅ 已加入待上传队列：<code>' + escapeHtml(publicPath) + '</code>（' + Math.round(file.size / 1024) + ' KB）';
-        saveLocalDraft();
-        updateTopbarStatus();
-        showToast('PDF 已排入待发布队列');
-      };
-      reader.readAsDataURL(file);
+        var st = $('pdfStatusInline');
+        if (st) st.textContent = 'PDF: ' + publicPath;
+        showToast('PDF 已排入待发布队列：' + publicPath);
+      });
     }
-
-    fi.addEventListener('change', function () {
-      if (fi.files && fi.files[0]) handlePdfFile(fi.files[0]);
+    var dz = $('pdfDropzone');
+    [$('pdfFileInput'), $('pdfFileInputInline')].forEach(function (inp) {
+      if (inp) {
+        inp.addEventListener('change', function () {
+          if (inp.files && inp.files[0]) onPdfPicked(inp.files[0]);
+        });
+      }
     });
     dz.addEventListener('dragover', function (e) { e.preventDefault(); dz.classList.add('dragover'); });
     dz.addEventListener('dragleave', function () { dz.classList.remove('dragover'); });
     dz.addEventListener('drop', function (e) {
       e.preventDefault();
       dz.classList.remove('dragover');
-      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-        handlePdfFile(e.dataTransfer.files[0]);
-      }
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) onPdfPicked(e.dataTransfer.files[0]);
     });
   }
 
@@ -1084,7 +1363,7 @@
     var tbody = $('authorRowsBody');
     if (!tbody) return;
     if (!p.authors.length) {
-      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:12px;">暂无作者，请点击右上角「+ 添加作者」</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:12px;">暂无作者，点击右上角「添加作者」</td></tr>';
       return;
     }
     tbody.innerHTML = p.authors.map(function (a, i) {
@@ -1092,19 +1371,18 @@
         '<td><input class="input" data-au-i="' + i + '" data-au-f="name_zh" value="' + escapeHtml(a.name_zh) + '" placeholder="中文名"></td>' +
         '<td><input class="input" data-au-i="' + i + '" data-au-f="name_en" value="' + escapeHtml(a.name_en) + '" placeholder="Yu Zhu"></td>' +
         '<td style="text-align:center;"><div class="author-actions">' +
-          '<button type="button" class="icon-btn ' + (a.is_self ? 'active-self' : '') + '" data-au-act="self" data-au-i="' + i + '" title="标记为本人">我</button>' +
-          '<button type="button" class="icon-btn ' + (a.corresponding ? 'active-star' : '') + '" data-au-act="corr" data-au-i="' + i + '" title="切换通信作者 ★">★</button>' +
-          '<button type="button" class="icon-btn" data-au-act="up" data-au-i="' + i + '" title="上移">↑</button>' +
-          '<button type="button" class="icon-btn" data-au-act="down" data-au-i="' + i + '" title="下移">↓</button>' +
-          '<button type="button" class="icon-btn" data-au-act="del" data-au-i="' + i + '" title="删除">✕</button>' +
+          '<button type="button" class="icon-btn ' + (a.is_self ? 'active-self' : '') + '" data-au-act="self" data-au-i="' + i + '" title="标记为本人" aria-label="标记为本人">我</button>' +
+          '<button type="button" class="icon-btn ' + (a.corresponding ? 'active-star' : '') + '" data-au-act="corr" data-au-i="' + i + '" title="切换通信作者" aria-label="切换通信作者">' + ICONS.star + '</button>' +
+          '<button type="button" class="icon-btn" data-au-act="up" data-au-i="' + i + '" title="上移" aria-label="上移">' + ICONS.up + '</button>' +
+          '<button type="button" class="icon-btn" data-au-act="down" data-au-i="' + i + '" title="下移" aria-label="下移">' + ICONS.down + '</button>' +
+          '<button type="button" class="icon-btn" data-au-act="del" data-au-i="' + i + '" title="删除" aria-label="删除">' + ICONS.x + '</button>' +
         '</div></td>' +
       '</tr>';
     }).join('');
 
     tbody.querySelectorAll('input[data-au-i]').forEach(function (inp) {
       inp.addEventListener('input', function () {
-        var idx = parseInt(inp.dataset.auI, 10);
-        p.authors[idx][inp.dataset.auF] = inp.value;
+        p.authors[parseInt(inp.dataset.auI, 10)][inp.dataset.auF] = inp.value;
         updateLivePubPreview();
       });
     });
@@ -1140,7 +1418,6 @@
 
   function renderPubChips() {
     var p = state.drawer.draft;
-
     var allIdx = Array.from(new Set(INDEXING_PRESETS.concat(p.indexing || [])));
     $('pubIndexingChipList').innerHTML = allIdx.map(function (tag) {
       var sel = (p.indexing || []).indexOf(tag) !== -1;
@@ -1171,18 +1448,14 @@
     var roleEl = $('liveAuthorRole');
     if (roleEl) roleEl.textContent = Cite.computeAuthorRole(p.authors) || '未标记本人';
     var gbtEl = $('livePreviewGbt');
-    if (gbtEl) gbtEl.innerHTML = sanitizeCiteHtml(Cite.formatGbt7714(p)) || '<span style="color:var(--text-muted)">填写题名与作者后实时生成...</span>';
+    if (gbtEl) gbtEl.innerHTML = sanitizeCiteHtml(Cite.formatGbt7714(p)) || '<span style="color:var(--muted)">填写题名与作者后实时生成...</span>';
     var apaEl = $('livePreviewApa');
-    if (apaEl) apaEl.innerHTML = sanitizeCiteHtml(Cite.formatApa7(p)) || '<span style="color:var(--text-muted)">填写英文题名与作者后实时生成...</span>';
+    if (apaEl) apaEl.innerHTML = sanitizeCiteHtml(Cite.formatApa7(p)) || '<span style="color:var(--muted)">填写英文题名与作者后实时生成...</span>';
     var bibEl = $('livePreviewBib');
     if (bibEl) bibEl.textContent = Cite.formatBibtex(p);
-    var gTag = $('gbtModeTag');
-    if (gTag) gTag.textContent = p.citation_gbt_override ? '手动覆盖' : '自动拼接';
-    var aTag = $('apaModeTag');
-    if (aTag) aTag.textContent = p.citation_apa_override ? '手动覆盖' : '自动拼接';
   }
 
-  /* ==================== 3. 奖项库列表与编辑抽屉 ==================== */
+  /* ==================== 3. 奖项库 ==================== */
   function renderAwardList() {
     var q = $('awardListSearch').value.trim().toLowerCase();
     var lv = $('awardListLevel').value;
@@ -1201,40 +1474,44 @@
       rows.push({ award: a, idx: idx, missing: missing });
     });
 
-    var tbody = $('awardListBody');
+    var container = $('awardListContainer');
     if (rows.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" class="empty-state">没有匹配的奖项记录</td></tr>';
+      container.innerHTML = '<div class="empty-state">没有匹配的奖项记录</div>';
       return;
     }
 
-    tbody.innerHTML = rows.map(function (r) {
+    container.innerHTML = rows.map(function (r) {
       var a = r.award;
       var missHtml = r.missing.map(function (k) {
         return '<span class="pill pill-amber">' + escapeHtml(Cite.MISSING_FIELD_LABELS[k] || k) + '</span>';
       }).join('');
-      var aDates = [];
-      if (a.uploaded_at) aDates.push('上传 ' + escapeHtml(a.uploaded_at));
-      if (a.updated_at) aDates.push('更新 ' + escapeHtml(a.updated_at));
-      return '<tr data-award-idx="' + r.idx + '">' +
-        '<td>' + escapeHtml(a.order) + '</td>' +
-        '<td>' + escapeHtml(a.date) + '</td>' +
-        '<td>' + (a.level ? '<span class="pill pill-blue">' + escapeHtml(a.level) + '</span>' : '') + '</td>' +
-        '<td>' +
-          '<div class="row-title-zh">' + escapeHtml(a.title_zh || a.title_en) + '</div>' +
-          (a.title_en ? '<div class="row-title-en">' + escapeHtml(a.title_en) + '</div>' : '') +
-          (aDates.length ? '<div class="row-title-en" style="margin-top:2px;font-size:11px;">' + aDates.join(' · ') + '</div>' : '') +
-          (missHtml ? '<div style="margin-top:4px;">' + missHtml + '</div>' : '') +
-        '</td>' +
-        '<td>' +
-          '<div>' + escapeHtml(a.issuer_zh) + '</div>' +
-          (a.issuer_en ? '<div class="row-title-en">' + escapeHtml(a.issuer_en) + '</div>' : '') +
-        '</td>' +
-      '</tr>';
+      return '<div class="list-row" tabindex="0" role="button" data-award-idx="' + r.idx + '">' +
+        '<div class="list-row-top">' +
+          '<div class="list-row-main">' +
+            '<span class="list-year">#' + escapeHtml(a.order) + '</span>' +
+            '<span class="list-title">' + escapeHtml(a.title_zh || a.title_en) + '</span>' +
+          '</div>' +
+          '<div class="list-badges">' +
+            (a.level ? '<span class="pill pill-primary">' + escapeHtml(a.level) + '</span>' : '') +
+            (a.date ? '<span class="pill pill-gray">' + escapeHtml(a.date) + '</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="list-row-bottom">' +
+          '<div class="list-sub-left">' +
+            '<span>' + escapeHtml(a.issuer_zh || a.title_en) + '</span>' +
+            (a.updated_at ? '<span>· 更新 ' + escapeHtml(a.updated_at) + '</span>' : '') +
+            missHtml +
+          '</div>' +
+          '<div class="row-hover-actions">' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-award-edit="' + r.idx + '">' + ICONS.edit + '<span>编辑</span></button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
     }).join('');
 
-    tbody.querySelectorAll('tr[data-award-idx]').forEach(function (tr) {
-      tr.addEventListener('click', function () {
-        openAwardDrawer(parseInt(tr.dataset.awardIdx, 10));
+    container.querySelectorAll('.list-row[data-award-idx]').forEach(function (row) {
+      row.addEventListener('click', function () {
+        openAwardDrawer(parseInt(row.dataset.awardIdx, 10));
       });
     });
   }
@@ -1255,14 +1532,17 @@
         }, nextOrder - 1)
       : deepClone(state.data.awards[index]);
 
-    state.drawer = { open: true, kind: 'award', index: index, draft: item };
+    state.drawer = { open: true, kind: 'award', index: index, draft: item, onlyMissing: false, previewTab: 'cite', navList: [] };
     $('editorDrawer').classList.add('drawer-narrow');
     $('drawerTitle').textContent = isNew ? '新增奖项' : ('编辑奖项 · ' + item.slug);
+    hidePubOnlyDrawerControls();
+
     $('drawerFooterLeft').innerHTML = isNew
       ? ''
-      : '<button type="button" class="btn btn-danger-ghost btn-sm" id="btnDrawerDelete">🗑 删除此奖项</button>';
+      : '<button type="button" class="btn btn-danger-ghost btn-sm" id="btnDrawerDelete">' + ICONS.trash + '<span>删除此奖项</span></button>';
 
     var levels = ['国家级', '省部级', '校级', '国际/学会'];
+    $('drawerBody').classList.remove('only-missing-active');
     $('drawerBody').innerHTML =
       '<div class="form-grid-3">' +
         '<div class="form-field"><label>Slug</label><input class="input" data-f="slug" value="' + escapeHtml(item.slug) + '"></div>' +
@@ -1282,8 +1562,8 @@
       '</div>' +
       '<div class="form-field"><label>中文简要说明 (summary_zh)</label><textarea class="textarea" data-f="summary_zh" rows="2">' + escapeHtml(item.summary_zh) + '</textarea></div>' +
       '<div class="form-field"><label>英文简要说明 (summary_en)</label><textarea class="textarea" data-f="summary_en" rows="2">' + escapeHtml(item.summary_en) + '</textarea></div>' +
-      '<div class="form-field"><label>中文详情正文 (detail_zh)</label><textarea class="textarea" data-f="detail_zh" rows="4">' + escapeHtml(item.detail_zh) + '</textarea></div>' +
-      '<div class="form-field"><label>英文详情正文 (detail_en)</label><textarea class="textarea" data-f="detail_en" rows="4">' + escapeHtml(item.detail_en) + '</textarea></div>' +
+      '<div class="form-field"><label>中文详情正文 (detail_zh)</label><textarea class="textarea" data-f="detail_zh" rows="3">' + escapeHtml(item.detail_zh) + '</textarea></div>' +
+      '<div class="form-field"><label>英文详情正文 (detail_en)</label><textarea class="textarea" data-f="detail_en" rows="3">' + escapeHtml(item.detail_en) + '</textarea></div>' +
       '<div class="form-field"><label>相关链接 (link，选填)</label><input class="input" data-f="link" value="' + escapeHtml(item.link) + '" placeholder="https://..."></div>' +
       '<div class="form-grid-2">' +
         '<div class="form-field"><label>上传日期 (uploaded_at)</label><input class="input" type="date" data-f="uploaded_at" value="' + escapeHtml(item.uploaded_at) + '"></div>' +
@@ -1298,9 +1578,7 @@
     $('awardLevelChips').querySelectorAll('button[data-lv]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         item.level = btn.dataset.lv;
-        $('awardLevelChips').querySelectorAll('button').forEach(function (b) {
-          b.classList.toggle('selected', b === btn);
-        });
+        $('awardLevelChips').querySelectorAll('button').forEach(function (b) { b.classList.toggle('selected', b === btn); });
       });
     });
 
@@ -1319,7 +1597,7 @@
     }
   }
 
-  /* ==================== 4. 学术报告列表与编辑抽屉 ==================== */
+  /* ==================== 4. 学术报告 ==================== */
   function renderTalkList() {
     var cat = state.activeTalkCat;
     var q = $('talkListSearch').value.trim().toLowerCase();
@@ -1338,39 +1616,41 @@
       rows.push({ talk: t, idx: idx, missing: missing });
     });
 
-    var tbody = $('talkListBody');
+    var container = $('talkListContainer');
     if (rows.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" class="empty-state">没有匹配的报告或会议记录</td></tr>';
+      container.innerHTML = '<div class="empty-state">没有匹配的报告或会议记录</div>';
       return;
     }
 
-    tbody.innerHTML = rows.map(function (r) {
+    container.innerHTML = rows.map(function (r) {
       var t = r.talk;
       var missHtml = r.missing.map(function (k) {
         return '<span class="pill pill-amber">' + escapeHtml(Cite.MISSING_FIELD_LABELS[k] || k) + '</span>';
       }).join('');
-      var tDates = [];
-      if (t.uploaded_at) tDates.push('上传 ' + escapeHtml(t.uploaded_at));
-      if (t.updated_at) tDates.push('更新 ' + escapeHtml(t.updated_at));
-      return '<tr data-talk-idx="' + r.idx + '">' +
-        '<td>' + escapeHtml(t.date) + '</td>' +
-        '<td><span class="pill pill-gray">' + escapeHtml(TALK_CAT_LABELS[t.category] || t.category) + '</span></td>' +
-        '<td>' +
-          '<div class="row-title-zh">' + escapeHtml(t.title_zh || t.title_en) + '</div>' +
-          (t.title_en ? '<div class="row-title-en">' + escapeHtml(t.title_en) + '</div>' : '') +
-          (tDates.length ? '<div class="row-title-en" style="margin-top:2px;font-size:11px;">' + tDates.join(' · ') + '</div>' : '') +
-          (missHtml ? '<div style="margin-top:4px;">' + missHtml + '</div>' : '') +
-        '</td>' +
-        '<td>' +
-          '<div>' + escapeHtml([t.event_zh, t.location_zh].filter(Boolean).join(' · ')) + '</div>' +
-          (t.role_zh ? '<div class="row-title-en">' + escapeHtml(t.role_zh) + '</div>' : '') +
-        '</td>' +
-      '</tr>';
+      return '<div class="list-row" tabindex="0" role="button" data-talk-idx="' + r.idx + '">' +
+        '<div class="list-row-top">' +
+          '<div class="list-row-main">' +
+            '<span class="list-year" style="min-width:86px;">' + escapeHtml(t.date) + '</span>' +
+            '<span class="list-title">' + escapeHtml(t.title_zh || t.title_en) + '</span>' +
+          '</div>' +
+          '<div class="list-badges"><span class="pill pill-gray">' + escapeHtml(TALK_CAT_LABELS[t.category] || t.category) + '</span></div>' +
+        '</div>' +
+        '<div class="list-row-bottom" style="padding-left:96px;">' +
+          '<div class="list-sub-left">' +
+            '<span>' + escapeHtml([t.event_zh, t.location_zh].filter(Boolean).join(' · ')) + '</span>' +
+            (t.updated_at ? '<span>· 更新 ' + escapeHtml(t.updated_at) + '</span>' : '') +
+            missHtml +
+          '</div>' +
+          '<div class="row-hover-actions">' +
+            '<button type="button" class="btn btn-ghost btn-sm">' + ICONS.edit + '<span>编辑</span></button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
     }).join('');
 
-    tbody.querySelectorAll('tr[data-talk-idx]').forEach(function (tr) {
-      tr.addEventListener('click', function () {
-        openTalkDrawer(parseInt(tr.dataset.talkIdx, 10));
+    container.querySelectorAll('.list-row[data-talk-idx]').forEach(function (row) {
+      row.addEventListener('click', function () {
+        openTalkDrawer(parseInt(row.dataset.talkIdx, 10));
       });
     });
   }
@@ -1388,36 +1668,39 @@
         }, state.data.talks.length)
       : deepClone(state.data.talks[index]);
 
-    state.drawer = { open: true, kind: 'talk', index: index, draft: item };
+    state.drawer = { open: true, kind: 'talk', index: index, draft: item, onlyMissing: false, previewTab: 'cite', navList: [] };
     $('editorDrawer').classList.add('drawer-narrow');
     $('drawerTitle').textContent = isNew ? '新增学术报告 / 会议' : ('编辑记录 · ' + item.id);
+    hidePubOnlyDrawerControls();
+
     $('drawerFooterLeft').innerHTML = isNew
       ? ''
-      : '<button type="button" class="btn btn-danger-ghost btn-sm" id="btnDrawerDelete">🗑 删除此记录</button>';
+      : '<button type="button" class="btn btn-danger-ghost btn-sm" id="btnDrawerDelete">' + ICONS.trash + '<span>删除此记录</span></button>';
 
+    $('drawerBody').classList.remove('only-missing-active');
     $('drawerBody').innerHTML =
       '<div class="form-grid-3">' +
         '<div class="form-field"><label>ID</label><input class="input" data-f="id" value="' + escapeHtml(item.id) + '"></div>' +
         '<div class="form-field"><label>日期</label><input class="input" data-f="date" value="' + escapeHtml(item.date) + '" placeholder="如 2026-05-17"></div>' +
         '<div class="form-field"><label>分类</label><select class="select" data-f="category">' +
-          '<option value="talk"' + (item.category === 'talk' ? ' selected' : '') + '>学术报告 (talk)</option>' +
-          '<option value="teaching"' + (item.category === 'teaching' ? ' selected' : '') + '>讲座与教学 (teaching)</option>' +
-          '<option value="conference"' + (item.category === 'conference' ? ' selected' : '') + '>会议交流 (conference)</option>' +
+          '<option value="talk"' + (item.category === 'talk' ? ' selected' : '') + '>学术报告</option>' +
+          '<option value="teaching"' + (item.category === 'teaching' ? ' selected' : '') + '>讲座与教学</option>' +
+          '<option value="conference"' + (item.category === 'conference' ? ' selected' : '') + '>会议交流</option>' +
         '</select></div>' +
       '</div>' +
       '<div class="form-field"><label>中文标题 (title_zh)</label><input class="input" data-f="title_zh" value="' + escapeHtml(item.title_zh) + '"></div>' +
       '<div class="form-field"><label>英文标题 (title_en)</label><input class="input" data-f="title_en" value="' + escapeHtml(item.title_en) + '"></div>' +
       '<div class="form-grid-2">' +
-        '<div class="form-field"><label>会议 / 课程名 · 中文 (event_zh)</label><input class="input" data-f="event_zh" value="' + escapeHtml(item.event_zh) + '"></div>' +
-        '<div class="form-field"><label>Event / Course · EN (event_en)</label><input class="input" data-f="event_en" value="' + escapeHtml(item.event_en) + '"></div>' +
+        '<div class="form-field"><label>会议 / 课程 · 中文</label><input class="input" data-f="event_zh" value="' + escapeHtml(item.event_zh) + '"></div>' +
+        '<div class="form-field"><label>Event / Course · EN</label><input class="input" data-f="event_en" value="' + escapeHtml(item.event_en) + '"></div>' +
       '</div>' +
       '<div class="form-grid-2">' +
-        '<div class="form-field"><label>地点 · 中文 (location_zh)</label><input class="input" data-f="location_zh" value="' + escapeHtml(item.location_zh) + '"></div>' +
-        '<div class="form-field"><label>Location · EN (location_en)</label><input class="input" data-f="location_en" value="' + escapeHtml(item.location_en) + '"></div>' +
+        '<div class="form-field"><label>地点 · 中文</label><input class="input" data-f="location_zh" value="' + escapeHtml(item.location_zh) + '"></div>' +
+        '<div class="form-field"><label>Location · EN</label><input class="input" data-f="location_en" value="' + escapeHtml(item.location_en) + '"></div>' +
       '</div>' +
       '<div class="form-grid-2">' +
-        '<div class="form-field"><label>角色 / 主办方 · 中文 (role_zh)</label><input class="input" data-f="role_zh" value="' + escapeHtml(item.role_zh) + '"></div>' +
-        '<div class="form-field"><label>Role / Organizer · EN (role_en)</label><input class="input" data-f="role_en" value="' + escapeHtml(item.role_en) + '"></div>' +
+        '<div class="form-field"><label>角色 / 主办方 · 中文</label><input class="input" data-f="role_zh" value="' + escapeHtml(item.role_zh) + '"></div>' +
+        '<div class="form-field"><label>Role / Organizer · EN</label><input class="input" data-f="role_en" value="' + escapeHtml(item.role_en) + '"></div>' +
       '</div>' +
       '<div class="form-field"><label>相关链接 (link)</label><input class="input" data-f="link" value="' + escapeHtml(item.link) + '" placeholder="https://..."></div>' +
       '<div class="form-grid-2">' +
@@ -1449,7 +1732,16 @@
     }
   }
 
-  /* ==================== 抽屉通用开关与暂存 ==================== */
+  /* ==================== 抽屉通用控制与连续保存 ==================== */
+  function hidePubOnlyDrawerControls() {
+    $('drawerPos').hidden = true;
+    $('btnToggleOnlyMissing').hidden = true;
+    $('btnDrawerPrev').hidden = true;
+    $('btnDrawerNext').hidden = true;
+    $('btnDrawerSaveNext').hidden = true;
+    $('btnDrawerSave').classList.add('btn-primary');
+  }
+
   function openDrawerShell() {
     $('drawerBackdrop').classList.add('open');
     $('editorDrawer').classList.add('open');
@@ -1463,46 +1755,73 @@
     $('editorDrawer').setAttribute('aria-hidden', 'true');
   }
 
-  function saveDrawerDraft() {
-    if (!state.drawer.open || !state.drawer.draft) return;
+  function commitCurrentDrawerDraft(keepOrderForStep) {
+    if (!state.drawer.open || !state.drawer.draft) return false;
     var kind = state.drawer.kind;
     var idx = state.drawer.index;
     var item = state.drawer.draft;
     var today = todayIso();
 
-    // 自动维护上传日期与最近修改日期
     if (!item.uploaded_at) item.uploaded_at = today;
     item.updated_at = today;
 
     if (kind === 'publication') {
-      if (!item.slug) item.slug = item.date || todayIso();
+      if (!item.slug) item.slug = item.date || today;
       if (idx < 0) {
         state.data.publications.unshift(item);
       } else {
         state.data.publications[idx] = item;
       }
-      state.data.publications.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+      if (!keepOrderForStep) {
+        state.data.publications.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+      }
       markDirty('_data/publications.yml');
-      showToast('已暂存论文修改');
     } else if (kind === 'award') {
       if (idx < 0) state.data.awards.push(item);
       else state.data.awards[idx] = item;
       state.data.awards.sort(function (a, b) { return (Number(a.order) || 999) - (Number(b.order) || 999); });
       markDirty('_data/awards.yml');
-      showToast('已暂存奖项修改');
     } else if (kind === 'talk') {
       if (idx < 0) state.data.talks.unshift(item);
       else state.data.talks[idx] = item;
       state.data.talks.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
       markDirty('_data/talks.yml');
-      showToast('已暂存报告修改');
     }
-
-    closeDrawerShell();
-    renderAllViews();
+    return true;
   }
 
-  /* ==================== 5. 双语核心页面文稿编辑器 ==================== */
+  function saveDrawerAndClose() {
+    if (!commitCurrentDrawerDraft(false)) return;
+    closeDrawerShell();
+    renderAllViews();
+    showToast('已暂存修改');
+  }
+
+  function stepPubDrawer(delta, saveFirst) {
+    if (!state.drawer.open || state.drawer.kind !== 'publication') return;
+    var navList = state.drawer.navList || [];
+    var curPos = navList.indexOf(state.drawer.index);
+    if (curPos === -1) return;
+    var targetPos = curPos + delta;
+    if (saveFirst) {
+      commitCurrentDrawerDraft(true);
+      renderAllViews();
+    }
+    if (targetPos < 0 || targetPos >= navList.length) {
+      if (saveFirst) {
+        closeDrawerShell();
+        showToast('已保存最后一条记录');
+      }
+      return;
+    }
+    openPubDrawer(navList[targetPos], {
+      onlyMissing: state.drawer.onlyMissing,
+      navList: navList
+    });
+    if (saveFirst) showToast('已暂存，切换至下一篇（' + (targetPos + 1) + ' / ' + navList.length + '）');
+  }
+
+  /* ==================== 5. 页面文稿 ==================== */
   function renderCorePageEditor() {
     var slug = state.activeCorePage;
     document.querySelectorAll('.corePageSlug').forEach(function (el) { el.textContent = slug; });
@@ -1522,9 +1841,7 @@
 
     if (isPreview) {
       var renderMd = function (txt) {
-        if (window.marked && typeof window.marked.parse === 'function') {
-          return window.marked.parse(String(txt || ''));
-        }
+        if (window.marked && typeof window.marked.parse === 'function') return window.marked.parse(String(txt || ''));
         return '<pre style="white-space:pre-wrap">' + escapeHtml(txt) + '</pre>';
       };
       $('corePreviewZh').innerHTML = renderMd(zh.body);
@@ -1551,7 +1868,7 @@
     showToast('已暂存 ' + slug + ' 中英文页面文稿');
   }
 
-  /* ==================== 6. 报奖与引文导出工作台 ==================== */
+  /* ==================== 6. 报奖与导出（含 4 大场景预设） ==================== */
   function populateYearPair(startEl, endEl, years) {
     var uniq = Array.from(new Set(years.filter(Boolean))).sort().reverse();
     [startEl, endEl].forEach(function (sel) {
@@ -1563,6 +1880,60 @@
     });
   }
 
+  function clearExportPresetHighlight() {
+    state.activeExportPreset = '';
+    $('expPresetBar').querySelectorAll('.preset-chip').forEach(function (c) { c.classList.remove('active'); });
+  }
+
+  function resetExportPubFilters() {
+    $('expPubYearStart').value = '';
+    $('expPubYearEnd').value = '';
+    $('expPubLang').value = 'all';
+    $('expPubRole').value = 'all';
+    $('expPubType').value = 'all';
+    $('expPubSearch').value = '';
+    state.expSelectedIndexing.clear();
+  }
+
+  function applyExportPreset(presetName) {
+    if (state.activeExportPreset === presetName) {
+      resetExportPubFilters();
+      clearExportPresetHighlight();
+      renderExportsWorkspace();
+      return;
+    }
+
+    resetExportPubFilters();
+    state.activeExportPreset = presetName;
+
+    var allIndexing = Array.from(new Set([].concat.apply([], state.data.publications.map(function (p) { return p.indexing || []; }))));
+    var allYears = state.data.publications.map(function (p) {
+      return parseInt(Cite.extractYear(p.published_date) || Cite.extractYear(p.date), 10);
+    }).filter(function (y) { return !isNaN(y); });
+    var maxYear = allYears.length ? Math.max.apply(null, allYears) : new Date().getFullYear();
+
+    if (presetName === 'first_or_corr') {
+      $('expPubRole').value = 'first_or_corr';
+    } else if (presetName === 'recent3') {
+      $('expPubYearStart').value = String(maxYear - 2);
+    } else if (presetName === 'en_ssci') {
+      $('expPubLang').value = 'en';
+      allIndexing.forEach(function (t) {
+        if (/ssci|scie/i.test(t)) state.expSelectedIndexing.add(t);
+      });
+    } else if (presetName === 'zh_cssci') {
+      $('expPubLang').value = 'zh';
+      allIndexing.forEach(function (t) {
+        if (/cssci/i.test(t)) state.expSelectedIndexing.add(t);
+      });
+    }
+
+    $('expPresetBar').querySelectorAll('.preset-chip').forEach(function (c) {
+      c.classList.toggle('active', c.dataset.preset === presetName);
+    });
+    renderExportsWorkspace();
+  }
+
   function getFilteredExportPubs() {
     var yStart = $('expPubYearStart').value ? parseInt($('expPubYearStart').value, 10) : null;
     var yEnd = $('expPubYearEnd').value ? parseInt($('expPubYearEnd').value, 10) : null;
@@ -1572,7 +1943,7 @@
     var q = $('expPubSearch').value.trim().toLowerCase();
 
     return state.data.publications.filter(function (p) {
-      var y = parseInt(Cite.extractYear(p.date), 10);
+      var y = parseInt(Cite.extractYear(p.published_date) || Cite.extractYear(p.date), 10);
       if (yStart !== null && (isNaN(y) || y < yStart)) return false;
       if (yEnd !== null && (isNaN(y) || y > yEnd)) return false;
       if (lang !== 'all' && p.paper_lang !== lang) return false;
@@ -1635,11 +2006,12 @@
   }
 
   function renderExportsWorkspace() {
-    populateYearPair($('expPubYearStart'), $('expPubYearEnd'), state.data.publications.map(function (p) { return Cite.extractYear(p.date); }));
+    populateYearPair($('expPubYearStart'), $('expPubYearEnd'), state.data.publications.map(function (p) {
+      return Cite.extractYear(p.published_date) || Cite.extractYear(p.date);
+    }));
     populateYearPair($('expAwardYearStart'), $('expAwardYearEnd'), state.data.awards.map(function (a) { return Cite.extractYear(a.date || a.title_zh); }));
     populateYearPair($('expTalkYearStart'), $('expTalkYearEnd'), state.data.talks.map(function (t) { return Cite.extractYear(t.date || t.title_zh); }));
 
-    // 奖项级别选项
     var aLevels = Array.from(new Set(state.data.awards.map(function (a) { return a.level; }).filter(Boolean)));
     var aSel = $('expAwardLevel');
     var prevLv = aSel.value;
@@ -1648,7 +2020,6 @@
     }).join('');
     aSel.value = prevLv || 'all';
 
-    // 收录多选胶囊
     var idxCounts = {};
     state.data.publications.forEach(function (p) {
       (p.indexing || []).forEach(function (t) { idxCounts[t] = (idxCounts[t] || 0) + 1; });
@@ -1660,6 +2031,7 @@
     }).join('');
     $('expPubIdxChips').querySelectorAll('button[data-exp-idx]').forEach(function (btn) {
       btn.addEventListener('click', function () {
+        clearExportPresetHighlight();
         var tag = btn.dataset.expIdx;
         if (state.expSelectedIndexing.has(tag)) state.expSelectedIndexing.delete(tag);
         else state.expSelectedIndexing.add(tag);
@@ -1691,15 +2063,15 @@
       var role = Cite.computeAuthorRole(p.authors);
       return '<tr>' +
         '<td>' + (i + 1) + '</td>' +
-        '<td>' + escapeHtml(Cite.extractYear(p.date)) + '</td>' +
+        '<td>' + escapeHtml(Cite.extractYear(p.published_date) || Cite.extractYear(p.date)) + '</td>' +
         '<td>' +
-          '<div class="row-title-zh">' + escapeHtml(p.title_zh || p.title_en) + '</div>' +
-          '<div class="row-title-en" style="margin-top:3px;"><strong>GB/T:</strong> ' + sanitizeCiteHtml(Cite.formatGbt7714(p)) + '</div>' +
-          '<div class="row-title-en"><strong>APA:</strong> ' + sanitizeCiteHtml(Cite.formatApa7(p)) + '</div>' +
+          '<div class="list-title">' + escapeHtml(p.title_zh || p.title_en) + '</div>' +
+          '<div class="section-sub" style="margin-top:3px;"><strong>GB/T:</strong> ' + sanitizeCiteHtml(Cite.formatGbt7714(p)) + '</div>' +
+          '<div class="section-sub"><strong>APA:</strong> ' + sanitizeCiteHtml(Cite.formatApa7(p)) + '</div>' +
         '</td>' +
         '<td>' + escapeHtml(p.venue_zh || p.venue_en) + '</td>' +
-        '<td>' + (role ? '<span class="pill pill-green">' + escapeHtml(role) + '</span>' : '') +
-          (p.indexing || []).map(function (t) { return '<span class="pill pill-blue">' + escapeHtml(t) + '</span>'; }).join('') +
+        '<td>' + (role ? '<span class="pill pill-green">' + escapeHtml(role) + '</span> ' : '') +
+          (p.indexing || []).map(function (t) { return '<span class="pill pill-primary">' + escapeHtml(t) + '</span>'; }).join(' ') +
         '</td>' +
       '</tr>';
     }).join('');
@@ -1712,7 +2084,7 @@
     $('expAwardTableBody').innerHTML = list.length === 0
       ? '<tr><td colspan="5" class="empty-state">无符合条件的奖项</td></tr>'
       : list.map(function (a, i) {
-          return '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml(a.date) + '</td><td>' + escapeHtml(a.level) + '</td><td><div class="row-title-zh">' + escapeHtml(a.title_zh) + '</div><div class="row-title-en">' + escapeHtml(a.title_en) + '</div></td><td>' + escapeHtml(a.issuer_zh) + '</td></tr>';
+          return '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml(a.date) + '</td><td>' + escapeHtml(a.level) + '</td><td><div class="list-title">' + escapeHtml(a.title_zh) + '</div><div class="section-sub">' + escapeHtml(a.title_en) + '</div></td><td>' + escapeHtml(a.issuer_zh) + '</td></tr>';
         }).join('');
   }
 
@@ -1723,7 +2095,7 @@
     $('expTalkTableBody').innerHTML = list.length === 0
       ? '<tr><td colspan="5" class="empty-state">无符合条件的记录</td></tr>'
       : list.map(function (t, i) {
-          return '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml(t.date) + '</td><td>' + escapeHtml(TALK_CAT_LABELS[t.category] || t.category) + '</td><td><div class="row-title-zh">' + escapeHtml(t.title_zh) + '</div><div class="row-title-en">' + escapeHtml(t.title_en) + '</div></td><td>' + escapeHtml([t.event_zh, t.location_zh].filter(Boolean).join(' · ')) + '</td></tr>';
+          return '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml(t.date) + '</td><td>' + escapeHtml(TALK_CAT_LABELS[t.category] || t.category) + '</td><td><div class="list-title">' + escapeHtml(t.title_zh) + '</div><div class="section-sub">' + escapeHtml(t.title_en) + '</div></td><td>' + escapeHtml([t.event_zh, t.location_zh].filter(Boolean).join(' · ')) + '</td></tr>';
         }).join('');
   }
 
@@ -1764,25 +2136,21 @@
     var dirtyArr = Array.from(state.dirtyFiles);
     var uploads = state.pendingUploads;
     var total = dirtyArr.length + uploads.length;
-
-    if (total === 0) {
-      showToast('当前没有待发布的改动');
-      return;
-    }
+    if (total === 0) return showToast('当前没有待发布的改动');
 
     var defaultMsg = 'chore(studio): 更新 ' + dirtyArr.concat(uploads.map(function (u) { return u.filename; })).slice(0, 3).join(', ');
     var listHtml = '<ul class="change-list">' +
       dirtyArr.map(function (fp) {
-        return '<li><span>📄 <code>' + escapeHtml(fp) + '</code></span><button type="button" class="btn btn-ghost btn-sm" data-revert-fp="' + escapeHtml(fp) + '">撤回</button></li>';
+        return '<li><span style="display:inline-flex;align-items:center;gap:6px;">' + ICONS.file + '<code>' + escapeHtml(fp) + '</code></span><button type="button" class="btn btn-ghost btn-sm" data-revert-fp="' + escapeHtml(fp) + '">撤回</button></li>';
       }).join('') +
       uploads.map(function (u) {
-        return '<li><span>📎 <code>' + escapeHtml(u.path) + '</code> (' + Math.round(u.size / 1024) + ' KB)</span><button type="button" class="btn btn-ghost btn-sm" data-revert-fp="' + escapeHtml(u.path) + '">移除</button></li>';
+        return '<li><span style="display:inline-flex;align-items:center;gap:6px;">' + ICONS.paperclip + '<code>' + escapeHtml(u.path) + '</code> (' + Math.round(u.size / 1024) + ' KB)</span><button type="button" class="btn btn-ghost btn-sm" data-revert-fp="' + escapeHtml(u.path) + '">移除</button></li>';
       }).join('') +
     '</ul>';
 
-    $('publishModalTitle').textContent = viewOnlyDirty ? '待发布改动明细' : '🚀 一次原子 Commit 发布上线';
+    $('publishModalTitle').textContent = viewOnlyDirty ? '待发布改动明细' : '一次原子 Commit 发布上线';
     $('publishModalBody').innerHTML =
-      '<p class="card-sub" style="margin-top:0;">以下 <strong>' + total + '</strong> 个文件将通过 GitHub Git Trees API 一次性打包为单个 Commit 推送至 <code>' + GH.CONFIG.owner + '/' + GH.CONFIG.repo + ' (' + GH.CONFIG.branch + ')</code>：</p>' +
+      '<p class="section-sub" style="margin-top:0;">以下 <strong>' + total + '</strong> 个文件将通过 GitHub Git Trees API 一次性打包为单个 Commit 推送至 <code>' + GH.CONFIG.owner + '/' + GH.CONFIG.repo + ' (' + GH.CONFIG.branch + ')</code>：</p>' +
       listHtml +
       '<div class="form-field"><label for="commitMsgInput">Commit 说明</label><input type="text" class="input" id="commitMsgInput" value="' + escapeHtml(defaultMsg) + '"></div>' +
       '<div id="publishProgress"></div>';
@@ -1796,11 +2164,8 @@
     $('publishModalBody').querySelectorAll('button[data-revert-fp]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         revertSingleFile(btn.dataset.revertFp);
-        if (state.dirtyFiles.size + state.pendingUploads.length === 0) {
-          $('publishModal').hidden = true;
-        } else {
-          openPublishModal(viewOnlyDirty);
-        }
+        if (state.dirtyFiles.size + state.pendingUploads.length === 0) $('publishModal').hidden = true;
+        else openPublishModal(viewOnlyDirty);
       });
     });
 
@@ -1832,15 +2197,12 @@
       }
     });
 
-    var binaryFiles = state.pendingUploads.map(function (u) {
-      return { path: u.path, base64: u.base64 };
-    });
-
+    var binaryFiles = state.pendingUploads.map(function (u) { return { path: u.path, base64: u.base64 }; });
     var msg = $('commitMsgInput').value.trim() || 'chore(studio): 更新学术成果数据';
     var btn = $('btnConfirmAtomicPublish');
     btn.disabled = true;
     btn.textContent = '正在原子提交...';
-    $('publishProgress').innerHTML = '<div class="form-hint">正在调用 GitHub Git Trees API 上传文件并更新 master 分支...</div>';
+    $('publishProgress').innerHTML = '<div class="form-hint">正在调用 GitHub Git Trees API 上传并推进 master 分支...</div>';
 
     GH.publishAtomicCommit(state.token, { textFiles: textFiles, binaryFiles: binaryFiles, message: msg })
       .then(function (res) {
@@ -1850,9 +2212,9 @@
         saveLocalDraft();
         updateTopbarStatus();
         $('publishModalBody').innerHTML =
-          '<div style="padding:12px 14px;border-radius:10px;background:var(--green-soft);border:1px solid var(--green-border);color:var(--green);font-weight:600;margin-bottom:12px;">✅ 已成功原子提交至 master 分支！GitHub Actions 正在自动重建站点。</div>' +
-          '<p style="margin:6px 0;">Commit：<code>' + escapeHtml(res.shortSha) + '</code> · <a href="' + escapeHtml(res.commitUrl) + '" target="_blank" rel="noopener noreferrer">查看本次 Commit 详情 ↗</a></p>' +
-          '<p style="margin:6px 0;"><a href="' + escapeHtml(res.actionsUrl) + '" target="_blank" rel="noopener noreferrer">查看 GitHub Actions 构建与部署进度 ↗</a></p>';
+          '<div class="clean-notice" style="width:100%;margin-bottom:14px;">' + ICONS.check + '<span>已成功原子提交至 master 分支，GitHub Actions 正在自动部署。</span></div>' +
+          '<p style="margin:6px 0;">Commit：<code>' + escapeHtml(res.shortSha) + '</code> · <a href="' + escapeHtml(res.commitUrl) + '" target="_blank" rel="noopener noreferrer">查看 Commit 详情</a></p>' +
+          '<p style="margin:6px 0;"><a href="' + escapeHtml(res.actionsUrl) + '" target="_blank" rel="noopener noreferrer">查看 GitHub Actions 构建进度</a></p>';
         $('publishModalFooter').innerHTML = '<button type="button" class="btn btn-primary" id="btnPubDoneClose">完成</button>';
         $('btnPubDoneClose').addEventListener('click', function () { $('publishModal').hidden = true; });
         showToast('发布成功（Commit ' + res.shortSha + '）');
@@ -1864,27 +2226,39 @@
       });
   }
 
-  /* ==================== 全局事件绑定与启动 ==================== */
+  /* ==================== 全局事件绑定与快捷键 ==================== */
   function closeMobileSidebar() {
     $('sidebar').classList.remove('open');
     $('sidebarBackdrop').hidden = true;
   }
 
+  function focusActiveSearch() {
+    if (state.activeView === 'publications') { $('pubListSearch').focus(); return; }
+    if (state.activeView === 'awards') { $('awardListSearch').focus(); return; }
+    if (state.activeView === 'talks') { $('talkListSearch').focus(); return; }
+    if (state.activeView === 'exports') {
+      var id = state.activeExportTab === 'awards' ? 'expAwardSearch' : (state.activeExportTab === 'talks' ? 'expTalkSearch' : 'expPubSearch');
+      $(id).focus();
+      return;
+    }
+    switchView('publications');
+    $('pubListSearch').focus();
+  }
+
   function bindGlobalEvents() {
-    // 登录页按钮
+    // 登录页
     $('btnOAuthLogin').addEventListener('click', function () {
       hideAuthError();
       var btn = $('btnOAuthLogin');
       btn.disabled = true;
+      var origHtml = btn.innerHTML;
       btn.textContent = '等待 GitHub 授权弹窗...';
       GH.loginWithOAuthPopup()
         .then(function (token) { return loadFromGitHub(token); })
-        .catch(function (err) {
-          showAuthError(err.message);
-        })
+        .catch(function (err) { showAuthError(err.message); })
         .finally(function () {
           btn.disabled = false;
-          btn.textContent = '使用 GitHub 账号一键登录';
+          btn.innerHTML = origHtml;
         });
     });
 
@@ -1916,7 +2290,7 @@
       $('authScreen').hidden = false;
     });
 
-    // 侧边栏导航
+    // 导航
     document.querySelectorAll('.nav-item').forEach(function (btn) {
       btn.addEventListener('click', function () { switchView(btn.dataset.view); });
     });
@@ -1926,7 +2300,7 @@
     });
     $('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
 
-    // 顶栏发布与草稿控制
+    // 顶栏发布与草稿
     $('btnPublish').addEventListener('click', function () {
       if (state.mode !== 'github') {
         $('appShell').hidden = true;
@@ -1950,49 +2324,67 @@
     $('btnQuickNewTalk').addEventListener('click', function () { openTalkDrawer(-1); });
     $('btnNewTalk').addEventListener('click', function () { openTalkDrawer(-1); });
 
-    // 列表筛选
-    ['pubListYear', 'pubListIndexing', 'pubListMissing', 'pubListSort'].forEach(function (id) { if ($(id)) $(id).addEventListener('change', renderPublicationList); });
+    // 论文库工具栏
+    $('pubStatusSeg').querySelectorAll('button[data-seg]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.pubStatusSeg = btn.dataset.seg;
+        $('pubStatusSeg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        renderPublicationList();
+      });
+    });
+    ['pubListYear', 'pubListIndexing', 'pubListMissing', 'pubListSort'].forEach(function (id) {
+      $(id).addEventListener('change', renderPublicationList);
+    });
     $('pubListSearch').addEventListener('input', renderPublicationList);
 
+    // 奖项与报告筛选
     ['awardListLevel', 'awardListMissing'].forEach(function (id) { $(id).addEventListener('change', renderAwardList); });
     $('awardListSearch').addEventListener('input', renderAwardList);
 
-    $('talkCategoryTabs').querySelectorAll('.subtab-btn').forEach(function (btn) {
+    $('talkCategoryTabs').querySelectorAll('button[data-cat]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         state.activeTalkCat = btn.dataset.cat;
-        $('talkCategoryTabs').querySelectorAll('.subtab-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        $('talkCategoryTabs').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
         renderTalkList();
       });
     });
     $('talkListMissing').addEventListener('change', renderTalkList);
     $('talkListSearch').addEventListener('input', renderTalkList);
 
-    // 核心页面文稿切换
-    $('corePageTabs').querySelectorAll('.subtab-btn').forEach(function (btn) {
+    // 核心页面文稿
+    $('corePageTabs').querySelectorAll('button[data-page]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         state.activeCorePage = btn.dataset.page;
-        $('corePageTabs').querySelectorAll('.subtab-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        $('corePageTabs').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
         renderCorePageEditor();
       });
     });
-    $('mdModeTabs').querySelectorAll('.subtab-btn').forEach(function (btn) {
+    $('mdModeTabs').querySelectorAll('button[data-mode]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        // 先同步当前输入到内存再切预览
         var slug = state.activeCorePage;
         if (state.data.pages['zh/' + slug]) state.data.pages['zh/' + slug].body = $('coreBodyZh').value;
         if (state.data.pages['en/' + slug]) state.data.pages['en/' + slug].body = $('coreBodyEn').value;
         state.corePageMode = btn.dataset.mode;
-        $('mdModeTabs').querySelectorAll('.subtab-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        $('mdModeTabs').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
         renderCorePageEditor();
       });
     });
     $('btnSaveCorePage').addEventListener('click', saveCurrentCorePage);
 
-    // 抽屉关闭与保存
+    // 抽屉控制（关闭、仅看缺项、上一篇/下一篇、保存、保存并下一篇）
     $('btnDrawerClose').addEventListener('click', closeDrawerShell);
     $('btnDrawerCancel').addEventListener('click', closeDrawerShell);
     $('drawerBackdrop').addEventListener('click', closeDrawerShell);
-    $('btnDrawerSave').addEventListener('click', saveDrawerDraft);
+    $('btnDrawerSave').addEventListener('click', saveDrawerAndClose);
+    $('btnDrawerSaveNext').addEventListener('click', function () { stepPubDrawer(1, true); });
+    $('btnDrawerPrev').addEventListener('click', function () { stepPubDrawer(-1, false); });
+    $('btnDrawerNext').addEventListener('click', function () { stepPubDrawer(1, false); });
+    $('btnToggleOnlyMissing').addEventListener('click', function () {
+      state.drawer.onlyMissing = !state.drawer.onlyMissing;
+      $('btnToggleOnlyMissing').classList.toggle('active', state.drawer.onlyMissing);
+      $('btnToggleOnlyMissing').setAttribute('aria-pressed', String(state.drawer.onlyMissing));
+      if (state.drawer.kind === 'publication') renderPubDrawerBody();
+    });
 
     // 粘贴引文解析弹窗
     $('btnCiteModalClose').addEventListener('click', function () { $('citeModal').hidden = true; });
@@ -2010,25 +2402,36 @@
         if (state.drawer.index < 0 && parsed.date) p.slug = parsed.date;
         $('citeModal').hidden = true;
         renderPubDrawerBody();
-        showToast('已解析引文并自动回填表单');
+        showToast('已解析引文并回填表单');
       }
     });
 
-    // 导出子标签与导出动作
-    $('exportSubTabs').querySelectorAll('.subtab-btn').forEach(function (btn) {
+    // 导出标签页 & 4 大场景预设
+    $('exportSubTabs').querySelectorAll('button[data-export-tab]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var tab = btn.dataset.exportTab;
         state.activeExportTab = tab;
-        $('exportSubTabs').querySelectorAll('.subtab-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
-        ['publications', 'awards', 'talks'].forEach(function (k) {
-          $('exp-panel-' + k).hidden = (k !== tab);
-        });
+        $('exportSubTabs').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        ['publications', 'awards', 'talks'].forEach(function (k) { $('exp-panel-' + k).hidden = (k !== tab); });
       });
     });
 
-    ['expPubYearStart', 'expPubYearEnd', 'expPubLang', 'expPubRole', 'expPubType'].forEach(function (id) { $(id).addEventListener('change', renderExportPubTable); });
-    $('expPubSearch').addEventListener('input', renderExportPubTable);
+    $('expPresetBar').querySelectorAll('button[data-preset]').forEach(function (btn) {
+      btn.addEventListener('click', function () { applyExportPreset(btn.dataset.preset); });
+    });
+
+    ['expPubYearStart', 'expPubYearEnd', 'expPubLang', 'expPubRole', 'expPubType'].forEach(function (id) {
+      $(id).addEventListener('change', function () {
+        clearExportPresetHighlight();
+        renderExportPubTable();
+      });
+    });
+    $('expPubSearch').addEventListener('input', function () {
+      clearExportPresetHighlight();
+      renderExportPubTable();
+    });
     $('btnExpIdxAll').addEventListener('click', function () {
+      clearExportPresetHighlight();
       $('expPubIdxChips').querySelectorAll('button[data-exp-idx]').forEach(function (b) {
         state.expSelectedIndexing.add(b.dataset.expIdx);
         b.classList.add('selected');
@@ -2036,22 +2439,18 @@
       renderExportPubTable();
     });
     $('btnExpIdxClear').addEventListener('click', function () {
+      clearExportPresetHighlight();
       state.expSelectedIndexing.clear();
       $('expPubIdxChips').querySelectorAll('button[data-exp-idx]').forEach(function (b) { b.classList.remove('selected'); });
       renderExportPubTable();
     });
     $('btnExpPubReset').addEventListener('click', function () {
-      $('expPubYearStart').value = '';
-      $('expPubYearEnd').value = '';
-      $('expPubLang').value = 'all';
-      $('expPubRole').value = 'all';
-      $('expPubType').value = 'all';
-      $('expPubSearch').value = '';
-      state.expSelectedIndexing.clear();
+      resetExportPubFilters();
+      clearExportPresetHighlight();
       renderExportsWorkspace();
     });
 
-    // 导出下载/复制按钮
+    // 导出下载 / 复制动作
     $('btnExpPubCsv').addEventListener('click', function () {
       var list = getFilteredExportPubs();
       var headers = ['序号', '年份', '发表日期', '归档日期', '上传日期', '最近修改日期', '类型', '中文题名', '英文题名', '全部作者', '本人位次', '是否通信作者', '期刊/会议', '收录级别', '卷', '期', '页码', 'DOI', '基金标注', 'GB/T 7714 引文', 'APA 7 引文', 'PDF 链接'];
@@ -2081,20 +2480,17 @@
 
     $('btnExpPubGbt').addEventListener('click', function () {
       var list = getFilteredExportPubs();
-      var text = list.map(function (p, i) { return '[' + (i + 1) + '] ' + Cite.stripHtml(Cite.formatGbt7714(p)); }).join('\n');
-      copyToClipboard(text, '已复制 ' + list.length + ' 条 GB/T 7714 编号清单');
+      copyToClipboard(list.map(function (p, i) { return '[' + (i + 1) + '] ' + Cite.stripHtml(Cite.formatGbt7714(p)); }).join('\n'), '已复制 ' + list.length + ' 条 GB/T 7714 编号清单');
     });
 
     $('btnExpPubApa').addEventListener('click', function () {
       var list = getFilteredExportPubs();
-      var text = list.map(function (p, i) { return (i + 1) + '. ' + Cite.stripHtml(Cite.formatApa7(p)); }).join('\n');
-      copyToClipboard(text, '已复制 ' + list.length + ' 条 APA 7 编号清单');
+      copyToClipboard(list.map(function (p, i) { return (i + 1) + '. ' + Cite.stripHtml(Cite.formatApa7(p)); }).join('\n'), '已复制 ' + list.length + ' 条 APA 7 编号清单');
     });
 
     $('btnExpPubBib').addEventListener('click', function () {
       var list = getFilteredExportPubs();
-      var bib = list.map(function (p) { return Cite.formatBibtex(p); }).join('\n\n') + '\n';
-      downloadBlob('publications-orcid-' + todayStamp() + '.bib', bib, 'application/x-bibtex;charset=utf-8');
+      downloadBlob('publications-orcid-' + todayStamp() + '.bib', list.map(function (p) { return Cite.formatBibtex(p); }).join('\n\n') + '\n', 'application/x-bibtex;charset=utf-8');
       showToast('已下载 ORCID / RG BibTeX（' + list.length + ' 篇）');
     });
 
@@ -2105,15 +2501,13 @@
 
     $('btnExpPubRis').addEventListener('click', function () {
       var list = getFilteredExportPubs();
-      var ris = list.map(function (p) { return Cite.formatRis(p); }).join('\r\n\r\n') + '\r\n';
-      downloadBlob('publications-' + todayStamp() + '.ris', ris, 'application/x-research-info-systems;charset=utf-8');
+      downloadBlob('publications-' + todayStamp() + '.ris', list.map(function (p) { return Cite.formatRis(p); }).join('\r\n\r\n') + '\r\n', 'application/x-research-info-systems;charset=utf-8');
       showToast('已下载 RIS（' + list.length + ' 篇）');
     });
 
     $('btnExpPubCsl').addEventListener('click', function () {
       var list = getFilteredExportPubs();
-      var csl = JSON.stringify(list.map(function (p) { return Cite.formatCsl(p); }), null, 2) + '\n';
-      downloadBlob('publications-' + todayStamp() + '.csl.json', csl, 'application/json;charset=utf-8');
+      downloadBlob('publications-' + todayStamp() + '.csl.json', JSON.stringify(list.map(function (p) { return Cite.formatCsl(p); }), null, 2) + '\n', 'application/json;charset=utf-8');
       showToast('已下载 CSL-JSON（' + list.length + ' 篇）');
     });
 
@@ -2154,15 +2548,25 @@
       copyToClipboard(list.map(function (t, i) { return (i + 1) + '. [' + t.date + '] ' + (t.title_en || t.title_zh) + (t.location_en ? ' (' + t.location_en + ')' : ''); }).join('\n'), '已复制英文报告清单');
     });
 
-    // 全局快捷键：Cmd/Ctrl + S 暂存，Esc 关闭弹窗/抽屉
+    // 全局键盘快捷键：Cmd/Ctrl+K 搜索，Cmd/Ctrl+S 暂存，Cmd/Ctrl+Enter 保存并下一篇，Esc 关闭
     document.addEventListener('keydown', function (e) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        if (!$('appShell').hidden) {
+          e.preventDefault();
+          focusActiveSearch();
+        }
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         if (state.drawer.open) {
           e.preventDefault();
-          saveDrawerDraft();
+          saveDrawerAndClose();
         } else if (state.activeView === 'pages' && !$('appShell').hidden) {
           e.preventDefault();
           saveCurrentCorePage();
+        }
+      } else if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        if (state.drawer.open && state.drawer.kind === 'publication' && !$('btnDrawerSaveNext').hidden) {
+          e.preventDefault();
+          stepPubDrawer(1, true);
         }
       } else if (e.key === 'Escape') {
         if (!$('citeModal').hidden) $('citeModal').hidden = true;

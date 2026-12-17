@@ -13,36 +13,41 @@
   <script src="./app.js" defer></script>
 </head>
 <body>
-  <!-- ==================== 登录与欢迎引导层 ==================== -->
+  <!-- ==================== 登录引导层 ==================== -->
   <div id="authScreen" class="auth-overlay">
     <div class="auth-card">
       <div class="auth-brand">
         <div class="brand-mark">S</div>
         <div>
           <h1>Scholar Studio</h1>
-          <p>朱禹（ZHU Yu）· 学术主页单源管理与报奖控制台</p>
+          <p>朱禹（ZHU Yu）· 学术主页工作台</p>
         </div>
       </div>
       <p class="auth-desc">
-        一站式管理论文、奖项、学术报告与中英双语页面文稿；内置智能 DOI 抓取、GB/T 7714 &amp; APA 7 实时拼接、元数据缺项体检与原子一键发布。
+        单源维护论文、奖项、学术报告与双语页面文稿；内置 DOI 自动抓取、GB/T 7714 与 APA 7 实时拼接、行内缺项补全与一次原子提交上线。
       </p>
 
       <div class="auth-stack">
         <button type="button" class="btn btn-primary btn-lg" id="btnOAuthLogin">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
           <span>使用 GitHub 账号一键登录</span>
         </button>
         <button type="button" class="btn btn-lg" id="btnReadonlyEnter">
-          <span>以只读预览模式进入（可体检与一键导出）</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>只读预览模式（体检与一键导出）</span>
         </button>
       </div>
 
-      <div class="auth-divider">或使用备用方式</div>
+      <div class="auth-divider">备用登录方式</div>
 
       <details class="auth-details">
-        <summary>🔑 使用 GitHub Personal Access Token 登录 ▾</summary>
+        <summary>
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <span>使用 GitHub Personal Access Token 登录</span>
+        </summary>
         <div class="auth-details-body">
           <input type="password" class="input" id="inputPatToken" placeholder="粘贴 ghp_... 或 github_pat_...（需 repo 权限）" autocomplete="off">
-          <button type="button" class="btn" id="btnPatLogin">验证并进入编辑后台</button>
+          <button type="button" class="btn" id="btnPatLogin">验证并进入工作台</button>
         </div>
       </details>
 
@@ -65,46 +70,49 @@
 
       <nav class="sidebar-nav">
         <button type="button" class="nav-item active" data-view="overview">
-          <span class="nav-icon" aria-hidden="true">🩺</span>
-          <span>概览与缺项体检</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>概览与体检</span>
           <span class="nav-badge nav-badge-amber" id="navMissingCount">0</span>
         </button>
         <button type="button" class="nav-item" data-view="publications">
-          <span class="nav-icon" aria-hidden="true">📚</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span>论文库</span>
           <span class="nav-badge" id="navPubCount">0</span>
         </button>
         <button type="button" class="nav-item" data-view="awards">
-          <span class="nav-icon" aria-hidden="true">🏆</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
           <span>奖项库</span>
           <span class="nav-badge" id="navAwardCount">0</span>
         </button>
         <button type="button" class="nav-item" data-view="talks">
-          <span class="nav-icon" aria-hidden="true">🎤</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
           <span>学术报告</span>
           <span class="nav-badge" id="navTalkCount">0</span>
         </button>
         <button type="button" class="nav-item" data-view="pages">
-          <span class="nav-icon" aria-hidden="true">📝</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <span>页面文稿</span>
           <span class="nav-badge">3</span>
         </button>
         <button type="button" class="nav-item" data-view="exports">
-          <span class="nav-icon" aria-hidden="true">📊</span>
-          <span>报奖与引文导出</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>报奖与导出</span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
         <div class="user-pill">
-          <div class="user-avatar" id="userAvatar">访</div>
+          <div class="user-avatar" id="userAvatar">预</div>
           <div class="user-meta">
             <div class="user-name" id="userName">只读预览</div>
-            <div class="user-mode" id="userMode">读取 ./data/exports.json</div>
+            <div class="user-mode" id="userMode">读取 exports.json</div>
           </div>
         </div>
         <div class="sidebar-links">
-          <a href="../" target="_blank" rel="noopener noreferrer">↗ 查看前台主页</a>
+          <a href="../" target="_blank" rel="noopener noreferrer">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <span>前台主页</span>
+          </a>
           <button type="button" class="btn btn-ghost btn-sm" id="btnSwitchAuth">登录 / 切换</button>
         </div>
       </div>
@@ -113,216 +121,187 @@
     <div class="main-area">
       <header class="topbar">
         <div class="topbar-left">
-          <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="展开导航">☰</button>
-          <h2 class="page-heading" id="topbarTitle">概览与缺项体检</h2>
+          <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="展开导航">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h2 class="page-heading" id="topbarTitle">概览与体检</h2>
         </div>
         <div class="topbar-right">
-          <span class="readonly-pill" id="readonlyPill" hidden>只读模式（登录后可发布）</span>
+          <span class="readonly-pill" id="readonlyPill" hidden>只读模式</span>
           <button type="button" class="dirty-pill" id="btnDirtySummary" hidden>
             <span class="dirty-dot"></span>
             <span id="dirtyCountText">0 处待发布</span>
           </button>
           <button type="button" class="btn btn-sm" id="btnDiscardDraft" hidden>放弃草稿</button>
-          <button type="button" class="btn btn-primary" id="btnPublish" disabled>🚀 发布上线</button>
+          <button type="button" class="btn btn-primary" id="btnPublish" disabled>
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span id="btnPublishLabel">发布上线</span>
+          </button>
         </div>
       </header>
 
       <main class="content-wrap">
-        <!-- 1. 概览与缺项体检 -->
+        <!-- 1. 概览与行内快速补缺 -->
         <section id="view-overview" class="view-section active">
-          <div class="stats-grid" id="overviewStats"></div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title">智能元数据缺项体检矩阵</h3>
-                <div class="card-sub">点击任意缺项卡片，直接跳转到已筛选好的条目列表进行补全</div>
-              </div>
-              <div class="actions-bar">
-                <button type="button" class="btn btn-primary btn-sm" id="btnQuickNewPub">+ 新增论文</button>
-                <button type="button" class="btn btn-sm" id="btnQuickNewAward">+ 新增奖项</button>
-                <button type="button" class="btn btn-sm" id="btnQuickNewTalk">+ 新增报告</button>
-              </div>
+          <div class="kpi-strip">
+            <div class="kpi-metrics" id="overviewKpiStrip"></div>
+            <div class="kpi-actions">
+              <button type="button" class="btn btn-primary" id="btnQuickNewPub">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>新增论文</span>
+              </button>
+              <button type="button" class="btn btn-sm" id="btnQuickNewAward">+ 奖项</button>
+              <button type="button" class="btn btn-sm" id="btnQuickNewTalk">+ 报告</button>
             </div>
-            <div class="health-grid" id="healthMatrix"></div>
           </div>
 
-          <div class="card">
-            <div class="card-header">
+          <div class="surface surface-pad">
+            <div class="section-head">
               <div>
-                <h3 class="card-title">优先建议补全的论文</h3>
-                <div class="card-sub">按缺项数量排序，点击行直接滑出编辑抽屉</div>
+                <h3 class="section-title">待补全元数据（行内快速补缺）</h3>
+                <div class="section-sub">点击下方缺项胶囊筛选维度，直接在行内填入或点选即可暂存，无需反复打开弹窗</div>
               </div>
+              <div id="cleanSummarySlot"></div>
             </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th style="width:66px">年份</th>
-                    <th>论文标题</th>
-                    <th>缺失字段</th>
-                    <th style="width:90px">操作</th>
-                  </tr>
-                </thead>
-                <tbody id="priorityPubsBody"></tbody>
-              </table>
-            </div>
+
+            <div class="missing-capsule-bar" id="missingCapsuleBar"></div>
+            <div class="quickfill-list" id="quickfillList"></div>
           </div>
         </section>
 
         <!-- 2. 论文库 -->
         <section id="view-publications" class="view-section">
-          <div class="card">
-            <div class="toolbar">
-              <input type="search" class="input toolbar-search" id="pubListSearch" placeholder="搜索中英文题名、期刊、作者、DOI、基金号...">
-              <select class="select toolbar-select" id="pubListYear"><option value="">全部年份</option></select>
-              <select class="select toolbar-select" id="pubListIndexing"><option value="">全部收录级别</option></select>
-              <select class="select toolbar-select" id="pubListMissing">
-                <option value="">全部体检状态</option>
-                <option value="any_missing">仅看有缺项</option>
-                <option value="clean">仅看完整条目</option>
-                <option value="missing_doi">缺 DOI</option>
-                <option value="missing_vol_issue">缺卷/期</option>
-                <option value="missing_pages">缺页码</option>
-                <option value="missing_pdf">缺 PDF</option>
-                <option value="missing_indexing">缺收录级别</option>
-                <option value="missing_funding">缺基金标注</option>
-                <option value="missing_tldr">缺一句话摘要</option>
-                <option value="missing_keywords">缺关键词</option>
-              </select>
-              <select class="select toolbar-select" id="pubListSort">
-                <option value="date">按归档日期</option>
-                <option value="published_date">按发表日期</option>
-                <option value="updated_at">按最近修改</option>
-              </select>
-              <button type="button" class="btn btn-primary" id="btnNewPub">+ 新增论文</button>
+          <div class="toolbar">
+            <div class="search-box">
+              <svg class="icon icon-sm search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" class="input" id="pubListSearch" placeholder="搜索题名、期刊、作者、DOI、基金号...">
+              <span class="kbd search-kbd">⌘K</span>
             </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th style="width:64px">年份</th>
-                    <th>中 / 英文题名与缺项提示</th>
-                    <th style="width:190px">期刊 / 会议</th>
-                    <th style="width:170px">位次与收录</th>
-                  </tr>
-                </thead>
-                <tbody id="pubListBody"></tbody>
-              </table>
+
+            <div class="segmented" id="pubStatusSeg" role="tablist" aria-label="论文完整度筛选">
+              <button type="button" class="seg-btn active" data-seg="all">全部</button>
+              <button type="button" class="seg-btn" data-seg="any_missing">待补</button>
+              <button type="button" class="seg-btn" data-seg="clean">完整</button>
             </div>
+
+            <select class="select toolbar-select" id="pubListYear" aria-label="按年份筛选"><option value="">全部年份</option></select>
+            <select class="select toolbar-select" id="pubListIndexing" aria-label="按收录级别筛选"><option value="">全部收录</option></select>
+            <select class="select toolbar-select" id="pubListMissing" aria-label="按具体缺项筛选">
+              <option value="">不限缺项</option>
+              <option value="missing_doi">缺 DOI</option>
+              <option value="missing_vol_issue">缺卷/期</option>
+              <option value="missing_pages">缺页码</option>
+              <option value="missing_pdf">缺 PDF</option>
+              <option value="missing_indexing">缺收录级别</option>
+              <option value="missing_funding">缺基金标注</option>
+              <option value="missing_tldr">缺一句话摘要</option>
+              <option value="missing_keywords">缺关键词</option>
+            </select>
+            <select class="select toolbar-select" id="pubListSort" aria-label="排序方式">
+              <option value="date">按归档日期</option>
+              <option value="published_date">按发表日期</option>
+              <option value="updated_at">按最近修改</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="btnNewPub">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>新增论文</span>
+            </button>
           </div>
+
+          <div class="item-list" id="pubListContainer"></div>
         </section>
 
         <!-- 3. 奖项库 -->
         <section id="view-awards" class="view-section">
-          <div class="card">
-            <div class="toolbar">
-              <input type="search" class="input toolbar-search" id="awardListSearch" placeholder="搜索奖项名称、颁发机构、说明...">
-              <select class="select toolbar-select" id="awardListLevel">
-                <option value="">全部级别</option>
-                <option value="国家级">国家级</option>
-                <option value="省部级">省部级</option>
-                <option value="校级">校级</option>
-                <option value="国际/学会">国际/学会</option>
-              </select>
-              <select class="select toolbar-select" id="awardListMissing">
-                <option value="">全部体检状态</option>
-                <option value="any_missing">仅看有缺项</option>
-                <option value="missing_date">缺获奖时间</option>
-                <option value="missing_level">缺奖项级别</option>
-                <option value="missing_issuer_zh">缺中文颁发机构</option>
-                <option value="missing_issuer_en">缺英文颁发机构</option>
-              </select>
-              <button type="button" class="btn btn-primary" id="btnNewAward">+ 新增奖项</button>
+          <div class="toolbar">
+            <div class="search-box">
+              <svg class="icon icon-sm search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" class="input" id="awardListSearch" placeholder="搜索奖项名称、颁发机构、说明...">
+              <span class="kbd search-kbd">⌘K</span>
             </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th style="width:52px">序</th>
-                    <th style="width:94px">获奖时间</th>
-                    <th style="width:104px">级别</th>
-                    <th>奖项名称（中 / 英）</th>
-                    <th style="width:190px">颁发机构</th>
-                  </tr>
-                </thead>
-                <tbody id="awardListBody"></tbody>
-              </table>
-            </div>
+            <select class="select toolbar-select" id="awardListLevel" aria-label="按奖项级别筛选">
+              <option value="">全部级别</option>
+              <option value="国家级">国家级</option>
+              <option value="省部级">省部级</option>
+              <option value="校级">校级</option>
+              <option value="国际/学会">国际/学会</option>
+            </select>
+            <select class="select toolbar-select" id="awardListMissing" aria-label="按缺项筛选">
+              <option value="">全部状态</option>
+              <option value="any_missing">仅看有缺项</option>
+              <option value="missing_date">缺获奖时间</option>
+              <option value="missing_level">缺奖项级别</option>
+              <option value="missing_issuer_zh">缺中文颁发机构</option>
+              <option value="missing_issuer_en">缺英文颁发机构</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="btnNewAward">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>新增奖项</span>
+            </button>
           </div>
+          <div class="item-list" id="awardListContainer"></div>
         </section>
 
         <!-- 4. 学术报告 -->
         <section id="view-talks" class="view-section">
-          <div class="card">
-            <div class="toolbar">
-              <div class="subtabs" id="talkCategoryTabs">
-                <button type="button" class="subtab-btn active" data-cat="all">全部</button>
-                <button type="button" class="subtab-btn" data-cat="talk">学术报告</button>
-                <button type="button" class="subtab-btn" data-cat="teaching">讲座与教学</button>
-                <button type="button" class="subtab-btn" data-cat="conference">会议交流</button>
-              </div>
-              <input type="search" class="input toolbar-search" id="talkListSearch" placeholder="搜索标题、会议名称、地点...">
-              <select class="select toolbar-select" id="talkListMissing">
-                <option value="">全部体检状态</option>
-                <option value="any_missing">仅看有缺项</option>
-                <option value="missing_date">缺日期</option>
-                <option value="missing_title_en">缺英文标题</option>
-                <option value="missing_location_zh">缺中文地点</option>
-              </select>
-              <button type="button" class="btn btn-primary" id="btnNewTalk">+ 新增记录</button>
+          <div class="toolbar">
+            <div class="segmented" id="talkCategoryTabs">
+              <button type="button" class="seg-btn active" data-cat="all">全部</button>
+              <button type="button" class="seg-btn" data-cat="talk">学术报告</button>
+              <button type="button" class="seg-btn" data-cat="teaching">讲座与教学</button>
+              <button type="button" class="seg-btn" data-cat="conference">会议交流</button>
             </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th style="width:106px">日期</th>
-                    <th style="width:96px">分类</th>
-                    <th>标题（中 / 英）</th>
-                    <th style="width:230px">活动 / 地点</th>
-                  </tr>
-                </thead>
-                <tbody id="talkListBody"></tbody>
-              </table>
+            <div class="search-box">
+              <svg class="icon icon-sm search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" class="input" id="talkListSearch" placeholder="搜索标题、会议名称、地点...">
+              <span class="kbd search-kbd">⌘K</span>
             </div>
+            <select class="select toolbar-select" id="talkListMissing" aria-label="按缺项筛选">
+              <option value="">全部状态</option>
+              <option value="any_missing">仅看有缺项</option>
+              <option value="missing_date">缺日期</option>
+              <option value="missing_title_en">缺英文标题</option>
+              <option value="missing_location_zh">缺中文地点</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="btnNewTalk">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>新增记录</span>
+            </button>
           </div>
+          <div class="item-list" id="talkListContainer"></div>
         </section>
 
         <!-- 5. 页面文稿 -->
         <section id="view-pages" class="view-section">
-          <div class="card">
-            <div class="card-header">
-              <div class="subtabs" id="corePageTabs">
-                <button type="button" class="subtab-btn active" data-page="about">关于我（about）</button>
-                <button type="button" class="subtab-btn" data-page="cv">个人简历（cv）</button>
-                <button type="button" class="subtab-btn" data-page="research">研究方向（research）</button>
+          <div class="surface surface-pad">
+            <div class="section-head">
+              <div class="segmented" id="corePageTabs">
+                <button type="button" class="seg-btn active" data-page="about">关于我（about）</button>
+                <button type="button" class="seg-btn" data-page="cv">个人简历（cv）</button>
+                <button type="button" class="seg-btn" data-page="research">研究方向（research）</button>
               </div>
-              <div class="actions-bar">
-                <div class="subtabs" id="mdModeTabs">
-                  <button type="button" class="subtab-btn active" data-mode="edit">Markdown 编辑</button>
-                  <button type="button" class="subtab-btn" data-mode="preview">实时渲染预览</button>
+              <div class="kpi-actions">
+                <div class="segmented" id="mdModeTabs">
+                  <button type="button" class="seg-btn active" data-mode="edit">Markdown 编辑</button>
+                  <button type="button" class="seg-btn" data-mode="preview">渲染预览</button>
                 </div>
-                <button type="button" class="btn btn-primary btn-sm" id="btnSaveCorePage">暂存当前页改动</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnSaveCorePage">暂存文稿（⌘S）</button>
               </div>
             </div>
 
-            <div id="corePageReadonlyNotice" class="form-hint" style="margin-bottom:12px;" hidden>
-              提示：当前处于只读预览模式，核心页面文稿需登录 GitHub 后直接从仓库拉取最新 Markdown 并编辑保存。
+            <div id="corePageReadonlyNotice" class="form-hint" style="margin-bottom:14px;" hidden>
+              当前处于只读预览模式，页面文稿需登录 GitHub 后读取仓库最新 Markdown 并编辑发布。
             </div>
 
             <div class="md-split">
               <div class="md-pane">
-                <div class="md-pane-head">
-                  <span>中文正文（<code>_pages/core/zh/<span class="corePageSlug">about</span>.md</code>）</span>
-                </div>
+                <div class="md-pane-head">中文正文 · <code>_pages/core/zh/<span class="corePageSlug">about</span>.md</code></div>
                 <input type="text" class="input" id="coreTitleZh" placeholder="中文页面标题">
                 <textarea class="textarea md-textarea" id="coreBodyZh" placeholder="中文 Markdown 正文..."></textarea>
                 <div class="md-preview" id="corePreviewZh" hidden></div>
               </div>
               <div class="md-pane">
-                <div class="md-pane-head">
-                  <span>English Body（<code>_pages/core/en/<span class="corePageSlug">about</span>.md</code>）</span>
-                </div>
+                <div class="md-pane-head">English Body · <code>_pages/core/en/<span class="corePageSlug">about</span>.md</code></div>
                 <input type="text" class="input" id="coreTitleEn" placeholder="English Page Title">
                 <textarea class="textarea md-textarea" id="coreBodyEn" placeholder="English Markdown content..."></textarea>
                 <div class="md-preview" id="corePreviewEn" hidden></div>
@@ -333,18 +312,27 @@
 
         <!-- 6. 报奖与引文导出 -->
         <section id="view-exports" class="view-section">
-          <div class="card">
-            <div class="card-header">
-              <div class="subtabs" id="exportSubTabs">
-                <button type="button" class="subtab-btn active" data-export-tab="publications">论文报奖与引文</button>
-                <button type="button" class="subtab-btn" data-export-tab="awards">奖项清册</button>
-                <button type="button" class="subtab-btn" data-export-tab="talks">学术报告清册</button>
+          <div class="surface surface-pad">
+            <div class="section-head">
+              <div class="segmented" id="exportSubTabs">
+                <button type="button" class="seg-btn active" data-export-tab="publications">论文报奖与引文</button>
+                <button type="button" class="seg-btn" data-export-tab="awards">奖项清册</button>
+                <button type="button" class="seg-btn" data-export-tab="talks">学术报告清册</button>
               </div>
-              <span class="card-sub">实时基于当前工作台最新数据导出（未发布草稿也可直接试导）</span>
+              <span class="section-sub">实时基于当前工作台最新数据导出（未发布草稿也可直接预览导出）</span>
             </div>
 
             <!-- 论文导出 -->
             <div id="exp-panel-publications">
+              <div class="preset-bar" id="expPresetBar">
+                <span class="preset-label">场景一键预设：</span>
+                <button type="button" class="preset-chip" data-preset="first_or_corr">一作 / 通信</button>
+                <button type="button" class="preset-chip" data-preset="recent3">近 3 年成果</button>
+                <button type="button" class="preset-chip" data-preset="en_ssci">英文 SSCI / SCI</button>
+                <button type="button" class="preset-chip" data-preset="zh_cssci">中文 CSSCI</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnExpPubReset" style="margin-left:auto;">重置筛选</button>
+              </div>
+
               <div class="export-filter-grid">
                 <div class="form-field">
                   <label for="expPubYearStart">起始年份</label>
@@ -388,26 +376,40 @@
               </div>
 
               <div class="form-field" id="expIdxWrap">
-                <label>收录级别筛选（可多选，不选为全部）
+                <label>收录级别（可多选，不选为全部）
                   <button type="button" class="btn btn-ghost btn-sm" id="btnExpIdxAll">全选</button>
                   <button type="button" class="btn btn-ghost btn-sm" id="btnExpIdxClear">清空</button>
                 </label>
                 <div class="chip-list" id="expPubIdxChips"></div>
               </div>
 
-              <div class="card-header" style="margin-top:8px;padding-top:12px;border-top:1px solid var(--border);">
-                <div id="expPubStats" class="card-sub">当前命中 0 篇</div>
-                <button type="button" class="btn btn-ghost btn-sm" id="btnExpPubReset">重置筛选</button>
+              <div class="section-head" style="margin-top:6px;padding-top:14px;border-top:1px solid var(--border);margin-bottom:12px;">
+                <div id="expPubStats" class="section-sub">当前命中 0 篇</div>
               </div>
 
-              <div class="actions-bar" style="margin-bottom:16px;">
-                <button type="button" class="btn btn-primary" id="btnExpPubCsv">📥 下载 Excel 报奖清册（.csv）</button>
-                <button type="button" class="btn" id="btnExpPubGbt">📋 复制 GB/T 7714 编号清单</button>
-                <button type="button" class="btn" id="btnExpPubApa">📋 复制 APA 7 编号清单</button>
-                <button type="button" class="btn btn-success" id="btnExpPubBib">📥 下载 ORCID / RG BibTeX（.bib）</button>
-                <button type="button" class="btn" id="btnExpPubCopyBib">📋 复制 BibTeX</button>
-                <button type="button" class="btn" id="btnExpPubRis">📥 下载 RIS（.ris）</button>
-                <button type="button" class="btn" id="btnExpPubCsl">📥 下载 CSL-JSON</button>
+              <!-- 主操作 3 按钮 -->
+              <div class="export-actions-primary">
+                <button type="button" class="btn btn-primary" id="btnExpPubCsv">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>下载 Excel 报奖表（.csv）</span>
+                </button>
+                <button type="button" class="btn" id="btnExpPubGbt">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>复制 GB/T 7714</span>
+                </button>
+                <button type="button" class="btn" id="btnExpPubApa">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>复制 APA 7</span>
+                </button>
+              </div>
+
+              <!-- 次级分组：ORCID / 文献管理软件 -->
+              <div class="export-actions-secondary">
+                <span class="sec-label">ORCID / 文献软件：</span>
+                <button type="button" class="btn btn-sm" id="btnExpPubBib">下载 .bib</button>
+                <button type="button" class="btn btn-sm" id="btnExpPubCopyBib">复制 .bib</button>
+                <button type="button" class="btn btn-sm" id="btnExpPubRis">下载 RIS</button>
+                <button type="button" class="btn btn-sm" id="btnExpPubCsl">下载 CSL-JSON</button>
               </div>
 
               <div class="table-wrap">
@@ -446,12 +448,12 @@
                   <input type="search" class="input" id="expAwardSearch" placeholder="奖项名称 / 颁发机构">
                 </div>
               </div>
-              <div class="card-header">
-                <div id="expAwardStats" class="card-sub">当前命中 0 项</div>
-                <div class="actions-bar">
-                  <button type="button" class="btn btn-primary" id="btnExpAwardCsv">📥 下载奖项清册（.csv）</button>
-                  <button type="button" class="btn" id="btnExpAwardZh">📋 复制中文清单</button>
-                  <button type="button" class="btn" id="btnExpAwardEn">📋 复制英文清单</button>
+              <div class="section-head">
+                <div id="expAwardStats" class="section-sub">当前命中 0 项</div>
+                <div class="kpi-actions">
+                  <button type="button" class="btn btn-primary btn-sm" id="btnExpAwardCsv">下载奖项清册（.csv）</button>
+                  <button type="button" class="btn btn-sm" id="btnExpAwardZh">复制中文清单</button>
+                  <button type="button" class="btn btn-sm" id="btnExpAwardEn">复制英文清单</button>
                 </div>
               </div>
               <div class="table-wrap">
@@ -489,12 +491,12 @@
                   <input type="search" class="input" id="expTalkSearch" placeholder="标题 / 会议 / 地点">
                 </div>
               </div>
-              <div class="card-header">
-                <div id="expTalkStats" class="card-sub">当前命中 0 条</div>
-                <div class="actions-bar">
-                  <button type="button" class="btn btn-primary" id="btnExpTalkCsv">📥 下载报告清册（.csv）</button>
-                  <button type="button" class="btn" id="btnExpTalkZh">📋 复制中文清单</button>
-                  <button type="button" class="btn" id="btnExpTalkEn">📋 复制英文清单</button>
+              <div class="section-head">
+                <div id="expTalkStats" class="section-sub">当前命中 0 条</div>
+                <div class="kpi-actions">
+                  <button type="button" class="btn btn-primary btn-sm" id="btnExpTalkCsv">下载报告清册（.csv）</button>
+                  <button type="button" class="btn btn-sm" id="btnExpTalkZh">复制中文清单</button>
+                  <button type="button" class="btn btn-sm" id="btnExpTalkEn">复制英文清单</button>
                 </div>
               </div>
               <div class="table-wrap">
@@ -516,17 +518,33 @@
   <div id="drawerBackdrop" class="drawer-backdrop"></div>
   <aside id="editorDrawer" class="drawer" aria-hidden="true">
     <div class="drawer-header">
-      <h2 id="drawerTitle">编辑条目</h2>
-      <div class="actions-bar">
-        <button type="button" class="btn btn-ghost btn-sm" id="btnDrawerClose" aria-label="关闭抽屉">✕ 关闭</button>
+      <div class="drawer-header-left">
+        <h2 id="drawerTitle">编辑条目</h2>
+        <span class="drawer-pos" id="drawerPos" hidden></span>
+      </div>
+      <div class="drawer-header-tools">
+        <button type="button" class="toggle-pill" id="btnToggleOnlyMissing" hidden aria-pressed="false">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          <span>仅看缺项</span>
+        </button>
+        <button type="button" class="btn btn-icon-sm" id="btnDrawerPrev" hidden aria-label="上一篇" title="上一篇">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button type="button" class="btn btn-icon-sm" id="btnDrawerNext" hidden aria-label="下一篇" title="下一篇">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button type="button" class="btn btn-ghost btn-icon-sm" id="btnDrawerClose" aria-label="关闭抽屉" title="关闭（Esc）">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
     </div>
     <div class="drawer-body" id="drawerBody"></div>
     <div class="drawer-footer">
       <div id="drawerFooterLeft"></div>
-      <div class="actions-bar">
+      <div class="kpi-actions">
         <button type="button" class="btn" id="btnDrawerCancel">取消</button>
-        <button type="button" class="btn btn-primary" id="btnDrawerSave">暂存修改（⌘S）</button>
+        <button type="button" class="btn" id="btnDrawerSave">暂存并关闭（⌘S）</button>
+        <button type="button" class="btn btn-primary" id="btnDrawerSaveNext" hidden>保存并下一篇（⌘↵）</button>
       </div>
     </div>
   </aside>
@@ -535,16 +553,21 @@
   <div id="citeModal" class="modal-backdrop" hidden>
     <div class="modal-card">
       <div class="modal-header">
-        <h3>✨ 粘贴引文智能解析</h3>
-        <button type="button" class="btn btn-ghost btn-sm" id="btnCiteModalClose">✕</button>
+        <h3>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"/></svg>
+          <span>粘贴引文智能解析</span>
+        </h3>
+        <button type="button" class="btn btn-ghost btn-icon-sm" id="btnCiteModalClose" aria-label="关闭弹窗">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
       <div class="modal-body">
-        <p class="card-sub" style="margin-top:0;">支持粘贴 GB/T 7714、APA 7 或知网题录，自动拆分作者、年份、题名、期刊、卷期、页码与 DOI 回填表单：</p>
+        <p class="section-sub" style="margin-top:0;">支持粘贴 GB/T 7714、APA 7 或知网题录，自动拆分作者、年份、题名、期刊、卷期、页码与 DOI 回填表单：</p>
         <textarea class="textarea" id="citePasteInput" rows="5" placeholder="例如：叶继元, 朱禹. 生成式人工智能参与学术期刊质量评价研究[J]. 编辑之友, 2026(11): 19-25."></textarea>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn" id="btnCiteModalCancel">取消</button>
-        <button type="button" class="btn btn-primary" id="btnCiteParseConfirm">解析并回填表单</button>
+        <button type="button" class="btn btn-primary" id="btnCiteParseConfirm">解析并回填</button>
       </div>
     </div>
   </div>
@@ -553,8 +576,10 @@
   <div id="publishModal" class="modal-backdrop" hidden>
     <div class="modal-card">
       <div class="modal-header">
-        <h3 id="publishModalTitle">🚀 原子发布上线</h3>
-        <button type="button" class="btn btn-ghost btn-sm" id="btnPublishModalClose">✕</button>
+        <h3 id="publishModalTitle">原子发布上线</h3>
+        <button type="button" class="btn btn-ghost btn-icon-sm" id="btnPublishModalClose" aria-label="关闭弹窗">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
       <div class="modal-body" id="publishModalBody"></div>
       <div class="modal-footer" id="publishModalFooter"></div>
