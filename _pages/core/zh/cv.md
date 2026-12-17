@@ -33,8 +33,7 @@ redirect_from:
 * 2019.09-2021.06：四川大学图书馆志愿者队宣传部
 
 ## 发表论文
-{% assign lang_pubs = site.publications | where: "lang", page.lang | sort: "date" | reverse %}
-<ul>{% for post in lang_pubs %}
+<ul>{% for post in site.data.pubs_zh %}
   {% include archive-single-cv.html %}
 {% endfor %}</ul>
 

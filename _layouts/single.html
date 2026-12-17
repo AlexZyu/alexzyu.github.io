@@ -13,7 +13,7 @@ layout: default
 {% endif %}
 
 {% assign display_title = page.title %}
-{% if page.collection == "publications" and page.citation %}
+{% if page.is_publication or page.collection == "publications" or page.collection_type == "publications" %}
   {% assign entry_meta_desc = page.description | default: page.tldr | default: page.citation %}
 {% else %}
   {% assign entry_meta_desc = page.description | default: page.excerpt %}

@@ -202,17 +202,8 @@ kramdown:
 
 
 # Collections
-collections:
-  publications:
-    output: true
-    permalink: /:collection/:path/
-  portfolio:
-    output: true
-    permalink: /:collection/:path/
-  research:
-    output: false
-    permalink: /:collection/:path/
-
+# Publications, awards, and talks are now generated dynamically from
+# _data/{publications,awards,talks}.yml by _plugins/ssot_generator.rb.
 
 # Defaults
 defaults:
@@ -239,32 +230,6 @@ defaults:
       path: "admin"
     values:
       sitemap: false
-  # _publications
-  - scope:
-      path: ""
-      type: publications
-    values:
-      layout: single
-      author_profile: true
-      share: true
-      comments: true
-  # _portfolio
-  - scope:
-      path: ""
-      type: portfolio
-    values:
-      layout: single
-      author_profile: true
-      share: true
-      comments: true
-  # research
-  - scope:
-      path: ""
-      type: research
-    values:
-      layout: single
-      author_profile: true
-      share: true
 
 # Sass/SCSS
 sass:

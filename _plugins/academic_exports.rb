@@ -4,6 +4,8 @@ require "json"
 require "date"
 require "time"
 require "uri"
+require "yaml"
+require_relative "citation_formatter"
 
 module ZhuyuExports
   class GeneratedStaticFile < Jekyll::StaticFile
@@ -19,15 +21,6 @@ module ZhuyuExports
       true
     end
   end
-
-  MONTH_MAP = {
-    "january" => 1, "february" => 2, "march" => 3, "april" => 4,
-    "may" => 5, "june" => 6, "july" => 7, "august" => 8,
-    "september" => 9, "october" => 10, "november" => 11, "december" => 12,
-    "jan" => 1, "feb" => 2, "mar" => 3, "apr" => 4,
-    "jun" => 6, "jul" => 7, "aug" => 8, "sep" => 9, "sept" => 9,
-    "oct" => 10, "nov" => 11, "dec" => 12
-  }.freeze
 
   class AcademicExportsGenerator < Jekyll::Generator
     safe false
@@ -47,7 +40,7 @@ module ZhuyuExports
       exports_payload = {
         "generated_at" => Time.now.utc.iso8601,
         "author" => build_author_info(site, base_url),
-        "publications" => publications.map { |p| p.reject { |k, _| k.start_with?("_") } },
+        "publications" => publications,
         "awards" => awards,
         "talks" => talks
       }
@@ -56,29 +49,34 @@ module ZhuyuExports
       llms_txt = build_llms_txt(site, base_url, publications)
       llms_full_txt = build_llms_full_txt(site, base_url, publications, awards, talks)
 
-      add_generated_page(site, "exports", "publications.bib", bib_content)
-      add_generated_page(site, "exports", "publications.ris", ris_content)
-      add_generated_page(site, "exports", "publications.csl.json", csl_content)
-      add_generated_page(site, "", "llms.txt", llms_txt)
-      add_generated_page(site, "", "llms-full.txt", llms_full_txt)
-      add_generated_page(site, "admin/data", "exports.json", exports_json)
+      add_generated_file(site, "exports", "publications.bib", bib_content)
+      add_generated_file(site, "exports", "publications.ris", ris_content)
+      add_generated_file(site, "exports", "publications.csl.json", csl_content)
+      add_generated_file(site, "", "llms.txt", llms_txt)
+      add_generated_file(site, "", "llms-full.txt", llms_full_txt)
+      add_generated_file(site, "admin/data", "exports.json", exports_json)
     end
 
     private
 
-    def add_generated_page(site, dir, name, content)
-      site.static_files.reject! { |f| f.relative_path == "/#{[dir, name].reject(&:empty?).join('/')}" }
+    def add_generated_file(site, dir, name, content)
+      rel = "/#{[dir, name].reject(&:empty?).join('/')}"
+      site.static_files.reject! { |f| f.relative_path == rel }
       site.static_files << GeneratedStaticFile.new(site, site.source, dir, name, content)
+    end
+
+    def load_data_array(site, key)
+      val = site.data[key]
+      return val if val.is_a?(Array)
+      path = File.join(site.source, "_data", "#{key}.yml")
+      return [] unless File.file?(path)
+      loaded = YAML.safe_load(File.read(path, encoding: "utf-8"), [Date, Time])
+      loaded.is_a?(Array) ? loaded : []
     end
 
     def strip_html(str)
       return "" if str.nil?
       str.to_s.gsub(/<[^>]+>/, "").gsub(/\s+/, " ").strip
-    end
-
-    def strip_markdown_links(str)
-      return "" if str.nil?
-      str.to_s.gsub(/\[([^\]]+)\]\(([^)]+)\)/, '\1').strip
     end
 
     def normalize_date_str(val)
@@ -130,70 +128,65 @@ module ZhuyuExports
     end
 
     def collect_publications(site, base_url)
-      col = site.collections["publications"]
-      return [] unless col
-
-      grouped = {}
-      col.docs.each do |doc|
-        lang = doc.data["lang"].to_s
-        slug = doc.data["slug_key"].to_s
-        if slug.empty?
-          slug = File.basename(doc.path, File.extname(doc.path))
-          lang = "zh" if lang.empty?
-        end
-        grouped[slug] ||= {}
-        grouped[slug][lang] = doc
-      end
+      raw_pubs = load_data_array(site, "publications")
+      sorted = raw_pubs.sort_by { |p| [normalize_date_str(p["date"]), p["slug"].to_s] }.reverse
 
       used_keys = {}
-      items = grouped.map do |slug, pair|
-        zh = pair["zh"]
-        en = pair["en"]
-        primary = zh || en
+      sorted.map do |pub|
+        slug = ZhuyuCitation.str(pub["slug"])
+        date_str = normalize_date_str(pub["date"])
+        published_date = normalize_date_str(pub["published_date"])
+        uploaded_at = normalize_date_str(pub["uploaded_at"])
+        updated_at = normalize_date_str(pub["updated_at"])
+        year_str = ZhuyuCitation.extract_pub_year(pub)
+        year = year_str.empty? ? nil : year_str.to_i
+        pub_type = ZhuyuCitation.str(pub["pub_type"])
+        pub_type = "journal-article" if pub_type.empty?
+        paper_lang = ZhuyuCitation.str(pub["paper_lang"])
+        paper_lang = "zh" if paper_lang.empty?
+        status = ZhuyuCitation.str(pub["status"])
+        status = "published" if status.empty?
 
-        date_str = normalize_date_str(primary.data["date"])
-        year = date_str =~ /\A(\d{4})/ ? Regexp.last_match(1).to_i : nil
-        pub_type = (primary.data["pub_type"] || "journal-article").to_s
-        paper_lang = (primary.data["paper_lang"] || "").to_s
-        if paper_lang.empty?
-          t_sample = (zh ? zh.data["title"] : primary.data["title"]).to_s
-          paper_lang = t_sample =~ /[\u4e00-\u9fff]/ ? "zh" : "en"
-        end
+        title_zh = ZhuyuCitation.str(pub["title_zh"])
+        title_en = ZhuyuCitation.str(pub["title_en"])
+        venue_zh = ZhuyuCitation.str(pub["venue_zh"])
+        venue_en = ZhuyuCitation.str(pub["venue_en"])
+        volume = ZhuyuCitation.str(pub["volume"])
+        issue = ZhuyuCitation.str(pub["issue"])
+        pages = ZhuyuCitation.str(pub["pages"])
+        doi = ZhuyuCitation.str(pub["doi"]).sub(%r{\Ahttps?://(?:dx\.)?doi\.org/}i, "")
+        doi_exempt = pub["doi_exempt"] == true
+        pdf = ZhuyuCitation.str(pub["pdf"])
+        external_url = ZhuyuCitation.str(pub["external_url"])
+        indexing = Array(pub["indexing"]).map { |x| ZhuyuCitation.str(x) }.reject(&:empty?)
+        funding = Array(pub["funding"]).map { |x| ZhuyuCitation.str(x) }.reject(&:empty?)
+        keywords_zh = Array(pub["keywords_zh"]).map { |x| ZhuyuCitation.str(x) }.reject(&:empty?)
+        keywords_en = Array(pub["keywords_en"]).map { |x| ZhuyuCitation.str(x) }.reject(&:empty?)
+        tldr_zh = ZhuyuCitation.str(pub["tldr_zh"])
+        tldr_en = ZhuyuCitation.str(pub["tldr_en"])
+        note_zh = ZhuyuCitation.str(pub["note_zh"])
+        note_en = ZhuyuCitation.str(pub["note_en"])
+        authors = normalize_authors(pub["authors"])
 
-        title_zh = (zh ? zh.data["title"] : primary.data["title"]).to_s.strip
-        title_en = (en ? en.data["title"] : (primary.data["title_en"] || title_zh)).to_s.strip
-        venue_zh = (zh ? zh.data["venue"] : primary.data["venue"]).to_s.strip
-        venue_en = (en ? en.data["venue"] : (primary.data["venue_en"] || venue_zh)).to_s.strip
+        role_info = ZhuyuCitation.compute_author_role(authors)
+        citation_gbt = ZhuyuCitation.format_gbt7714(pub)
+        citation_apa = ZhuyuCitation.format_apa7(pub)
+        missing_fields = ZhuyuCitation.compute_missing_fields(pub, :publication)
 
-        volume = primary.data["volume"].to_s.strip
-        issue = primary.data["issue"].to_s.strip
-        pages = primary.data["pages"].to_s.strip
-        doi = primary.data["doi"].to_s.strip.sub(%r{\Ahttps?://(?:dx\.)?doi\.org/}i, "")
-        pdf = primary.data["pdf"].to_s.strip
-        external_url = primary.data["external_url"].to_s.strip
-
-        indexing = Array(primary.data["indexing"]).map(&:to_s).reject(&:empty?)
-        author_role = primary.data["author_role"].to_s.strip
-        is_corresponding = !!primary.data["is_corresponding"]
-        funding = Array(primary.data["funding"]).map(&:to_s).reject(&:empty?)
-        authors = normalize_authors(primary.data["authors"])
-
-        citation_gbt = (zh ? zh.data["citation"] : primary.data["citation"]).to_s.strip
-        citation_apa = (en ? en.data["citation"] : (primary.data["citation_en"] || citation_gbt)).to_s.strip
-
-        url_zh = zh ? "#{base_url}#{zh.url}" : "#{base_url}/publication/#{slug}"
-        url_en = en ? "#{base_url}#{en.url}" : "#{base_url}/en/publication/#{slug}/"
-
-        tldr_zh = (zh ? zh.data["tldr"] : "").to_s.strip
-        tldr_en = (en ? en.data["tldr"] : "").to_s.strip
-
+        url_zh = "#{base_url}/publication/#{slug}"
+        url_en = "#{base_url}/en/publication/#{slug}/"
         bib_key = unique_bibtex_key(slug, year, used_keys)
+
         entry = {
           "slug" => slug,
           "date" => date_str,
+          "published_date" => published_date,
+          "uploaded_at" => uploaded_at,
+          "updated_at" => updated_at,
           "year" => year,
           "pub_type" => pub_type,
           "paper_lang" => paper_lang,
+          "status" => status,
           "title_zh" => title_zh,
           "title_en" => title_en,
           "venue_zh" => venue_zh,
@@ -202,19 +195,27 @@ module ZhuyuExports
           "issue" => issue,
           "pages" => pages,
           "doi" => doi,
+          "doi_exempt" => doi_exempt,
           "pdf" => pdf,
           "external_url" => external_url,
           "url_zh" => url_zh,
           "url_en" => url_en,
           "indexing" => indexing,
-          "author_role" => author_role,
-          "is_corresponding" => is_corresponding,
+          "author_role" => role_info["author_role"],
+          "is_corresponding" => role_info["is_corresponding"],
           "funding" => funding,
           "authors" => authors,
+          "keywords_zh" => keywords_zh,
+          "keywords_en" => keywords_en,
+          "tldr_zh" => tldr_zh,
+          "tldr_en" => tldr_en,
+          "note_zh" => note_zh,
+          "note_en" => note_en,
+          "citation_gbt_override" => ZhuyuCitation.str(pub["citation_gbt_override"]),
+          "citation_apa_override" => ZhuyuCitation.str(pub["citation_apa_override"]),
           "citation_gbt" => citation_gbt,
           "citation_apa" => citation_apa,
-          "_tldr_zh" => tldr_zh,
-          "_tldr_en" => tldr_en
+          "missing_fields" => missing_fields
         }
 
         entry["bibtex"] = build_bibtex(entry, bib_key)
@@ -222,31 +223,26 @@ module ZhuyuExports
         entry["csl"] = build_csl(entry)
         entry
       end
-
-      items.sort_by { |p| [p["date"].to_s, p["slug"].to_s] }.reverse.map do |p|
-        p.reject { |k, _| k.start_with?("_") }.merge("_tldr_zh" => p["_tldr_zh"], "_tldr_en" => p["_tldr_en"])
-      end
     end
 
     def normalize_authors(raw)
       return [] unless raw.is_a?(Array)
       raw.map do |a|
         if a.is_a?(Hash)
+          zh = ZhuyuCitation.str(a["name_zh"])
+          zh = ZhuyuCitation.str(a["name"]) if zh.empty?
+          en = ZhuyuCitation.str(a["name_en"])
           {
-            "name" => a["name"].to_s.strip,
-            "name_en" => a["name_en"].to_s.strip,
-            "is_self" => !!a["is_self"],
-            "corresponding" => !!a["corresponding"],
-            "orcid" => a["orcid"].to_s.strip
+            "name_zh" => zh,
+            "name_en" => en,
+            "name" => zh.empty? ? en : zh,
+            "is_self" => a["is_self"] == true,
+            "corresponding" => a["corresponding"] == true,
+            "orcid" => ZhuyuCitation.str(a["orcid"])
           }
         else
-          {
-            "name" => a.to_s.strip,
-            "name_en" => "",
-            "is_self" => false,
-            "corresponding" => false,
-            "orcid" => ""
-          }
+          s = ZhuyuCitation.str(a)
+          { "name_zh" => s, "name_en" => "", "name" => s, "is_self" => false, "corresponding" => false, "orcid" => "" }
         end
       end
     end
@@ -283,8 +279,8 @@ module ZhuyuExports
     end
 
     def format_person_family_given(author_hash, prefer_en: true)
-      name = prefer_en ? author_hash["name_en"] : author_hash["name"]
-      name = author_hash["name"] if name.nil? || name.empty?
+      name = prefer_en ? author_hash["name_en"] : author_hash["name_zh"]
+      name = author_hash["name_zh"] if name.nil? || name.empty?
       name = author_hash["name_en"] if name.nil? || name.empty?
       name = name.to_s.strip
       return "" if name.empty?
@@ -299,8 +295,8 @@ module ZhuyuExports
     end
 
     def split_csl_name(author_hash, prefer_en: true)
-      name = prefer_en ? author_hash["name_en"] : author_hash["name"]
-      name = author_hash["name"] if name.nil? || name.empty?
+      name = prefer_en ? author_hash["name_en"] : author_hash["name_zh"]
+      name = author_hash["name_zh"] if name.nil? || name.empty?
       name = author_hash["name_en"] if name.nil? || name.empty?
       name = name.to_s.strip
       return { "literal" => "Zhu, Yu" } if name.empty?
@@ -328,7 +324,6 @@ module ZhuyuExports
                  else "misc"
                  end
 
-      prefer_en = entry["paper_lang"] == "en" || !entry["title_en"].empty?
       title_raw = entry["paper_lang"] == "en" ? entry["title_en"] : (entry["title_en"].empty? ? entry["title_zh"] : entry["title_en"])
       title_raw = entry["title_zh"] if title_raw.empty?
 
@@ -393,8 +388,9 @@ module ZhuyuExports
 
       lines << "TI  - #{strip_html(title_raw)}" unless title_raw.empty?
       lines << "T2  - #{strip_html(venue_raw)}" unless venue_raw.empty?
+      ris_date = entry["published_date"].to_s.empty? ? entry["date"] : entry["published_date"]
       lines << "PY  - #{entry['year']}" if entry["year"]
-      lines << "DA  - #{entry['date'].tr('-', '/')}" unless entry["date"].empty?
+      lines << "DA  - #{ris_date.tr('-', '/')}" unless ris_date.empty?
       lines << "VL  - #{entry['volume']}" unless entry["volume"].empty?
       lines << "IS  - #{entry['issue']}" unless entry["issue"].empty?
       sp, ep = split_pages(entry["pages"])
@@ -419,8 +415,13 @@ module ZhuyuExports
       title_raw = entry["paper_lang"] == "en" ? entry["title_en"] : (entry["title_en"].empty? ? entry["title_zh"] : entry["title_en"])
       venue_raw = entry["paper_lang"] == "en" ? entry["venue_en"] : (entry["venue_en"].empty? ? entry["venue_zh"] : entry["venue_en"])
 
-      date_parts = if (m = entry["date"].match(/\A(\d{4})-(\d{2})-(\d{2})\z/))
+      csl_date = entry["published_date"].to_s.empty? ? entry["date"] : entry["published_date"]
+      date_parts = if (m = csl_date.match(/\A(\d{4})-(\d{1,2})-(\d{1,2})\z/))
                      [[m[1].to_i, m[2].to_i, m[3].to_i]]
+                   elsif (m = csl_date.match(/\A(\d{4})-(\d{1,2})\z/))
+                     [[m[1].to_i, m[2].to_i]]
+                   elsif (m = csl_date.match(/\A(\d{4})\z/))
+                     [[m[1].to_i]]
                    elsif entry["year"]
                      [[entry["year"]]]
                    else
@@ -449,158 +450,79 @@ module ZhuyuExports
     end
 
     def collect_awards(site)
-      col = site.collections["portfolio"]
-      return [] unless col
+      raw_awards = load_data_array(site, "awards")
+      sorted = raw_awards.sort_by { |a| [a["order"].to_i, a["slug"].to_s] }
 
-      grouped = {}
-      col.docs.each do |doc|
-        lang = doc.data["lang"].to_s
-        slug = doc.data["slug_key"].to_s
-        if slug.empty?
-          slug = File.basename(doc.path, File.extname(doc.path))
-          lang = "zh" if lang.empty?
-        end
-        grouped[slug] ||= {}
-        grouped[slug][lang] = doc
-      end
-
-      items = grouped.map do |slug, pair|
-        zh = pair["zh"]
-        en = pair["en"]
-        primary = zh || en
-        order = primary.data["order"]
-        if order.nil? || order.to_s.empty?
-          order = (m = slug.match(/(\d+)/)) ? m[1].to_i : 0
-        else
-          order = order.to_i
-        end
-
+      sorted.map do |a|
+        date_str = normalize_date_str(a["date"])
+        uploaded_at = normalize_date_str(a["uploaded_at"])
+        updated_at = normalize_date_str(a["updated_at"])
+        level = ZhuyuCitation.str(a["level"])
         {
-          "slug" => slug,
-          "award_date" => normalize_date_str(primary.data["award_date"]),
-          "award_level" => primary.data["award_level"].to_s.strip,
-          "order" => order,
-          "title_zh" => (zh ? zh.data["title"] : primary.data["title"]).to_s.strip,
-          "title_en" => (en ? en.data["title"] : (primary.data["title_en"] || primary.data["title"])).to_s.strip,
-          "issuer_zh" => (zh ? zh.data["issuer"] : primary.data["issuer"]).to_s.strip,
-          "issuer_en" => (en ? en.data["issuer"] : "").to_s.strip,
-          "excerpt_zh" => strip_html(zh ? zh.data["excerpt"] : primary.data["excerpt"]),
-          "excerpt_en" => strip_html(en ? en.data["excerpt"] : (primary.data["excerpt_en"] || ""))
+          "slug" => ZhuyuCitation.str(a["slug"]),
+          "order" => a["order"].to_i,
+          "date" => date_str,
+          "award_date" => date_str,
+          "uploaded_at" => uploaded_at,
+          "updated_at" => updated_at,
+          "level" => level,
+          "award_level" => level,
+          "title_zh" => ZhuyuCitation.str(a["title_zh"]),
+          "title_en" => ZhuyuCitation.str(a["title_en"]),
+          "issuer_zh" => ZhuyuCitation.str(a["issuer_zh"]),
+          "issuer_en" => ZhuyuCitation.str(a["issuer_en"]),
+          "summary_zh" => ZhuyuCitation.str(a["summary_zh"]),
+          "summary_en" => ZhuyuCitation.str(a["summary_en"]),
+          "excerpt_zh" => strip_html(a["summary_zh"]),
+          "excerpt_en" => strip_html(a["summary_en"]),
+          "detail_zh" => ZhuyuCitation.str(a["detail_zh"]),
+          "detail_en" => ZhuyuCitation.str(a["detail_en"]),
+          "link" => ZhuyuCitation.str(a["link"]),
+          "missing_fields" => ZhuyuCitation.compute_missing_fields(a, :award)
         }
       end
-
-      items.sort_by { |a| [a["order"].to_i, a["slug"].to_s] }
     end
 
     def collect_talks(site)
-      zh_page = site.pages.find { |p| p.data["translation_key"] == "page-talks" && p.data["lang"] == "zh" }
-      en_page = site.pages.find { |p| p.data["translation_key"] == "page-talks" && p.data["lang"] == "en" }
-      return [] unless zh_page || en_page
+      raw_talks = load_data_array(site, "talks")
+      raw_talks.map do |t|
+        date_str = normalize_date_str(t["date"])
+        uploaded_at = normalize_date_str(t["uploaded_at"])
+        updated_at = normalize_date_str(t["updated_at"])
+        ev_zh = ZhuyuCitation.str(t["event_zh"])
+        ev_en = ZhuyuCitation.str(t["event_en"])
+        loc_zh = ZhuyuCitation.str(t["location_zh"])
+        loc_en = ZhuyuCitation.str(t["location_en"])
+        role_zh = ZhuyuCitation.str(t["role_zh"])
+        role_en = ZhuyuCitation.str(t["role_en"])
+        note_zh = ZhuyuCitation.str(t["note_zh"])
+        note_en = ZhuyuCitation.str(t["note_en"])
 
-      zh_entries = zh_page ? parse_talks_markdown(zh_page.content.to_s) : []
-      en_entries = en_page ? parse_talks_markdown(en_page.content.to_s) : []
+        meta_zh = [loc_zh, ev_zh, role_zh, note_zh].reject(&:empty?).join(" · ")
+        meta_en = [loc_en, ev_en, role_en, note_en].reject(&:empty?).join(" · ")
 
-      categories = %w[talk teaching conference]
-      result = []
-      categories.each do |cat|
-        z_list = zh_entries.select { |e| e[:category] == cat }
-        e_list = en_entries.select { |e| e[:category] == cat }
-        count = [z_list.length, e_list.length].max
-        (0...count).each do |i|
-          ze = z_list[i]
-          ee = e_list[i]
-          date = (ze && !ze[:date].empty?) ? ze[:date] : (ee ? ee[:date] : "")
-          result << {
-            "date" => date,
-            "title_zh" => ze ? ze[:title] : "",
-            "title_en" => ee ? ee[:title] : "",
-            "meta_zh" => ze ? ze[:meta] : "",
-            "meta_en" => ee ? ee[:meta] : "",
-            "category" => cat
-          }
-        end
+        {
+          "id" => ZhuyuCitation.str(t["id"]),
+          "date" => date_str,
+          "uploaded_at" => uploaded_at,
+          "updated_at" => updated_at,
+          "category" => ZhuyuCitation.str(t["category"]),
+          "title_zh" => ZhuyuCitation.str(t["title_zh"]),
+          "title_en" => ZhuyuCitation.str(t["title_en"]),
+          "event_zh" => ev_zh,
+          "event_en" => ev_en,
+          "location_zh" => loc_zh,
+          "location_en" => loc_en,
+          "role_zh" => role_zh,
+          "role_en" => role_en,
+          "link" => ZhuyuCitation.str(t["link"]),
+          "note_zh" => note_zh,
+          "note_en" => note_en,
+          "meta_zh" => meta_zh,
+          "meta_en" => meta_en,
+          "missing_fields" => ZhuyuCitation.compute_missing_fields(t, :talk)
+        }
       end
-      result
-    end
-
-    def parse_talks_markdown(md)
-      entries = []
-      current_cat = "talk"
-      current = nil
-
-      flush = lambda do
-        if current
-          meta_text = current[:lines].map(&:strip).reject(&:empty?).join(" | ")
-          date = extract_talk_date(current[:title], meta_text)
-          entries << {
-            category: current[:category],
-            title: strip_markdown_links(current[:title]),
-            meta: strip_markdown_links(meta_text),
-            date: date
-          }
-          current = nil
-        end
-      end
-
-      md.each_line do |raw_line|
-        line = raw_line.strip
-        next if line == "---"
-
-        if (m = line.match(/\A(\#{1,3})\s+(.+)\z/))
-          hashes = m[1]
-          heading = m[2].strip
-
-          if heading =~ /\A(报告|学术报告|Academic Talks|Talks)\z/i
-            flush.call
-            current_cat = "talk"
-            next
-          elsif heading =~ /\A(辅助教学|Teaching Assistance)\z/i
-            flush.call
-            current_cat = "teaching"
-            next
-          elsif heading =~ /\A(参加会议|Conferences Attended)\z/i
-            flush.call
-            current_cat = "conference"
-            next
-          end
-
-          # Entry heading (## or ###)
-          if hashes.length >= 2
-            flush.call
-            current = { category: current_cat, title: heading, lines: [] }
-            next
-          end
-        end
-
-        next unless current
-        next if line.empty?
-        cleaned = line.sub(/\A[-*]\s+/, "")
-        current[:lines] << cleaned
-      end
-
-      flush.call
-      entries
-    end
-
-    def extract_talk_date(title, meta)
-      text = "#{meta} #{title}"
-      if (m = text.match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/))
-        return format("%04d-%02d-%02d", m[1].to_i, m[2].to_i, m[3].to_i)
-      end
-      if (m = text.match(/\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+(\d{1,2})(?:-\d{1,2})?,\s*(\d{4})\b/i))
-        mon = MONTH_MAP[m[1].downcase]
-        return format("%04d-%02d-%02d", m[3].to_i, mon, m[2].to_i) if mon
-      end
-      if (m = text.match(/(20\d{2})\s*年?\s*(秋|春)/))
-        return "#{m[1]}-#{m[2] == '春' ? '03' : '09'}"
-      end
-      if (m = text.match(/\b(Spring|Fall)\s+(20\d{2})\b/i))
-        return "#{m[2]}-#{m[1].downcase == 'spring' ? '03' : '09'}"
-      end
-      if (m = text.match(/\b(20\d{2})\b/))
-        return m[1]
-      end
-      ""
     end
 
     def build_llms_txt(site, base_url, publications)
@@ -698,11 +620,14 @@ module ZhuyuExports
         lines << "- Venue (EN): #{p['venue_en']}" unless p["venue_en"].empty? || p["venue_en"] == p["venue_zh"]
         lines << "- Role: #{p['author_role']}#{p['is_corresponding'] ? ' (Corresponding Author)' : ''}" unless p["author_role"].empty?
         lines << "- Indexing: #{p['indexing'].join(', ')}" unless p["indexing"].empty?
+        lines << "- Funding: #{p['funding'].join('; ')}" unless p["funding"].empty?
+        lines << "- Keywords (ZH): #{p['keywords_zh'].join(', ')}" unless p["keywords_zh"].empty?
+        lines << "- Keywords (EN): #{p['keywords_en'].join(', ')}" unless p["keywords_en"].empty?
         lines << "- DOI: https://doi.org/#{p['doi']}" unless p["doi"].empty?
         lines << "- URLs: #{p['url_zh']} | #{p['url_en']}"
         lines << "- PDF: #{base_url}#{encode_url_path(p['pdf'])}" unless p["pdf"].empty?
-        lines << "- TL;DR (ZH): #{p['_tldr_zh']}" unless p["_tldr_zh"].to_s.empty?
-        lines << "- TL;DR (EN): #{p['_tldr_en']}" unless p["_tldr_en"].to_s.empty?
+        lines << "- TL;DR (ZH): #{p['tldr_zh']}" unless p["tldr_zh"].empty?
+        lines << "- TL;DR (EN): #{p['tldr_en']}" unless p["tldr_en"].empty?
         lines << "- GB/T 7714: #{strip_html(p['citation_gbt'])}" unless p["citation_gbt"].empty?
         lines << "- APA 7: #{strip_html(p['citation_apa'])}" unless p["citation_apa"].empty?
         lines << ""
@@ -711,7 +636,7 @@ module ZhuyuExports
       unless awards.empty?
         lines << "## Awards & Honors (#{awards.length})"
         awards.each do |a|
-          lines << "- #{a['title_zh']} / #{a['title_en']} (#{a['award_date']}#{a['award_level'].empty? ? '' : ", #{a['award_level']}"})"
+          lines << "- #{a['title_zh']} / #{a['title_en']} (#{a['date']}#{a['level'].empty? ? '' : ", #{a['level']}"})"
         end
         lines << ""
       end

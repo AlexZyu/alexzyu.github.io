@@ -35,7 +35,7 @@
 
 {% assign seo_description = page.description %}
 {% unless seo_description %}
-  {% if page.collection == "publications" %}
+  {% if page.collection == "publications" or page.is_publication or page.collection_type == "publications" %}
     {% if page.tldr and page.tldr != "" %}
       {% assign seo_description = page.tldr %}
     {% elsif page.citation and page.citation != "" %}
@@ -130,15 +130,15 @@
   <meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
 {% endif %}
 
-{% if page.collection == "publications" %}
+{% if page.collection == "publications" or page.is_publication or page.collection_type == "publications" %}
   {% assign pub_title_plain = page.title | markdownify | strip_html | strip_newlines | escape_once | strip %}
   <meta name="citation_title" content="{{ pub_title_plain }}">
   {% if page.authors and page.authors.size > 0 %}
     {% for a in page.authors %}
       {% if seo_is_en %}
-        {% assign c_author = a.name_en | default: a.name %}
+        {% assign c_author = a.name_en | default: a.name_zh | default: a.name %}
       {% else %}
-        {% assign c_author = a.name | default: a.name_en %}
+        {% assign c_author = a.name_zh | default: a.name | default: a.name_en %}
       {% endif %}
       {% if c_author and c_author != "" %}
         <meta name="citation_author" content="{{ c_author | escape_once }}">
@@ -147,7 +147,9 @@
   {% else %}
     <meta name="citation_author" content="{% if seo_is_en %}Zhu, Yu{% else %}朱禹{% endif %}">
   {% endif %}
-  {% if page.date %}
+  {% if page.published_date and page.published_date != "" %}
+    <meta name="citation_publication_date" content="{{ page.published_date | replace: '-', '/' }}">
+  {% elsif page.date %}
     <meta name="citation_publication_date" content="{{ page.date | date: '%Y/%m/%d' }}">
   {% endif %}
   {% if page.venue and page.venue != "" %}
@@ -187,9 +189,9 @@
   {% if page.authors and page.authors.size > 0 %}
     {% for a in page.authors %}
       {% if seo_is_en %}
-        {% assign dc_author = a.name_en | default: a.name %}
+        {% assign dc_author = a.name_en | default: a.name_zh | default: a.name %}
       {% else %}
-        {% assign dc_author = a.name | default: a.name_en %}
+        {% assign dc_author = a.name_zh | default: a.name | default: a.name_en %}
       {% endif %}
       {% if dc_author and dc_author != "" %}
         <meta name="DC.creator" content="{{ dc_author | escape_once }}">
@@ -198,7 +200,9 @@
   {% else %}
     <meta name="DC.creator" content="{% if seo_is_en %}Zhu, Yu{% else %}朱禹{% endif %}">
   {% endif %}
-  {% if page.date %}
+  {% if page.published_date and page.published_date != "" %}
+    <meta name="DC.date" content="{{ page.published_date }}">
+  {% elsif page.date %}
     <meta name="DC.date" content="{{ page.date | date: '%Y-%m-%d' }}">
   {% endif %}
   <meta name="DC.language" content="{% if page.paper_lang == 'en' %}en{% else %}zh-CN{% endif %}">
@@ -298,7 +302,7 @@
       ]
     }
   </script>
-{% elsif page.collection == "publications" %}
+{% elsif page.collection == "publications" or page.is_publication or page.collection_type == "publications" %}
   {% assign article_title_raw = page.title | markdownify | strip_html | strip_newlines | strip %}
   {% assign article_desc_raw = seo_description | strip_html | strip_newlines | strip %}
   <script type="application/ld+json">
@@ -309,15 +313,18 @@
       "headline": {{ article_title_raw | jsonify }},
       "name": {{ article_title_raw | jsonify }},
       "inLanguage": {{ ld_in_lang | jsonify }},
-      "url": {{ canonical_url | jsonify }}{% if page.date %},
-      "datePublished": {{ page.date | date: "%Y-%m-%d" | jsonify }}{% endif %},
+      "url": {{ canonical_url | jsonify }}{% if page.published_date and page.published_date != "" %},
+      "datePublished": {{ page.published_date | jsonify }}{% elsif page.date %},
+      "datePublished": {{ page.date | date: "%Y-%m-%d" | jsonify }}{% endif %}{% if page.uploaded_at and page.uploaded_at != "" %},
+      "dateCreated": {{ page.uploaded_at | jsonify }}{% endif %}{% if page.updated_at and page.updated_at != "" %},
+      "dateModified": {{ page.updated_at | jsonify }}{% endif %},
       "author": [
         {% if page.authors and page.authors.size > 0 %}
           {% for a in page.authors %}
             {% if seo_is_en %}
-              {% assign a_label = a.name_en | default: a.name %}
+              {% assign a_label = a.name_en | default: a.name_zh | default: a.name %}
             {% else %}
-              {% assign a_label = a.name | default: a.name_en %}
+              {% assign a_label = a.name_zh | default: a.name | default: a.name_en %}
             {% endif %}
             {
               "@type": "Person"{% if a.is_self %},

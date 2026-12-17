@@ -10,8 +10,7 @@ translation_key: "page-publications"
 
 {% include base_path %}
 
-{% assign lang_pubs = site.publications | where: "lang", page.lang | sort: "date" | reverse %}
-{% for post in lang_pubs %}
+{% for post in site.data.pubs_en %}
   {% include archive-single.html %}
 {% endfor %}
 

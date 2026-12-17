@@ -27,8 +27,7 @@ title: CV
 
 ## Publications
 
-{% assign lang_pubs = site.publications | where: "lang", page.lang | sort: "date" | reverse %}
-<ul>{% for post in lang_pubs %}
+<ul>{% for post in site.data.pubs_en %}
   {% include archive-single-cv.html %}
 {% endfor %}</ul>
 

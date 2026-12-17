@@ -6,7 +6,7 @@
   {% assign ui_locale = site.locale %}
 {% endif %}
 
-{% if page.collection == "publications" or page.collection == "portfolio" %}
+{% if page.is_publication or page.is_award or page.collection_type == "publications" or page.collection_type == "portfolio" or page.collection == "publications" or page.collection == "portfolio" %}
   {% assign nav_prev = page.prev_in_lang %}
   {% assign nav_next = page.next_in_lang %}
 {% else %}

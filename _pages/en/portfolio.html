@@ -10,7 +10,6 @@ translation_key: "page-portfolio"
 
 {% include base_path %}
 
-{% assign lang_awards = site.portfolio | where: "lang", page.lang | sort: "order" %}
-{% for post in lang_awards %}
+{% for post in site.data.awards_en %}
   {% include archive-single.html %}
 {% endfor %}
