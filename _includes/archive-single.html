@@ -62,11 +62,11 @@
     {% endif %}
     
     {% if post.citation and post.paperurl %}
-      <p>{% if page.lang == "en" %}Citation: {{ post.citation }}{% else %}引用本文: {{ post.citation }}{% endif %} <a href="{{ post.paperurl }}"><u>{{ post.paperurl }}</u></a></p><hr>
+      <p>{% if page.lang == "en" %}Citation: {{ post.citation }}{% else %}引用本文: {{ post.citation }}{% endif %} <a href="{{ post.paperurl }}" target="_blank" rel="noopener noreferrer"><u>{{ post.paperurl }}</u></a></p><hr>
     {% elsif post.citation %}
       <p>{% if page.lang == "en" %}Citation: {{ post.citation }}{% else %}引用本文: {{ post.citation }}{% endif %} </p><hr>
     {% elsif post.paperurl %}
-      <p>{% if page.lang == "en" %}Download paper <a href="{{ post.paperurl }}"><u>here</u></a>{% else %}下载本文 <a href="{{ post.paperurl }}"><u>链接</u></a>{% endif %}</p><hr>
+      <p>{% if page.lang == "en" %}Download paper <a href="{{ post.paperurl }}" target="_blank" rel="noopener noreferrer"><u>here</u></a>{% else %}下载本文 <a href="{{ post.paperurl }}" target="_blank" rel="noopener noreferrer"><u>链接</u></a>{% endif %}</p><hr>
     {% endif %}
 
   </article>

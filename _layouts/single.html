@@ -58,11 +58,11 @@ layout: default
           {% endif %}
 
           {% if page.citation and page.paperurl %}
-            <p>{% if is_en %}Recommended citation:{% else %}引用本文:{% endif %} {{ page.citation }} <a href="{{ page.paperurl }}"><u>{{ page.paperurl }}</u></a></p>
+            <p>{% if is_en %}Recommended citation:{% else %}引用本文:{% endif %} {{ page.citation }} <a href="{{ page.paperurl }}" target="_blank" rel="noopener noreferrer"><u>{{ page.paperurl }}</u></a></p>
           {% elsif page.citation %}
             <p>{% if is_en %}Recommended citation:{% else %}引用本文:{% endif %} {{ page.citation }}</p>
           {% elsif page.paperurl %}
-            <p><a href="{{ page.paperurl }}"><u>{% if is_en %}Download paper{% else %}下载本文{% endif %}</u></a></p>
+            <p><a href="{{ page.paperurl }}" target="_blank" rel="noopener noreferrer"><u>{% if is_en %}Download paper{% else %}下载本文{% endif %}</u></a></p>
           {% endif %}
         </header>
       {% endunless %}

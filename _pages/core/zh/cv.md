@@ -7,7 +7,7 @@ redirect_from:
 {% include base_path %}
 
 
-[英文简历](/CV-YuZhu-NJU.pdf)
+<a href="/CV-YuZhu-NJU.pdf" target="_blank" rel="noopener noreferrer">英文简历</a>
 
 
 <!-- 政治面貌

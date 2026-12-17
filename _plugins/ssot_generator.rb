@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "uri"
+require "cgi"
 require "time"
 require "yaml"
 require_relative "citation_formatter"
@@ -131,8 +132,8 @@ module ZhuyuSSOT
 
         # Build ZH page
         zh_note = ZhuyuCitation.str(pub["note_zh"])
-        zh_body = build_pub_body(zh_note, pdf, ext_url, "zh")
-        zh_excerpt = build_pub_excerpt(zh_note, pdf, "zh")
+        zh_body = build_pub_body(zh_note, pdf, pdf_encoded, ext_url, "zh")
+        zh_excerpt = build_pub_excerpt(zh_note, pdf, pdf_encoded, "zh")
 
         zh_page = Jekyll::PageWithoutAFile.new(site, site.source, "publication", "#{slug}.md")
         zh_page.content = zh_body
@@ -184,8 +185,8 @@ module ZhuyuSSOT
 
         # Build EN page
         en_note = ZhuyuCitation.str(pub["note_en"])
-        en_body = build_pub_body(en_note, pdf, ext_url, "en")
-        en_excerpt = build_pub_excerpt(en_note, pdf, "en")
+        en_body = build_pub_body(en_note, pdf, pdf_encoded, ext_url, "en")
+        en_excerpt = build_pub_excerpt(en_note, pdf, pdf_encoded, "en")
 
         en_page = Jekyll::PageWithoutAFile.new(site, site.source, "en/publication/#{slug}", "index.md")
         en_page.content = en_body
@@ -281,23 +282,25 @@ module ZhuyuSSOT
       site.data["pubs_en"] = pubs_en_data
     end
 
-    def build_pub_body(note, pdf, external_url, lang)
+    def build_pub_body(note, pdf, pdf_encoded, external_url, lang)
       parts = []
       parts << note unless note.empty?
-      if !pdf.empty? && !note.include?(pdf)
+      safe_pdf = pdf_encoded.to_s
+      if !pdf.empty? && !safe_pdf.empty? && !note.include?(pdf) && !note.include?(safe_pdf)
         label = lang == "en" ? "Download the paper" : "下载本文"
-        parts << "[#{label}](#{pdf})"
+        parts << %(<a href="#{CGI.escapeHTML(safe_pdf)}" target="_blank" rel="noopener noreferrer">#{label}</a>)
       elsif !external_url.empty? && !note.include?(external_url) && note.empty?
         label = lang == "en" ? "View publication" : "查看论文链接"
-        parts << "[#{label}](#{external_url})"
+        parts << %(<a href="#{CGI.escapeHTML(external_url)}" target="_blank" rel="noopener noreferrer">#{label}</a>)
       end
       parts.join("\n\n")
     end
 
-    def build_pub_excerpt(note, pdf, lang)
-      if !pdf.empty?
+    def build_pub_excerpt(note, pdf, pdf_encoded, lang)
+      safe_pdf = pdf_encoded.to_s
+      if !pdf.empty? && !safe_pdf.empty?
         label = lang == "en" ? "Download the paper" : "下载本文"
-        "[#{label}](#{pdf})"
+        %(<a href="#{CGI.escapeHTML(safe_pdf)}" target="_blank" rel="noopener noreferrer">#{label}</a>)
       elsif !note.empty?
         note.split(/\n\n+/).first.to_s.strip
       else

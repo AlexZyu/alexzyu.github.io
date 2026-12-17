@@ -4,7 +4,7 @@ title: CV
 
 {% include base_path %}
 
-[Download the English CV](/CV-YuZhu-NJU.pdf)
+<a href="/CV-YuZhu-NJU.pdf" target="_blank" rel="noopener noreferrer">Download the English CV</a>
 
 ## Education
 

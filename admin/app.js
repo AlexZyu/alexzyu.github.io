@@ -17,12 +17,139 @@
 
   var INLINE_INDEXING_QUICK = ['SSCI Q1', 'CSSCI', '国际会议', 'SCIE Q1'];
 
-  var FUNDING_PRESETS = [
-    '24&ZD323', '26CXJH0170', 'KYCX25_0130', '2025JTZD06',
-    '202430059', '19ZDA346', 'SCU10015', '20XTQ008'
+  var FUNDING_CATALOG = [
+    { code: '24&ZD323', label: '24&ZD323 · 国社科重大', full: '国家社会科学基金重大项目(24&ZD323)' },
+    { code: 'KYCX25_0130', label: 'KYCX25_0130 · 江苏创新', full: '江苏省研究生科研与实践创新计划项目(KYCX25_0130)' },
+    { code: '202430059', label: '202430059 · 南大引领', full: '南京大学中国特色哲学社会科学自主知识体系建构“引领工程”重大研究专项(202430059)' },
+    { code: '19ZDA346', label: '19ZDA346 · 国社科重大', full: '国家社会科学基金重大项目(19ZDA346)' },
+    { code: '26CXJH0170', label: '26CXJH0170 · 江苏创新', full: '江苏省研究生科研与实践创新计划项目(26CXJH0170)' },
+    { code: '26CXJH0169', label: '26CXJH0169 · 江苏创新', full: '江苏省研究生科研与实践创新计划项目(26CXJH0169)' },
+    { code: '24&ZD182', label: '24&ZD182 · 国社科重大', full: '国家社会科学基金重大项目(24&ZD182)' },
+    { code: '20XTQ008', label: '20XTQ008 · 国社科西部', full: '国家社会科学基金西部项目(20XTQ008)' },
+    { code: 'SCU10015', label: 'SCU10015 · 川大教改', full: '四川大学高等教育教学改革工程(第十期)研究项目(SCU10015)' }
   ];
 
-  var INLINE_FUNDING_QUICK = ['24&ZD323', '26CXJH0170', 'KYCX25_0130'];
+  var FUNDING_BY_CODE = {};
+  FUNDING_CATALOG.forEach(function (item, idx) {
+    FUNDING_BY_CODE[item.code.toUpperCase()] = Object.assign({ presetOrder: idx }, item);
+  });
+
+  var INLINE_FUNDING_QUICK = ['24&ZD323', 'KYCX25_0130', '26CXJH0170'];
+
+  function extractFundingKey(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return '';
+    // 匹配末尾中/英文括号内含数字的项目编号（避免误匹配 “(第十期)” 等中文说明）
+    var parenMatch = s.match(/[（(]\s*([A-Za-z0-9&_/-]{4,})\s*[)）]\s*$/);
+    if (parenMatch && /\d/.test(parenMatch[1])) {
+      return parenMatch[1].toUpperCase();
+    }
+    // 纯编号输入（如 24&ZD323 / KYCX25_0130 / 202430059）
+    if (/^[A-Za-z0-9&_/-]{4,}$/.test(s) && /\d/.test(s)) {
+      return s.toUpperCase();
+    }
+    return s.replace(/\s+/g, ' ');
+  }
+
+  function resolveFundingEntry(raw) {
+    var clean = String(raw == null ? '' : raw).trim().replace(/\s+/g, ' ');
+    if (!clean) return null;
+    var key = extractFundingKey(clean);
+    var known = FUNDING_BY_CODE[key];
+    if (known) {
+      return { key: known.code.toUpperCase(), label: known.label, full: known.full };
+    }
+    var shortLabel = clean;
+    var parenMatch = clean.match(/^(.*?)[（(]\s*([A-Za-z0-9&_/-]{4,})\s*[)）]\s*$/);
+    if (parenMatch && /\d/.test(parenMatch[2])) {
+      var prefix = parenMatch[1].trim();
+      shortLabel = parenMatch[2] + (prefix ? (' · ' + (prefix.length > 6 ? prefix.slice(0, 6) : prefix)) : '');
+    } else if (clean.length > 16) {
+      shortLabel = clean.slice(0, 15) + '…';
+    }
+    return { key: key, label: shortLabel, full: clean };
+  }
+
+  function dedupeFundingList(arr) {
+    if (!Array.isArray(arr)) return [];
+    var seen = new Set();
+    var out = [];
+    arr.forEach(function (raw) {
+      var entry = resolveFundingEntry(raw);
+      if (!entry || seen.has(entry.key)) return;
+      seen.add(entry.key);
+      out.push(entry.full);
+    });
+    return out;
+  }
+
+  function dedupeIndexingList(arr) {
+    if (!Array.isArray(arr)) return [];
+    var seen = new Set();
+    var out = [];
+    arr.forEach(function (raw) {
+      var clean = String(raw == null ? '' : raw).trim();
+      if (!clean) return;
+      var k = clean.toLowerCase();
+      if (seen.has(k)) return;
+      seen.add(k);
+      out.push(clean);
+    });
+    return out;
+  }
+
+  function buildFundingCatalogOptions(currentFunding) {
+    var freq = {};
+    var pool = {};
+    var orderCounter = 0;
+
+    function register(raw, increment) {
+      var entry = resolveFundingEntry(raw);
+      if (!entry) return;
+      if (!pool[entry.key]) {
+        pool[entry.key] = {
+          key: entry.key,
+          label: entry.label,
+          full: entry.full,
+          order: FUNDING_BY_CODE[entry.key] ? FUNDING_BY_CODE[entry.key].presetOrder : (1000 + orderCounter++)
+        };
+      }
+      if (increment) {
+        freq[entry.key] = (freq[entry.key] || 0) + 1;
+      }
+    }
+
+    FUNDING_CATALOG.forEach(function (item) { register(item.full, false); });
+    state.data.publications.forEach(function (pub) {
+      (pub.funding || []).forEach(function (f) { register(f, true); });
+    });
+    (currentFunding || []).forEach(function (f) { register(f, false); });
+
+    return Object.keys(pool).map(function (k) {
+      return Object.assign({ count: freq[k] || 0 }, pool[k]);
+    }).sort(function (a, b) {
+      return (b.count - a.count) || (a.order - b.order);
+    });
+  }
+
+  function buildIndexingCatalogOptions(currentIndexing) {
+    var seen = {};
+    var list = [];
+    function add(raw) {
+      var clean = String(raw == null ? '' : raw).trim();
+      if (!clean) return;
+      var k = clean.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = clean;
+      list.push(clean);
+    }
+    INDEXING_PRESETS.forEach(add);
+    state.data.publications.forEach(function (pub) {
+      (pub.indexing || []).forEach(add);
+    });
+    (currentIndexing || []).forEach(add);
+    return list;
+  }
 
   var TALK_CAT_LABELS = {
     talk: '学术报告',
@@ -220,8 +347,8 @@
       doi_exempt: !!p.doi_exempt,
       pdf: p.pdf != null ? String(p.pdf) : '',
       external_url: p.external_url != null ? String(p.external_url) : '',
-      indexing: Array.isArray(p.indexing) ? p.indexing.map(String).filter(Boolean) : [],
-      funding: Array.isArray(p.funding) ? p.funding.map(String).filter(Boolean) : [],
+      indexing: dedupeIndexingList(p.indexing),
+      funding: dedupeFundingList(p.funding),
       authors: authors,
       keywords_zh: Array.isArray(p.keywords_zh) ? p.keywords_zh.map(String).filter(Boolean) : [],
       keywords_en: Array.isArray(p.keywords_en) ? p.keywords_en.map(String).filter(Boolean) : [],
@@ -334,22 +461,164 @@
     updateTopbarStatus();
   }
 
+  var PDF_STOPWORDS = new Set([
+    'a', 'an', 'the', 'of', 'in', 'on', 'for', 'and', 'or', 'to', 'with',
+    'based', 'study', 'research', 'analysis', 'from', 'by', 'as', 'into',
+    'its', 'their', 'using', 'via', 'under', 'between', 'over', 'towards',
+    'toward', 'perspective', 'does', 'do', 'can', 'how', 'when', 'what',
+    'within', 'among', 'through', 'about', 'case', 'not', 'come', 'doesnt'
+  ]);
+
+  function extractBasenameLower(pathStr) {
+    var s = String(pathStr || '').trim();
+    if (!s) return '';
+    var parts = s.split('/');
+    return parts[parts.length - 1].toLowerCase();
+  }
+
+  function sanitizeAsciiSlug(raw) {
+    return String(raw == null ? '' : raw)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .replace(/-{2,}/g, '-');
+  }
+
+  function extractFirstAuthorSurname(pub) {
+    var authors = Array.isArray(pub && pub.authors) ? pub.authors : [];
+    var first = authors[0];
+    var rawEn = '';
+    if (typeof first === 'string') rawEn = first;
+    else if (first && typeof first === 'object') rawEn = first.name_en || first.name || '';
+    rawEn = String(rawEn || '').replace(/\*+$/, '').trim();
+    if (!rawEn) return 'zhu';
+
+    var family = '';
+    if (Cite && typeof Cite.splitEnglishName === 'function') {
+      family = Cite.splitEnglishName(rawEn).family;
+    } else if (rawEn.indexOf(',') !== -1) {
+      family = rawEn.split(',')[0].trim();
+    } else {
+      var toks = rawEn.split(/\s+/).filter(Boolean);
+      family = toks.length ? toks[toks.length - 1] : '';
+    }
+    var clean = sanitizeAsciiSlug(family).replace(/-/g, '');
+    return clean || 'zhu';
+  }
+
+  /**
+   * 确定性生成纯小写 ASCII 语义标准 PDF 文件名：
+   * {year}-{firstAuthorSurname}-{titleKeywords}.pdf（仅 [a-z0-9-] + .pdf，总长 ≤ 60 字符，自动避让重名）
+   */
+  function buildStandardPdfFilename(pub, allPubs, pendingUploads) {
+    var MAX_TOTAL = 60;
+    var EXT = '.pdf';
+    var maxStemLen = MAX_TOTAL - EXT.length; // 56
+
+    var year = (Cite && Cite.extractYear(pub && pub.published_date))
+      || (Cite && Cite.extractYear(pub && pub.date))
+      || String(new Date().getFullYear());
+    var surname = extractFirstAuthorSurname(pub);
+    var titleEn = String((pub && pub.title_en) || '').trim();
+
+    var stem = '';
+    if (titleEn) {
+      var rawWords = titleEn
+        .toLowerCase()
+        .replace(/['’]/g, '')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+      var keywords = [];
+      for (var i = 0; i < rawWords.length; i++) {
+        var w = rawWords[i];
+        if (w.length < 2 || PDF_STOPWORDS.has(w)) continue;
+        if (keywords.indexOf(w) === -1) keywords.push(w);
+        if (keywords.length >= 5) break;
+      }
+      if (keywords.length === 0) {
+        keywords = rawWords.filter(function (w) { return w.length >= 2; }).slice(0, 4);
+      }
+
+      var prefix = year + '-' + surname;
+      if (keywords.length > 0) {
+        var chosen = [];
+        for (var j = 0; j < keywords.length; j++) {
+          var nextStem = prefix + '-' + chosen.concat([keywords[j]]).join('-');
+          if (nextStem.length <= maxStemLen) {
+            chosen.push(keywords[j]);
+          } else if (chosen.length === 0) {
+            var remain = Math.max(4, maxStemLen - prefix.length - 1);
+            chosen.push(keywords[j].slice(0, remain));
+            break;
+          } else {
+            break;
+          }
+        }
+        stem = prefix + '-' + chosen.join('-');
+      }
+    }
+
+    if (!stem) {
+      var fallbackSlug = sanitizeAsciiSlug((pub && pub.slug) || '') || 'paper';
+      stem = fallbackSlug.slice(0, maxStemLen).replace(/-+$/, '') || 'paper';
+    }
+
+    stem = sanitizeAsciiSlug(stem).slice(0, maxStemLen).replace(/-+$/, '') || 'paper';
+
+    // 收集除当前论文外已占用的 PDF 文件名（含已有论文库与待上传队列）
+    var taken = new Set();
+    var curSlug = pub && pub.slug ? String(pub.slug) : '';
+    var curOwnPdf = extractBasenameLower(pub && pub.pdf);
+
+    (Array.isArray(allPubs) ? allPubs : []).forEach(function (other) {
+      if (!other || other === pub) return;
+      if (curSlug && other.slug && String(other.slug) === curSlug) return;
+      var bn = extractBasenameLower(other.pdf);
+      if (bn) taken.add(bn);
+    });
+
+    (Array.isArray(pendingUploads) ? pendingUploads : []).forEach(function (u) {
+      var bn = extractBasenameLower((u && (u.filename || u.path)) || '');
+      if (bn && bn !== curOwnPdf) taken.add(bn);
+    });
+
+    var candidate = stem + EXT;
+    if (!taken.has(candidate)) return candidate;
+
+    var seq = 2;
+    while (seq < 999) {
+      var suffix = '-' + seq;
+      var trimmedStem = stem.slice(0, maxStemLen - suffix.length).replace(/-+$/, '') || 'paper';
+      candidate = trimmedStem + suffix + EXT;
+      if (!taken.has(candidate)) return candidate;
+      seq += 1;
+    }
+    return stem.slice(0, maxStemLen - 5) + '-' + Date.now().toString().slice(-4) + EXT;
+  }
+
   function queuePdfFile(file, pubObj, onDone) {
     if (!file) return;
     if (!/\.pdf$/i.test(file.name)) {
       showToast('请选择 .pdf 格式文件');
       return;
     }
+    var stdFilename = buildStandardPdfFilename(pubObj, state.data.publications, state.pendingUploads);
     var reader = new FileReader();
     reader.onload = function () {
       var dataUrl = String(reader.result || '');
       var b64 = dataUrl.indexOf(',') !== -1 ? dataUrl.split(',')[1] : dataUrl;
-      var repoPath = 'files/publications/' + file.name;
+      var repoPath = 'files/publications/' + stdFilename;
       var publicPath = '/' + repoPath;
-      state.pendingUploads = state.pendingUploads.filter(function (u) { return u.path !== repoPath; });
+      // 若同一篇论文之前已排过一个未发布的临时 PDF，替换之避免冗余上传
+      var prevPath = pubObj && pubObj.pdf ? String(pubObj.pdf).replace(/^\//, '') : '';
+      state.pendingUploads = state.pendingUploads.filter(function (u) {
+        return u.path !== repoPath && (!prevPath || u.path !== prevPath);
+      });
       state.pendingUploads.push({
         path: repoPath,
-        filename: file.name,
+        filename: stdFilename,
         size: file.size,
         base64: b64
       });
@@ -358,7 +627,7 @@
       if (!pubObj.uploaded_at) pubObj.uploaded_at = today;
       pubObj.updated_at = today;
       markDirty('_data/publications.yml');
-      if (typeof onDone === 'function') onDone(publicPath, file);
+      if (typeof onDone === 'function') onDone(publicPath, stdFilename, file);
     };
     reader.readAsDataURL(file);
   }
@@ -717,7 +986,8 @@
         }).join('');
       } else if (focus === 'missing_funding') {
         inlineControls = INLINE_FUNDING_QUICK.map(function (code) {
-          return '<button type="button" class="chip" data-qf-act="funding-chip" data-qf-idx="' + x.idx + '" data-qf-val="' + escapeHtml(code) + '">' + escapeHtml(code) + '</button>';
+          var entry = resolveFundingEntry(code);
+          return '<button type="button" class="chip" data-qf-act="funding-chip" data-qf-idx="' + x.idx + '" data-qf-val="' + escapeHtml(entry.full) + '" title="' + escapeHtml(entry.full) + '">' + escapeHtml(code) + '</button>';
         }).join('') +
         '<input type="text" class="input input-sm" style="width:128px;" data-qf-input="funding" data-qf-idx="' + x.idx + '" placeholder="输入基金号回车">';
       } else if (focus === 'missing_doi') {
@@ -775,15 +1045,17 @@
         var idx = parseInt(el.dataset.qfIdx, 10);
         var act = el.dataset.qfAct;
         if (act === 'indexing') {
-          var tag = el.dataset.qfVal;
+          var tag = String(el.dataset.qfVal || '').trim();
           mutatePubInline(idx, function (p) {
-            if (p.indexing.indexOf(tag) === -1) p.indexing.push(tag);
+            p.indexing = dedupeIndexingList((p.indexing || []).concat([tag]));
           }, '已标注收录级别：' + tag);
         } else if (act === 'funding-chip') {
-          var code = el.dataset.qfVal;
-          mutatePubInline(idx, function (p) {
-            if (p.funding.indexOf(code) === -1) p.funding.push(code);
-          }, '已添加基金编号：' + code);
+          var entry = resolveFundingEntry(el.dataset.qfVal);
+          if (entry) {
+            mutatePubInline(idx, function (p) {
+              p.funding = dedupeFundingList((p.funding || []).concat([entry.full]));
+            }, '已添加基金项目：' + entry.label);
+          }
         } else if (act === 'doi-exempt') {
           mutatePubInline(idx, function (p) { p.doi_exempt = true; }, '已设为豁免 DOI 体检');
         } else if (act === 'save-vi') {
@@ -815,9 +1087,12 @@
           var clean = val.replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '').replace(/^doi:\s*/i, '');
           mutatePubInline(idx, function (p) { p.doi = clean; }, '已保存 DOI：' + clean);
         } else if (kind === 'funding') {
-          mutatePubInline(idx, function (p) {
-            if (p.funding.indexOf(val) === -1) p.funding.push(val);
-          }, '已添加基金项目：' + val);
+          var fEntry = resolveFundingEntry(val);
+          if (fEntry) {
+            mutatePubInline(idx, function (p) {
+              p.funding = dedupeFundingList((p.funding || []).concat([fEntry.full]));
+            }, '已添加基金项目：' + fEntry.label);
+          }
         }
       });
     });
@@ -837,9 +1112,9 @@
         var idx = parseInt(inp.dataset.qfPdf, 10);
         var pub = state.data.publications[idx];
         if (inp.files && inp.files[0] && pub) {
-          queuePdfFile(inp.files[0], pub, function (publicPath) {
+          queuePdfFile(inp.files[0], pub, function (publicPath, stdFilename) {
             renderAllViews();
-            showToast('PDF 已挂入待发布队列：' + publicPath);
+            showToast('已自动规范命名为 ' + stdFilename + '（发布时上传）');
           });
         }
       });
@@ -1137,6 +1412,7 @@
             '<div class="form-field ' + fieldCls('missing_pdf') + '"><label>站内 PDF 路径' + dot('missing_pdf') + '</label>' +
               '<div style="display:flex;gap:6px;"><input class="input" data-f="pdf" value="' + escapeHtml(p.pdf) + '" placeholder="/files/publications/xxx.pdf">' +
               '<label class="btn btn-sm" style="flex-shrink:0;">' + ICONS.upload + '<span>上传</span><input type="file" accept=".pdf,application/pdf" id="pdfFileInputInline" hidden></label></div>' +
+              '<div class="form-hint">上传将自动改名为纯英文语义标准名，保证全球访问不断链</div>' +
             '</div>' +
           '</div>' +
 
@@ -1268,17 +1544,38 @@
       updateLivePubPreview();
     });
 
-    function addCustomChip(inputId, arrKey) {
-      var val = $(inputId).value.trim();
+    function addCustomIndexing() {
+      var val = $('customIndexingInput').value.trim();
       if (!val) return;
-      if (p[arrKey].indexOf(val) === -1) p[arrKey].push(val);
-      $(inputId).value = '';
+      var k = val.toLowerCase();
+      var exists = (p.indexing || []).some(function (t) { return String(t).trim().toLowerCase() === k; });
+      if (exists) {
+        showToast('该收录级别已选中');
+      } else {
+        p.indexing = dedupeIndexingList((p.indexing || []).concat([val]));
+      }
+      $('customIndexingInput').value = '';
       renderPubChips();
     }
-    $('btnAddIndexing').addEventListener('click', function () { addCustomChip('customIndexingInput', 'indexing'); });
-    $('customIndexingInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addCustomChip('customIndexingInput', 'indexing'); } });
-    $('btnAddFunding').addEventListener('click', function () { addCustomChip('customFundingInput', 'funding'); });
-    $('customFundingInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addCustomChip('customFundingInput', 'funding'); } });
+    function addCustomFunding() {
+      var val = $('customFundingInput').value.trim();
+      if (!val) return;
+      var entry = resolveFundingEntry(val);
+      if (!entry) return;
+      var exists = (p.funding || []).some(function (f) { return extractFundingKey(f) === entry.key; });
+      if (exists) {
+        showToast('该基金项目已选中：' + entry.label);
+      } else {
+        p.funding = dedupeFundingList((p.funding || []).concat([entry.full]));
+        showToast('已添加基金项目：' + entry.label);
+      }
+      $('customFundingInput').value = '';
+      renderPubChips();
+    }
+    $('btnAddIndexing').addEventListener('click', addCustomIndexing);
+    $('customIndexingInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addCustomIndexing(); } });
+    $('btnAddFunding').addEventListener('click', addCustomFunding);
+    $('customFundingInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addCustomFunding(); } });
 
     // 右侧预览 Tab 切换与一键复制
     $('previewTabSwitch').querySelectorAll('button[data-ptab]').forEach(function (btn) {
@@ -1333,12 +1630,12 @@
 
     // PDF 拖拽与双入口选择上传
     function onPdfPicked(file) {
-      queuePdfFile(file, p, function (publicPath) {
+      queuePdfFile(file, p, function (publicPath, stdFilename) {
         var pdfInput = $('drawerBody').querySelector('[data-f="pdf"]');
         if (pdfInput) pdfInput.value = publicPath;
         var st = $('pdfStatusInline');
         if (st) st.textContent = 'PDF: ' + publicPath;
-        showToast('PDF 已排入待发布队列：' + publicPath);
+        showToast('已自动规范命名为 ' + stdFilename + '（发布时上传）');
       });
     }
     var dz = $('pdfDropzone');
@@ -1418,25 +1715,44 @@
 
   function renderPubChips() {
     var p = state.drawer.draft;
-    var allIdx = Array.from(new Set(INDEXING_PRESETS.concat(p.indexing || [])));
+    p.indexing = dedupeIndexingList(p.indexing);
+    p.funding = dedupeFundingList(p.funding);
+
+    var selectedIdxKeys = new Set(p.indexing.map(function (t) { return t.toLowerCase(); }));
+    var allIdx = buildIndexingCatalogOptions(p.indexing);
     $('pubIndexingChipList').innerHTML = allIdx.map(function (tag) {
-      var sel = (p.indexing || []).indexOf(tag) !== -1;
+      var sel = selectedIdxKeys.has(tag.toLowerCase());
       return '<button type="button" class="chip ' + (sel ? 'selected' : '') + '" data-chip-type="indexing" data-chip-val="' + escapeHtml(tag) + '">' + escapeHtml(tag) + '</button>';
     }).join('');
 
-    var allFund = Array.from(new Set(FUNDING_PRESETS.concat(p.funding || [])));
-    $('pubFundingChipList').innerHTML = allFund.map(function (tag) {
-      var sel = (p.funding || []).indexOf(tag) !== -1;
-      return '<button type="button" class="chip ' + (sel ? 'selected' : '') + '" data-chip-type="funding" data-chip-val="' + escapeHtml(tag) + '">' + escapeHtml(tag) + '</button>';
+    var selectedFundKeys = new Set(p.funding.map(extractFundingKey));
+    var allFundOpts = buildFundingCatalogOptions(p.funding);
+    $('pubFundingChipList').innerHTML = allFundOpts.map(function (opt) {
+      var sel = selectedFundKeys.has(opt.key);
+      return '<button type="button" class="chip ' + (sel ? 'selected' : '') + '" data-chip-type="funding" data-chip-key="' + escapeHtml(opt.key) + '" data-chip-val="' + escapeHtml(opt.full) + '" title="' + escapeHtml(opt.full) + '">' + escapeHtml(opt.label) + '</button>';
     }).join('');
 
     $('drawerBody').querySelectorAll('button[data-chip-type]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var key = btn.dataset.chipType;
         var val = btn.dataset.chipVal;
-        var pos = p[key].indexOf(val);
-        if (pos === -1) p[key].push(val);
-        else p[key].splice(pos, 1);
+        if (key === 'indexing') {
+          var low = val.trim().toLowerCase();
+          var existsIdx = p.indexing.some(function (t) { return t.toLowerCase() === low; });
+          if (existsIdx) {
+            p.indexing = p.indexing.filter(function (t) { return t.toLowerCase() !== low; });
+          } else {
+            p.indexing = dedupeIndexingList(p.indexing.concat([val]));
+          }
+        } else if (key === 'funding') {
+          var fKey = btn.dataset.chipKey || extractFundingKey(val);
+          var existsFund = p.funding.some(function (f) { return extractFundingKey(f) === fKey; });
+          if (existsFund) {
+            p.funding = p.funding.filter(function (f) { return extractFundingKey(f) !== fKey; });
+          } else {
+            p.funding = dedupeFundingList(p.funding.concat([val]));
+          }
+        }
         renderPubChips();
       });
     });
