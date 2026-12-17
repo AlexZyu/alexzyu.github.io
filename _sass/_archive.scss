@@ -16,11 +16,27 @@
     @include prefix(0.5 of 12);
   }
 
+  > h2,
+  h2:not(.archive__item-title) {
+    padding-bottom: 0.45em;
+    border-bottom: 1px solid $border-color;
+  }
+
+  ul li,
+  ol li {
+    margin-bottom: 0.45em;
+    line-height: 1.7;
+  }
+
   a {
     text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    text-decoration-color: rgba($link-color, 0.65);
 
     &:hover {
       text-decoration: underline;
+      text-decoration-color: currentColor;
 
       img {
         box-shadow: 0 0 10px rgba(#000, 0.25);
@@ -33,35 +49,61 @@
   margin: 1.414em 0 0;
   padding-bottom: 0.5em;
   font-size: $type-size-5;
-  color: mix(#fff, $gray, 25%);
+  color: #596066;
   border-bottom: 1px solid $border-color;
 
   + .list__item .archive__item-title {
-    margin-top: 0.5em;
+    margin-top: 0;
   }
 }
 
 .archive__item-title {
-  margin-bottom: 0.25em;
+  margin: 0 0 0.35em;
   font-family: $sans-serif-narrow;
+  font-size: 1.08em;
+  font-weight: 600;
+  line-height: 1.4;
+  border-bottom: none;
+
+  a {
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1.5px;
+      text-decoration-color: currentColor;
+    }
+  }
 
   a + a {
     opacity: 0.5;
   }
 }
 
-/* remove border*/
-.page__content {
+/* ensure archive & page item titles never inherit underline or section border */
+.archive .archive__item-title,
+.page__content .archive__item-title {
+  margin-top: 0;
+  padding-bottom: 0;
+  border-bottom: none;
 
-  .archive__item-title {
-    margin-top: 1em;
-    border-bottom: none;
+  a {
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1.5px;
+      text-decoration-color: currentColor;
+    }
   }
 }
 
 .archive__item-excerpt {
   margin-top: 0;
-  font-size: $type-size-6;
+  font-size: 0.875em;
+  line-height: 1.6;
 
   & + p {
     text-indent: 0;
@@ -80,10 +122,6 @@
   .archive__item-teaser {
     box-shadow: 0 0 10px rgba(#000, 0.25);
   }
-
-  .archive__item-title {
-    text-decoration: underline;
-  }
 }
 
 
@@ -92,6 +130,13 @@
    ========================================================================== */
 
 .list__item {
+  padding: 0.85em 0;
+  border-bottom: 1px solid mix(#fff, $border-color, 35%);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
   @include breakpoint($medium) {
     padding-right: $right-sidebar-width-narrow;
   }
@@ -106,6 +151,15 @@
 
   .page__meta {
     margin: 0 0 4px;
+  }
+
+  .archive__item > hr {
+    display: none;
+  }
+
+  .archive__item > p:last-of-type,
+  .archive__item-excerpt p:last-child {
+    margin-bottom: 0;
   }
 }
 
@@ -148,7 +202,8 @@
 
     .archive__item-excerpt {
       display: block;
-      font-size: $type-size-6;
+      font-size: 0.875em;
+      line-height: 1.6;
     }
   }
 }
