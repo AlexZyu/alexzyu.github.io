@@ -1,37 +1,41 @@
 ---
 layout: archive
-title: "Sitemap"
+title: "网站地图 / Sitemap"
 permalink: /sitemap/
 author_profile: true
 ---
 
 {% include base_path %}
 
-A list of all the posts and pages found on the site. For you robots out there is an [XML version]({{ base_path }}/sitemap.xml) available for digesting as well.
+本站全部页面与学术成果索引。搜索引擎也可访问 [XML Sitemap]({{ base_path }}/sitemap.xml)。
 
-<h2>Pages</h2>
-{% for post in site.pages %}
-  {% include archive-single.html %}
+<h2>主要页面 / Pages</h2>
+<ul>
+{% for p in site.pages %}
+  {% if p.sitemap == false %}{% continue %}{% endif %}
+  {% if p.url contains '.xml' or p.url contains '.txt' or p.url contains '.json' or p.url contains '.css' or p.url == '/404.html' or p.url == '/sitemap/' %}{% continue %}{% endif %}
+  {% assign p_title = p.title %}
+  {% if p.lang == "en" and p.source_collection and p.translation_key %}
+    {% assign bm_items = site[p.source_collection] %}
+    {% assign bm_candidates = bm_items | where: "translation_key", p.translation_key %}
+    {% assign bm_source = bm_candidates | where: "lang", "zh" | first %}
+    {% if bm_source.title_en %}{% assign p_title = bm_source.title_en %}{% endif %}
+  {% endif %}
+  {% if p_title and p_title != "" %}
+    <li><a href="{{ base_path }}{{ p.url }}">{{ p_title }}</a></li>
+  {% endif %}
 {% endfor %}
-
-<h2>Posts</h2>
-{% for post in site.posts %}
-  {% include archive-single.html %}
-{% endfor %}
-
-{% capture written_label %}'None'{% endcapture %}
+</ul>
 
 {% for collection in site.collections %}
-{% unless collection.output == false or collection.label == "posts" %}
-  {% capture label %}{{ collection.label }}{% endcapture %}
-  {% if label != written_label %}
-  <h2>{{ label }}</h2>
-  {% capture written_label %}{{ label }}{% endcapture %}
+  {% if collection.output == true and collection.label != "posts" and collection.docs.size > 0 %}
+    <h2>{% if collection.label == "publications" %}发表论文 / Publications{% elsif collection.label == "portfolio" %}获奖情况 / Awards{% else %}{{ collection.label }}{% endif %}</h2>
+    <ul>
+    {% for doc in collection.docs reversed %}
+      {% if doc.title and doc.title != "" %}
+        <li><a href="{{ base_path }}{{ doc.url }}">{{ doc.title }}</a></li>
+      {% endif %}
+    {% endfor %}
+    </ul>
   {% endif %}
-{% endunless %}
-{% for post in collection.docs %}
-  {% unless collection.output == false or collection.label == "posts" %}
-  {% include archive-single.html %}
-  {% endunless %}
-{% endfor %}
 {% endfor %}

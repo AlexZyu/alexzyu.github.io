@@ -174,6 +174,10 @@
 
 .greedy-nav {
   position: relative;
+  display: -webkit-box;
+  display: flex;
+  -webkit-box-align: center;
+          align-items: center;
   min-width: 250px;
   background: $background-color;
 
@@ -190,23 +194,33 @@
   }
 
   button {
-    position: absolute;
-    height: 100%;
-    right: 0;
+    position: relative;
+    -webkit-align-self: stretch;
+            align-self: stretch;
+    margin-left: 0.75rem;
+    min-height: 2.25rem;
     padding: 0 0.5rem;
     border: 0;
     outline: none;
     background-color: $primary-color;
     color: #fff;
     cursor: pointer;
+
+    &:focus {
+      @extend %tab-focus;
+    }
   }
 
   .visible-links {
-    display: table;
+    display: -webkit-box;
+    display: flex;
+    -webkit-box-align: center;
+            align-items: center;
+    flex-shrink: 0;
 
     li {
-      display: table-cell;
-      vertical-align: middle;
+      display: block;
+      flex-shrink: 0;
 
       &:first-child {
         font-weight: bold;

@@ -20,9 +20,8 @@
   {% assign item_url = post.url %}
 {% endif %}
 
-<div class="{{ include.type | default: "list" }}__item">
+<li class="{{ include.type | default: "list" }}__item">
   <article class="archive__item" itemscope itemtype="http://schema.org/CreativeWork">
-    <li>
     {% if include.type == "grid" and teaser %}
       <div class="archive__item-teaser">
         <img src=
@@ -44,7 +43,6 @@
     {% if post.read_time %}
       <p class="page__meta"><i class="fa fa-clock-o" aria-hidden="true"></i> {% include read-time.html %}</p>
     {% endif %}
-    {% if post.venue%}<p class="archive__item-excerpt" itemprop="description">{% if page.lang == "en" %}{{ post.citation_en | default: post.citation }}{% else %}{{ post.citation }}{% endif %}</p> {% endif %}
-    </li>
- </article>
-</div>
+    {% if post.venue %}<p class="archive__item-excerpt" itemprop="description">{% if page.lang == "en" %}{{ post.citation_en | default: post.citation }}{% else %}{{ post.citation }}{% endif %}</p>{% endif %}
+  </article>
+</li>

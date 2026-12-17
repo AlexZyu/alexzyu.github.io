@@ -1,5 +1,5 @@
 ---
-title: "[6] 2022年“挑战杯”四川⼤学创业计划竞赛三等奖"
+title: "[6] 2022年“挑战杯”四川大学创业计划竞赛三等奖"
 title_en: "[6] Third Prize, Challenge Cup Sichuan University Business Plan Competition, 2022"
 url_en: /en/portfolio/portfolio-06/
 excerpt: ""

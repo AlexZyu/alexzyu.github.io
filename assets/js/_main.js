@@ -3,58 +3,59 @@
    ========================================================================== */
 
 $(document).ready(function(){
-   // Sticky footer
-  var bumpIt = function() {
-      $("body").css("margin-bottom", $(".page__footer").outerHeight(true));
-    },
-    didResize = false;
-
-  bumpIt();
-
-  $(window).resize(function() {
-    didResize = true;
-  });
-  setInterval(function() {
-    if (didResize) {
-      didResize = false;
-      bumpIt();
-    }
-  }, 250);
   // FitVids init
   $("#main").fitVids();
 
   // init sticky sidebar
   $(".sticky").Stickyfill();
 
+  var lastWindowWidth = $(window).width();
+
   var stickySideBar = function(){
-    var show = $(".author__urls-wrapper button").length === 0 ? $(window).width() > 1024 : !$(".author__urls-wrapper button").is(":visible");
-    // console.log("has button: " + $(".author__urls-wrapper button").length === 0);
-    // console.log("Window Width: " + windowWidth);
-    // console.log("show: " + show);
-    //old code was if($(window).width() > 1024)
+    var $followBtn = $(".author__urls-wrapper button");
+    var show = $followBtn.length === 0 ? $(window).width() > 1024 : !$followBtn.is(":visible");
     if (show) {
       // fix
       Stickyfill.rebuild();
       Stickyfill.init();
       $(".author__urls").show();
+      $followBtn.removeClass("open").attr("aria-expanded", "false");
     } else {
       // unfix
       Stickyfill.stop();
       $(".author__urls").hide();
+      $followBtn.removeClass("open").attr("aria-expanded", "false");
     }
   };
 
   stickySideBar();
 
   $(window).resize(function(){
-    stickySideBar();
+    var currentWidth = $(window).width();
+    if (currentWidth !== lastWindowWidth) {
+      lastWindowWidth = currentWidth;
+      stickySideBar();
+    }
   });
 
   // Follow menu drop down
-
   $(".author__urls-wrapper button").on("click", function() {
-    $(".author__urls").fadeToggle("fast", function() {});
-    $(".author__urls-wrapper button").toggleClass("open");
+    var $btn = $(this);
+    $(".author__urls").fadeToggle("fast", function() {
+      var isVisible = $(this).is(":visible");
+      $btn.attr("aria-expanded", String(isVisible));
+    });
+    $btn.toggleClass("open");
+  });
+
+  $(document).on("keydown", function(e) {
+    if (e.key === "Escape" || e.keyCode === 27) {
+      var $followBtn = $(".author__urls-wrapper button");
+      if ($followBtn.is(":visible") && $followBtn.hasClass("open")) {
+        $(".author__urls").fadeOut("fast");
+        $followBtn.removeClass("open").attr("aria-expanded", "false").focus();
+      }
+    }
   });
 
   // init smooth scroll
@@ -65,12 +66,6 @@ $(document).ready(function(){
 
   // Magnific-Popup options
   $(".image-popup").magnificPopup({
-    // disableOn: function() {
-    //   if( $(window).width() < 500 ) {
-    //     return false;
-    //   }
-    //   return true;
-    // },
     type: 'image',
     tLoading: 'Loading image #%curr%...',
     gallery: {
@@ -82,8 +77,6 @@ $(document).ready(function(){
       tError: '<a href="%url%">Image #%curr%</a> could not be loaded.',
     },
     removalDelay: 500, // Delay in milliseconds before popup is removed
-    // Class that is added to body when popup is open.
-    // make it unique to apply your CSS animations just to this exact popup
     mainClass: 'mfp-zoom-in',
     callbacks: {
       beforeOpen: function() {

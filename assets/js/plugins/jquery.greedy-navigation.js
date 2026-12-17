@@ -5,68 +5,76 @@
 *
 */
 
-var $nav = $('#site-nav');
-var $btn = $('#site-nav button');
-var $vlinks = $('#site-nav .visible-links');
-var $hlinks = $('#site-nav .hidden-links');
+(function($) {
+  var $nav = $('#site-nav');
+  var $btn = $('#site-nav button');
+  var $vlinks = $('#site-nav .visible-links');
+  var $hlinks = $('#site-nav .hidden-links');
+  var $actions = $('#site-nav .greedy-nav__actions');
 
-var breaks = [];
+  if (!$nav.length || !$vlinks.length) {
+    return;
+  }
 
-function updateNav() {
+  var breaks = [];
 
-  var availableSpace = $btn.hasClass('hidden') ? $nav.width() : $nav.width() - $btn.width() - 30;
+  function getAvailableSpace(hasButton) {
+    var langWidth = $actions.find('.masthead__language-switch').outerWidth(true) || 0;
+    var btnWidth = hasButton ? ($btn.outerWidth(true) || 44) : 0;
+    return $nav.width() - langWidth - btnWidth - 24;
+  }
 
-  // The visible list is overflowing the nav
-  if($vlinks.width() > availableSpace) {
-
-    // Record the width of the list
-    breaks.push($vlinks.width());
-
-    // Move item to the hidden list
-    $vlinks.children().last().prependTo($hlinks);
-
-    // Show the dropdown btn
-    if($btn.hasClass('hidden')) {
-      $btn.removeClass('hidden');
+  function updateNav() {
+    // Collapse overflowing items (always keep site title as the first item)
+    while ($vlinks.children().length > 1 && $vlinks.width() > getAvailableSpace(!$btn.hasClass('hidden'))) {
+      breaks.push($vlinks.width());
+      $vlinks.children().last().prependTo($hlinks);
+      if ($btn.hasClass('hidden')) {
+        $btn.removeClass('hidden');
+      }
     }
 
-  // The visible list is not overflowing
-  } else {
-
-    // There is space for another item in the nav
-    if(availableSpace > breaks[breaks.length-1]) {
-
-      // Move the item to the visible list
+    // Restore hidden items when enough space becomes available
+    while (breaks.length > 0 && getAvailableSpace(breaks.length > 1) > breaks[breaks.length - 1]) {
       $hlinks.children().first().appendTo($vlinks);
       breaks.pop();
     }
 
     // Hide the dropdown btn if hidden list is empty
-    if(breaks.length < 1) {
-      $btn.addClass('hidden');
+    if (breaks.length < 1) {
+      $btn.addClass('hidden').removeClass('close').attr('aria-expanded', 'false');
       $hlinks.addClass('hidden');
     }
+
+    // Keep counter updated
+    $btn.attr('count', breaks.length);
   }
 
-  // Keep counter updated
-  $btn.attr("count", breaks.length);
-
-  // Recur if the visible list is still overflowing the nav
-  if($vlinks.width() > availableSpace) {
+  // Window listeners
+  $(window).on('resize', function() {
     updateNav();
-  }
+  });
 
-}
+  $btn.on('click', function(e) {
+    e.stopPropagation();
+    $hlinks.toggleClass('hidden');
+    var isOpen = !$hlinks.hasClass('hidden');
+    $(this).toggleClass('close', isOpen).attr('aria-expanded', String(isOpen));
+  });
 
-// Window listeners
+  $(document).on('click', function(e) {
+    if (!$hlinks.hasClass('hidden') && !$(e.target).closest('#site-nav').length) {
+      $hlinks.addClass('hidden');
+      $btn.removeClass('close').attr('aria-expanded', 'false');
+    }
+  });
 
-$(window).resize(function() {
+  $(document).on('keydown', function(e) {
+    if ((e.key === 'Escape' || e.keyCode === 27) && !$hlinks.hasClass('hidden')) {
+      $hlinks.addClass('hidden');
+      $btn.removeClass('close').attr('aria-expanded', 'false').focus();
+    }
+  });
+
   updateNav();
-});
-
-$btn.on('click', function() {
-  $hlinks.toggleClass('hidden');
-  $(this).toggleClass('close');
-});
-
-updateNav();
+})(jQuery);

@@ -4,6 +4,8 @@
 
 .archive {
   margin-bottom: 2em;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 
   @include breakpoint($medium) {
     @include span(12 of 12);

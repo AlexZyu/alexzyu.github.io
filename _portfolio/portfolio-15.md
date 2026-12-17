@@ -1,6 +1,6 @@
 ---
 title: "[15] 2026年研究生国家奖学金（博士）"
-title_en: "[15] National Scholarship for Postgraduates (Phd), 2026"
+title_en: "[15] National Scholarship for Postgraduates (Ph.D.), 2026"
 url_en: /en/portfolio/portfolio-15/
 excerpt: ""
 collection: portfolio

@@ -51,18 +51,24 @@
       <p class="page__meta"><i class="fa fa-clock-o" aria-hidden="true"></i> {% include read-time.html %}</p>
     {% endif %}
 
+{% if page.lang == "en" %}
+  {% assign ui_locale = "en" %}
+{% else %}
+  {% assign ui_locale = site.locale %}
+{% endif %}
+
         {% if post.collection == 'teaching' %}
           <p> {{ post.type }}, <i>{{ post.venue }}</i>, {{ post.date | default: "1900-01-01" | date: "%Y" }} </p>
         {% elsif post.collection == 'publications' %}
           <p>{% if page.lang == "en" %}Published in{% else %}发表于{% endif %} <i>{% if page.lang == "en" and post.venue_en %}{{ post.venue_en }}{% else %}{{ post.venue }}{% endif %}</i>, {{ post.date | default: "1900-01-01" | date: "%Y" }} </p>
         {% elsif post.date %}
-         <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {{ site.data.ui-text[site.locale].date_label | default: "Published:" }}</strong> <time datetime="{{ post.date | default: "1900-01-01" | date_to_xmlschema }}">{{ post.date | default: "1900-01-01" | date: "%B %d, %Y" }}</time></p>
+         <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {{ site.data.ui-text[ui_locale].date_label | default: "Published:" }}</strong> <time datetime="{{ post.date | default: "1900-01-01" | date_to_xmlschema }}">{{ post.date | default: "1900-01-01" | date: "%B %d, %Y" }}</time></p>
         {% endif %}
 
     {% if item_excerpt and site.read_more != 'enabled' %}
-    <p class="archive__item-excerpt" itemprop="description">{{ item_excerpt | markdownify }}</p>
+    <div class="archive__item-excerpt" itemprop="description">{{ item_excerpt | markdownify }}</div>
     {% elsif item_excerpt and site.read_more == 'enabled' %}
-    <p class="archive__item-excerpt" itemprop="description"><p>{{ item_excerpt | markdownify | remove: '<p>' | remove: '</p>' }}<strong><a href="{{ base_path }}{{ item_url }}" rel="permalink"> Read more</a></strong></p></p>
+    <p class="archive__item-excerpt" itemprop="description">{{ item_excerpt | markdownify | remove: '<p>' | remove: '</p>' }}<strong><a href="{{ base_path }}{{ item_url }}" rel="permalink"> {% if page.lang == "en" %}Read more{% else %}阅读更多{% endif %}</a></strong></p>
     {% endif %}
     
     {% if post.citation and post.paperurl %}
@@ -70,7 +76,7 @@
     {% elsif post.citation %}
       <p>{% if page.lang == "en" %}Citation: {{ post.citation_en | default: post.citation }}{% else %}引用本文: {{ post.citation }}{% endif %} </p><hr>
     {% elsif post.paperurl %}
-      <p>下载本文 <a href=" {{ post.paperurl }} "><u>here</u></a></p><hr>
+      <p>{% if page.lang == "en" %}Download paper <a href="{{ post.paperurl }}"><u>here</u></a>{% else %}下载本文 <a href="{{ post.paperurl }}"><u>链接</u></a>{% endif %}</p><hr>
     {% endif %}
 
   </article>

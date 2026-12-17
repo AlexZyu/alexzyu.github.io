@@ -8,4 +8,4 @@
   {% endif %}
 </div>
 
-<div class="page__footer-copyright">&copy; {{ site.time | date: '%Y' }} {% if page.lang == "en" %}{{ site.author_en.name }}{% else %}{{ site.name | default: site.title }}{% endif %}. {{ site.data.ui-text[site.locale].powered_by | default: "Powered by" }} <a href="http://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://github.com/academicpages/academicpages.github.io">AcademicPages.</a></div>
+<div class="page__footer-copyright">&copy; {{ site.time | date: '%Y' }} {% if page.lang == "en" %}{{ site.author_en.name }}{% else %}{{ site.name | default: site.title }}{% endif %}. {% if page.lang == "en" %}{{ site.data.ui-text['en'].powered_by | default: "Powered by" }}{% else %}{{ site.data.ui-text[site.locale].powered_by | default: "Powered by" }}{% endif %} <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://github.com/academicpages/academicpages.github.io">AcademicPages.</a></div>

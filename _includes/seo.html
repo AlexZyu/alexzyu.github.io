@@ -3,17 +3,23 @@
 <!-- begin SEO -->
 {% if site.url %}
   {% assign seo_url = site.url | append: site.baseurl %}
+{% else %}
+  {% assign seo_url = site.github.url %}
 {% endif %}
-{% assign seo_url = seo_url | default: site.github.url %}
+{% assign seo_is_en = false %}
 {% if page.lang == "en" %}
+  {% assign seo_is_en = true %}
+  {% assign ui_locale = "en" %}
   {% assign site_display_title = site.title_en %}
   {% assign site_display_description = site.description_en %}
 {% else %}
+  {% assign ui_locale = site.locale %}
   {% assign site_display_title = site.title %}
   {% assign site_display_description = site.description %}
 {% endif %}
 {% assign page_display_title = page.title %}
-{% if page.lang == "en" and page.source_collection and page.translation_key %}
+{% assign bilingual_source = nil %}
+{% if seo_is_en and page.source_collection and page.translation_key %}
   {% assign bilingual_items = site[page.source_collection] %}
   {% assign bilingual_candidates = bilingual_items | where: "translation_key", page.translation_key %}
   {% assign bilingual_source = bilingual_candidates | where: "lang", "zh" | first %}
@@ -25,18 +31,44 @@
 {% endif %}
 
 {% if seo_title %}
-  {% assign seo_title = seo_title | markdownify | strip_html | strip_newlines | escape_once %}
+  {% assign seo_title = seo_title | markdownify | strip_html | strip_newlines | escape_once | strip %}
 {% endif %}
 
-{% if site.url %}
-  {% assign canonical_url = page.url | replace: "index.html", "" | prepend: site.url %}
+{% if seo_url %}
+  {% assign canonical_url = page.url | prepend: seo_url | replace: "/index.html", "/" %}
 {% endif %}
 
-<title>{{ seo_title | default: site_display_title }}{% if paginator %}{% unless paginator.page == 1 %} {{ site.title_separator }} {{ site.data.ui-text[site.locale].page | default: "Page" }} {{ paginator.page }}{% endunless %}{% endif %}</title>
+<title>{{ seo_title | default: site_display_title }}{% if paginator %}{% unless paginator.page == 1 %} {{ site.title_separator }} {{ site.data.ui-text[ui_locale].page | default: "Page" }} {{ paginator.page }}{% endunless %}{% endif %}</title>
 
-{% assign seo_description = page.description | default: page.excerpt | default: site_display_description %}
+{% assign seo_description = page.description %}
+{% unless seo_description %}
+  {% if seo_is_en %}
+    {% if page.source_collection == "publications" and bilingual_source.citation_en %}
+      {% assign seo_description = bilingual_source.citation_en %}
+    {% elsif page.source_collection == "portfolio" and bilingual_source.excerpt_en %}
+      {% assign seo_description = bilingual_source.excerpt_en %}
+    {% elsif page.excerpt %}
+      {% assign seo_description = page.excerpt %}
+    {% elsif page_display_title %}
+      {% assign seo_description = page_display_title | append: " - " | append: site_display_description %}
+    {% else %}
+      {% assign seo_description = site_display_description %}
+    {% endif %}
+  {% else %}
+    {% if page.collection == "publications" and page.citation %}
+      {% assign seo_description = page.citation %}
+    {% elsif page.excerpt %}
+      {% assign seo_description = page.excerpt %}
+    {% else %}
+      {% assign seo_description = site_display_description %}
+    {% endif %}
+  {% endif %}
+{% endunless %}
 {% if seo_description %}
-  {% assign seo_description = seo_description | markdownify | strip_html | strip_newlines | escape_once %}
+  {% assign seo_description = seo_description | markdownify | strip_html | strip_newlines | escape_once | strip %}
+{% endif %}
+{% if seo_description == "" or seo_description == "下载本文" or seo_description == "Download the paper" %}
+  {% assign seo_description = site_display_description | markdownify | strip_html | strip_newlines | escape_once | strip %}
 {% endif %}
 
 {% assign seo_author = page.author | default: page.author[0] | default: site.author[0] %}
@@ -53,22 +85,25 @@
   {% assign seo_author_twitter = seo_author_twitter | replace: "@", "" %}
 {% endif %}
 
-<meta property="og:locale" content="{% if page.lang == 'en' %}en_US{% else %}{{ site.locale | default: 'zh-CN' }}{% endif %}">
+{% if seo_description and seo_description != "" %}
+<meta name="description" content="{{ seo_description }}">
+{% endif %}
+<meta property="og:locale" content="{% if seo_is_en %}en_US{% else %}{{ site.locale | default: 'zh_CN' | replace: '-', '_' }}{% endif %}">
 <meta property="og:site_name" content="{{ site_display_title }}">
-<meta property="og:title" content="{{ page_display_title | default: site_display_title | markdownify | strip_html | strip_newlines | escape_once }}">
+<meta property="og:title" content="{{ page_display_title | default: site_display_title | markdownify | strip_html | strip_newlines | escape_once | strip }}">
 
 {% if seo_url %}
-  <link rel="canonical" href="{{ page.url | prepend: seo_url | replace: "/index.html", "/" }}">
-  <meta property="og:url" content="{{ page.url | prepend: seo_url | replace: "/index.html", "/" }}">
+  <link rel="canonical" href="{{ canonical_url }}">
+  <meta property="og:url" content="{{ canonical_url }}">
 {% endif %}
 
-{% if page.excerpt %}
+{% if seo_description and seo_description != "" %}
   <meta property="og:description" content="{{ seo_description }}">
 {% endif %}
 
 {% if site.twitter.username %}
   <meta name="twitter:site" content="@{{ site.twitter.username | replace: "@", "" }}">
-  <meta name="twitter:title" content="{{ page.title | default: site.title | markdownify | strip_html | strip_newlines | escape_once }}">
+  <meta name="twitter:title" content="{{ page_display_title | default: site_display_title | markdownify | strip_html | strip_newlines | escape_once | strip }}">
   <meta name="twitter:description" content="{{ seo_description }}">
   <meta name="twitter:url" content="{{ canonical_url }}">
 
@@ -103,9 +138,10 @@
   <meta property="og:image" content="{% if page.header.overlay_image contains "://" %}{{ page.header.overlay_image }}{% else %}{{ page.header.overlay_image | prepend: "/images/" | prepend: base_path }}{% endif %}">
 {% endif %}
 
-{% if page.date %}
+{% assign seo_date = page.date | default: bilingual_source.date %}
+{% if seo_date %}
   <meta property="og:type" content="article">
-  <meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
+  <meta property="article:published_time" content="{{ seo_date | date_to_xmlschema }}">
 {% endif %}
 
 {% if paginator.previous_page %}
@@ -127,13 +163,18 @@
 {% endif %}
 
 {% if site.social %}
+  {% if seo_is_en %}
+    {% assign ld_name = site.author_en.name | default: site.title_en | default: site.name %}
+  {% else %}
+    {% assign ld_name = site.social.name | default: site.name %}
+  {% endif %}
   <script type="application/ld+json">
     {
-      "@context" : "http://schema.org",
+      "@context" : "https://schema.org",
       "@type" : "{% if site.social.type %}{{ site.social.type }}{% else %}Person{% endif %}",
-      "name" : "{{ site.social.name | default: site.name }}",
-      "url" : {{ seo_url | jsonify }},
-      "sameAs" : {{ site.social.links | jsonify }}
+      "name" : {{ ld_name | jsonify }},
+      "url" : {{ seo_url | jsonify }}{% if site.social.links and site.social.links.size > 0 %},
+      "sameAs" : {{ site.social.links | jsonify }}{% endif %}
     }
   </script>
 {% endif %}
