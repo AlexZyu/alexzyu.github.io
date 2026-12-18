@@ -1263,30 +1263,28 @@
   citation_gbt_override: "ZHANG Q, <b>ZHU Y</b>, GONG H. Multidimensional impact of large language models on scientific research: methodological integration, efficiency gains, and shifts in funding patterns[C]//iConference 2025. 2025."
   citation_apa_override: "Zhang, Q., <b>Zhu, Y.</b>, & Gong, H. (2025). <i>Multidimensional impact of large language models on scientific research: Methodological integration, efficiency gains, and shifts in funding patterns</i> [Poster presentation]. iConference 2025."
 - slug: "2024-09-29"
-  date: "2024-09-29"
-  published_date: "2026"
+  date: "2025-01-01"
+  published_date: "2025"
   uploaded_at: "2024-09-30"
-  updated_at: "2026-12-17"
-  pub_type: chapter
+  updated_at: "2026-12-18"
+  pub_type: journal-article
   paper_lang: zh
   status: published
   title_zh: 人机交互编制索引/数据库原理与模式探讨
   title_en: Exploring the Principles and Models of Human-AI Interaction in Index/Database Indexing
-  venue_zh: 2024年索引国际学术研讨会暨中国索引学会学术年会/中国索引
-  venue_en: 2024 International Symposium on Indexing and Annual Conference of the China Society of Indexers / China Index
+  venue_zh: 中国索引
+  venue_en: Journal of the China Society of Indexers
   volume: "14"
-  issue: ""
-  pages: ""
+  issue: "1"
+  pages: 18-35
   doi: ""
   doi_exempt: true
-  pdf: ""
+  pdf: /files/publications/2025-zhu-exploring-principles-models-human-ai.pdf
   external_url: http://isi.lib.pku.edu.cn/Home/Default
   indexing:
     - 国内会议
-  funding:
-    - 国家社会科学基金重大项目(24&ZD323)
-    - 南京大学中国特色哲学社会科学自主知识体系建构“引领工程”重大研究专项(202430059)
-    - 江苏省研究生科研与实践创新计划项目(26CXJH0170)
+    - 普通期刊
+  funding: []
   authors:
     - name_zh: 叶继元
       name_en: Jiyuan Ye
@@ -1296,7 +1294,7 @@
     - name_zh: 朱禹
       name_en: Yu Zhu
       is_self: true
-      corresponding: false
+      corresponding: true
       orcid: 0000-0002-2548-828X
   keywords_zh:
     - 人机交互
@@ -1320,8 +1318,8 @@
     [Conference website](http://isi.lib.pku.edu.cn/Home/Default)
 
     [Announcement of selected submissions](http://isi.lib.pku.edu.cn/Home/Detail/8992fc29-3410-4603-a701-3c5321eca50e)
-  citation_gbt_override: "叶继元, <b>朱禹</b>. 人机交互编制索引/数据库的原理与模式[M]//中国索引: 第十四辑. 北京: 中央编译出版社, 2026."
-  citation_apa_override: Ye, J., & <b>Zhu, Y.</b> (2026). Principles and models of human-AI interaction in index/database indexing. In <i>China Index</i> (Vol. 14). Central Compilation & Translation Press.
+  citation_gbt_override: "叶继元, 朱禹*. 人机交互编制索引/数据库原理与模式探讨[J]. 中国索引, 2025, 14(1): 18-35."
+  citation_apa_override: ""
 - slug: "2024-09-19"
   date: "2024-09-19"
   published_date: 2024-11
