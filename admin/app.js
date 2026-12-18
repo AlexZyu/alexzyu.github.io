@@ -158,7 +158,8 @@
   };
 
   var VIEW_TITLES = {
-    overview: '概览与体检',
+    overview: '科研全景概览',
+    health: '元数据体检',
     publications: '论文库',
     awards: '奖项库',
     talks: '学术报告与会议',
@@ -188,7 +189,8 @@
     file: svgIcon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>'),
     paperclip: svgIcon('<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>'),
     external: svgIcon('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>'),
-    plus: svgIcon('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>')
+    plus: svgIcon('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'),
+    arrowRight: svgIcon('<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>')
   };
 
   var state = {
@@ -196,7 +198,11 @@
     token: '',
     user: null,
     activeView: 'overview',
-    overviewMissingFilter: 'all', // 'all' | 'missing_doi' | ...
+    healthMissingFilter: 'all', // 'all' | 'missing_doi' | ...
+    trendMode: 'tier', // 'tier' | 'lang' | 'role'
+    venueMode: 'indexing', // 'indexing' | 'venues'
+    collabMode: 'coauthors', // 'coauthors' | 'funding'
+    kwLang: 'zh', // 'zh' | 'en'
     pubStatusSeg: 'all', // 'all' | 'any_missing' | 'clean'
     activeTalkCat: 'all',
     activeCorePage: 'about',
@@ -830,6 +836,7 @@
     closeMobileSidebar();
 
     if (viewName === 'overview') renderOverview();
+    else if (viewName === 'health') renderHealthView();
     else if (viewName === 'publications') renderPublicationList();
     else if (viewName === 'awards') renderAwardList();
     else if (viewName === 'talks') renderTalkList();
@@ -839,8 +846,9 @@
 
   function renderAllViews() {
     updateSidebarBadges();
-    renderOverview();
     populatePubListFilters();
+    renderOverview();
+    renderHealthView();
     renderPublicationList();
     renderAwardList();
     renderTalkList();
@@ -854,14 +862,68 @@
     state.data.awards.forEach(function (a) { totalMissing += Cite.computeMissingFields(a, 'award').length; });
     state.data.talks.forEach(function (t) { totalMissing += Cite.computeMissingFields(t, 'talk').length; });
 
-    $('navMissingCount').textContent = String(totalMissing);
+    var missEl = $('navMissingCount');
+    if (totalMissing === 0) {
+      missEl.className = 'nav-badge nav-badge-green';
+      missEl.innerHTML = ICONS.check;
+      missEl.setAttribute('title', '全库元数据已 100% 完整');
+    } else {
+      missEl.className = 'nav-badge nav-badge-amber';
+      missEl.textContent = String(totalMissing);
+      missEl.setAttribute('title', totalMissing + ' 项元数据待补全');
+    }
     $('navPubCount').textContent = String(state.data.publications.length);
     $('navAwardCount').textContent = String(state.data.awards.length);
     $('navTalkCount').textContent = String(state.data.talks.length);
   }
 
-  /* ==================== 1. 概览：单行 KPI + 横向缺项胶囊 + 行内快速补缺 ==================== */
-  function renderOverview() {
+  /* ==================== 科研分析聚合与下钻辅助 ==================== */
+  function getPubYear(pub) {
+    return (Cite.extractYear(pub && pub.published_date) || Cite.extractYear(pub && pub.date) || '');
+  }
+
+  function isQ1Paper(pub) {
+    return (pub.indexing || []).some(function (t) {
+      return /^(SSCI|SCIE)\s*Q1$/i.test(String(t || '').trim());
+    });
+  }
+
+  function isIntlCorePaper(pub) {
+    return (pub.indexing || []).some(function (t) {
+      return /^(SSCI|SCIE)\b/i.test(String(t || '').trim());
+    });
+  }
+
+  function isCssciPaper(pub, includeExt) {
+    return (pub.indexing || []).some(function (t) {
+      var s = String(t || '').trim();
+      return includeExt ? /^CSSCI/i.test(s) : s.toUpperCase() === 'CSSCI';
+    });
+  }
+
+  function classifyIndexingTier(pub) {
+    if (isIntlCorePaper(pub)) return 'intl_core';
+    if (isCssciPaper(pub, true)) return 'cn_core';
+    return 'other';
+  }
+
+  function classifyAuthorRoleBucket(pub) {
+    var isFirst = Cite.isFirstAuthor(pub);
+    var isCorr = Cite.isCorrespondingAuthor(pub);
+    if (isFirst && isCorr) return 'first_and_corr';
+    if (isFirst) return 'first_only';
+    if (isCorr) return 'corr_only';
+    return 'coauthor';
+  }
+
+  function normalizeSortDate(raw) {
+    var s = String(raw || '').trim();
+    var m = s.match(/^(\d{4})(?:[-./](\d{1,2}))?(?:[-./](\d{1,2}))?/);
+    if (!m) return '0000-00-00';
+    return m[1] + '-' + String(m[2] || '00').padStart(2, '0') + '-' + String(m[3] || '00').padStart(2, '0');
+  }
+
+  function computeHealthSnapshot() {
     var pubs = state.data.publications;
     var awards = state.data.awards;
     var talks = state.data.talks;
@@ -870,53 +932,893 @@
     var pubCounts = {};
     pubChecks.forEach(function (k) { pubCounts[k] = 0; });
 
-    var totalSlots = pubs.length * 8 + awards.length * 4 + talks.length * 3;
-    var missingSlots = 0;
+    var pubMissingTotal = 0;
     var awardMissingTotal = 0;
     var talkMissingTotal = 0;
 
     var pubItems = pubs.map(function (p, idx) {
       var m = Cite.computeMissingFields(p, 'publication');
       m.forEach(function (k) { pubCounts[k] = (pubCounts[k] || 0) + 1; });
-      missingSlots += m.length;
+      pubMissingTotal += m.length;
       return { pub: p, idx: idx, missing: m };
     });
 
-    awards.forEach(function (a) {
+    var awardItems = awards.map(function (a, idx) {
       var m = Cite.computeMissingFields(a, 'award');
       awardMissingTotal += m.length;
-      missingSlots += m.length;
+      return { award: a, idx: idx, missing: m };
     });
 
-    talks.forEach(function (t) {
+    var talkItems = talks.map(function (t, idx) {
       var m = Cite.computeMissingFields(t, 'talk');
       talkMissingTotal += m.length;
-      missingSlots += m.length;
+      return { talk: t, idx: idx, missing: m };
     });
 
-    var completeness = totalSlots > 0 ? Math.round(((totalSlots - missingSlots) / totalSlots) * 100) : 100;
+    var pubSlots = pubs.length * 8;
+    var awardSlots = awards.length * 4;
+    var talkSlots = talks.length * 3;
+    var totalSlots = pubSlots + awardSlots + talkSlots;
+    var missingSlots = pubMissingTotal + awardMissingTotal + talkMissingTotal;
+
+    function pct(slots, miss) {
+      return slots > 0 ? Math.round(((slots - miss) / slots) * 100) : 100;
+    }
+
+    return {
+      pubChecks: pubChecks,
+      pubCounts: pubCounts,
+      pubItems: pubItems,
+      awardItems: awardItems,
+      talkItems: talkItems,
+      pubMissingTotal: pubMissingTotal,
+      awardMissingTotal: awardMissingTotal,
+      talkMissingTotal: talkMissingTotal,
+      totalSlots: totalSlots,
+      missingSlots: missingSlots,
+      completeness: pct(totalSlots, missingSlots),
+      pubPct: pct(pubSlots, pubMissingTotal),
+      awardPct: pct(awardSlots, awardMissingTotal),
+      talkPct: pct(talkSlots, talkMissingTotal)
+    };
+  }
+
+  function drillToPublications(opts) {
+    var o = opts || {};
+    populatePubListFilters();
+    $('pubListSearch').value = o.search != null ? String(o.search) : '';
+    $('pubListYear').value = o.year != null ? String(o.year) : '';
+    $('pubListIndexing').value = o.indexing != null ? String(o.indexing) : '';
+    $('pubListRole').value = o.role != null ? String(o.role) : '';
+    $('pubListMissing').value = o.missing != null ? String(o.missing) : '';
+    state.pubStatusSeg = o.statusSeg || 'all';
+    $('pubStatusSeg').querySelectorAll('button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.seg === state.pubStatusSeg);
+    });
+    switchView('publications');
+    if (o.toast) showToast(o.toast);
+  }
+
+  function computeCoauthorStats(pubs) {
+    function normEn(s) {
+      return String(s || '').replace(/\*+$/, '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+    function isSelfAuthor(a) {
+      if (!a) return true;
+      if (a.is_self) return true;
+      var zh = String(a.name_zh || '').replace(/\s+/g, '');
+      var en = normEn(a.name_en);
+      return zh === '朱禹' || en === 'yu zhu' || en === 'zhu yu' || en === 'zhu, yu' || en === 'y. zhu';
+    }
+
+    var enToZh = {};
+    pubs.forEach(function (p) {
+      (p.authors || []).forEach(function (a) {
+        if (isSelfAuthor(a)) return;
+        var zh = String(a.name_zh || '').replace(/\*+$/, '').trim();
+        var en = normEn(a.name_en);
+        if (zh && en && !enToZh[en]) enToZh[en] = zh;
+      });
+    });
+
+    var map = {};
+    pubs.forEach(function (p) {
+      var seenInPaper = new Set();
+      (p.authors || []).forEach(function (a) {
+        if (isSelfAuthor(a)) return;
+        var zh = String(a.name_zh || '').replace(/\*+$/, '').trim();
+        var enRaw = String(a.name_en || '').replace(/\*+$/, '').trim();
+        var enKey = normEn(enRaw);
+        var resolvedZh = zh || (enKey && enToZh[enKey]) || '';
+        var key = resolvedZh ? ('zh:' + resolvedZh) : (enKey ? ('en:' + enKey) : '');
+        if (!key || seenInPaper.has(key)) return;
+        seenInPaper.add(key);
+
+        if (!map[key]) {
+          map[key] = {
+            label: resolvedZh || enRaw,
+            sub: (resolvedZh && enRaw && resolvedZh !== enRaw) ? enRaw : '',
+            search: resolvedZh || enRaw,
+            count: 0
+          };
+        }
+        map[key].count += 1;
+      });
+    });
+
+    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
+      return (b.count - a.count) || a.label.localeCompare(b.label, 'zh-CN');
+    });
+  }
+
+  function computeFundingStats(pubs) {
+    var map = {};
+    pubs.forEach(function (p) {
+      var seenInPaper = new Set();
+      (p.funding || []).forEach(function (raw) {
+        var entry = resolveFundingEntry(raw);
+        if (!entry || seenInPaper.has(entry.key)) return;
+        seenInPaper.add(entry.key);
+        if (!map[entry.key]) {
+          map[entry.key] = {
+            key: entry.key,
+            label: entry.label,
+            full: entry.full,
+            count: 0
+          };
+        }
+        map[entry.key].count += 1;
+      });
+    });
+    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
+      return (b.count - a.count) || a.label.localeCompare(b.label);
+    });
+  }
+
+  function computeKeywordStats(pubs, lang) {
+    var field = lang === 'en' ? 'keywords_en' : 'keywords_zh';
+    var map = {};
+    pubs.forEach(function (p) {
+      var seen = new Set();
+      (p[field] || []).forEach(function (raw) {
+        var clean = String(raw || '').trim();
+        if (!clean) return;
+        var key = lang === 'en' ? clean.toLowerCase() : clean;
+        if (seen.has(key)) return;
+        seen.add(key);
+        if (!map[key]) {
+          map[key] = { key: key, label: clean, count: 0, forms: {} };
+        }
+        map[key].count += 1;
+        map[key].forms[clean] = (map[key].forms[clean] || 0) + 1;
+      });
+    });
+    return Object.keys(map).map(function (k) {
+      var item = map[k];
+      var bestForm = Object.keys(item.forms).sort(function (a, b) {
+        return (item.forms[b] - item.forms[a]) || a.localeCompare(b);
+      })[0] || item.label;
+      return { label: bestForm, count: item.count };
+    }).sort(function (a, b) {
+      return (b.count - a.count) || a.label.localeCompare(b.label, lang === 'en' ? 'en' : 'zh-CN');
+    }).slice(0, 20);
+  }
+
+  /* ==================== 1. 科研全景概览（纯原生 SVG 可视化） ==================== */
+  function renderOverview() {
+    var pubs = state.data.publications;
+    var awards = state.data.awards;
+    var talks = state.data.talks;
+    var health = computeHealthSnapshot();
+
+    var yearsNum = pubs.map(function (p) { return parseInt(getPubYear(p), 10); }).filter(function (y) { return !isNaN(y) && y > 1900; });
+    var minYear = yearsNum.length ? Math.min.apply(null, yearsNum) : new Date().getFullYear();
+    var maxYear = yearsNum.length ? Math.max.apply(null, yearsNum) : minYear;
+
+    $('overviewSubtitle').textContent = (yearsNum.length ? (minYear + ' – ' + maxYear + ' ') : '') +
+      '学术成果全景 · 共 ' + pubs.length + ' 篇论文 · ' + awards.length + ' 项获奖 · ' + talks.length + ' 次学术交流';
+
+    renderOverviewKpis(pubs, awards, talks, health);
+    renderOverviewTrendChart(pubs, awards, talks, yearsNum, minYear, maxYear);
+    renderOverviewRoleDonut(pubs);
+    renderOverviewVenuePanel(pubs);
+    renderOverviewCollabPanel(pubs);
+    renderOverviewKeywords(pubs);
+    renderOverviewTimeline(pubs, awards, talks);
+  }
+
+  function renderOverviewKpis(pubs, awards, talks, health) {
+    var totalPubs = pubs.length;
     var firstCount = pubs.filter(Cite.isFirstAuthor).length;
     var corrCount = pubs.filter(Cite.isCorrespondingAuthor).length;
+    var enCount = pubs.filter(function (p) { return p.paper_lang === 'en'; }).length;
+    var zhCount = totalPubs - enCount;
+    var enPct = totalPubs > 0 ? Math.round((enCount / totalPubs) * 100) : 0;
+    var zhPct = totalPubs > 0 ? (100 - enPct) : 0;
 
-    // 顶部精简单行 KPI 条
-    $('overviewKpiStrip').innerHTML =
-      '<div class="kpi-item"><span class="kpi-num">' + pubs.length + '</span><span class="kpi-label">论文（一作 ' + firstCount + ' · 通信 ' + corrCount + '）</span></div>' +
-      '<div class="kpi-sep" aria-hidden="true"></div>' +
-      '<div class="kpi-item"><span class="kpi-num">' + awards.length + '</span><span class="kpi-label">奖项</span></div>' +
-      '<div class="kpi-sep" aria-hidden="true"></div>' +
-      '<div class="kpi-item"><span class="kpi-num">' + talks.length + '</span><span class="kpi-label">报告与会议</span></div>' +
-      '<div class="kpi-sep" aria-hidden="true"></div>' +
-      '<div class="kpi-completeness">' +
-        '<span class="kpi-label">完整度</span>' +
-        '<span class="kpi-num" style="font-size:18px;">' + completeness + '%</span>' +
-        '<div class="mini-progress" aria-hidden="true"><div class="mini-progress-fill" style="width:' + completeness + '%"></div></div>' +
+    // 按篇去重统计国际 1 区期刊（同一篇同时含 SSCI Q1 与 SCIE Q1 仅计 1 篇）
+    var q1Count = pubs.filter(isQ1Paper).length;
+    var cssciCount = pubs.filter(function (p) { return isCssciPaper(p, false); }).length;
+    var intlConfCount = pubs.filter(function (p) { return (p.indexing || []).indexOf('国际会议') !== -1; }).length;
+    var q1BarPct = totalPubs > 0 ? Math.round((q1Count / totalPubs) * 100) : 0;
+    var cssciBarPct = totalPubs > 0 ? Math.round((cssciCount / totalPubs) * 100) : 0;
+    var confBarPct = totalPubs > 0 ? Math.round((intlConfCount / totalPubs) * 100) : 0;
+    var otherBarPct = Math.max(0, 100 - q1BarPct - cssciBarPct - confBarPct);
+
+    var nationalAwards = awards.filter(function (a) { return a.level === '国家级'; }).length;
+    var intlAwards = awards.filter(function (a) { return a.level === '国际/学会'; }).length;
+    var schoolAwards = awards.filter(function (a) { return a.level === '校级'; }).length;
+    var otherAwards = Math.max(0, awards.length - nationalAwards - intlAwards - schoolAwards);
+    var awTotal = awards.length || 1;
+    var awNatPct = Math.round((nationalAwards / awTotal) * 100);
+    var awIntlPct = Math.round((intlAwards / awTotal) * 100);
+    var awSchPct = Math.max(0, 100 - awNatPct - awIntlPct);
+
+    var pdfCount = pubs.filter(function (p) { return !!(p.pdf && String(p.pdf).trim()); }).length;
+    var pdfPct = totalPubs > 0 ? Math.round((pdfCount / totalPubs) * 100) : 100;
+    var healthTagCls = health.missingSlots === 0 ? 'kpi-card-tag kpi-card-tag-green' : 'kpi-card-tag kpi-card-tag-amber';
+    var healthTagText = health.missingSlots === 0 ? '100% 就绪' : ('待补 ' + health.missingSlots + ' 项');
+    var healthBarColor = health.missingSlots === 0 ? 'var(--accent-green)' : 'var(--primary)';
+
+    var el = $('overviewKpiGrid');
+    el.innerHTML =
+      /* KPI 1: 发表与录用论文 */
+      '<div class="kpi-card kpi-card-clickable" role="button" tabindex="0" data-kpi-act="pubs">' +
+        '<div class="kpi-card-top">' +
+          '<span class="kpi-card-label">发表与录用论文</span>' +
+          '<span class="kpi-card-tag">全部成果</span>' +
+        '</div>' +
+        '<div class="kpi-card-val-row">' +
+          '<span class="kpi-card-val">' + totalPubs + '</span>' +
+          '<span class="kpi-card-unit">篇</span>' +
+          '<span class="kpi-card-subval">一作 ' + firstCount + ' · 通信 ' + corrCount + '</span>' +
+        '</div>' +
+        '<div class="kpi-mini-bar" aria-hidden="true">' +
+          '<div class="kpi-mini-seg" style="width:' + enPct + '%;background:var(--primary);"></div>' +
+          '<div class="kpi-mini-seg" style="width:' + zhPct + '%;background:var(--brand-cyan);"></div>' +
+        '</div>' +
+        '<div class="kpi-mini-foot"><span>英文 ' + enCount + ' 篇（' + enPct + '%）</span><span>中文 ' + zhCount + ' 篇（' + zhPct + '%）</span></div>' +
+      '</div>' +
+
+      /* KPI 2: 高水平核心收录 */
+      '<div class="kpi-card kpi-card-clickable" role="button" tabindex="0" data-kpi-act="q1">' +
+        '<div class="kpi-card-top">' +
+          '<span class="kpi-card-label">高水平核心收录</span>' +
+          '<span class="kpi-card-tag">SSCI / SCIE 1区</span>' +
+        '</div>' +
+        '<div class="kpi-card-val-row">' +
+          '<span class="kpi-card-val">' + q1Count + '</span>' +
+          '<span class="kpi-card-unit">篇（按篇去重）</span>' +
+        '</div>' +
+        '<div class="kpi-card-sub">CSSCI ' + cssciCount + ' 篇 · 国际会议 ' + intlConfCount + ' 篇</div>' +
+        '<div class="kpi-mini-bar" aria-hidden="true">' +
+          '<div class="kpi-mini-seg" style="width:' + q1BarPct + '%;background:var(--primary);"></div>' +
+          '<div class="kpi-mini-seg" style="width:' + cssciBarPct + '%;background:var(--brand-cyan);"></div>' +
+          '<div class="kpi-mini-seg" style="width:' + confBarPct + '%;background:#64748B;"></div>' +
+          '<div class="kpi-mini-seg" style="width:' + otherBarPct + '%;background:#CBD5E1;"></div>' +
+        '</div>' +
+      '</div>' +
+
+      /* KPI 3: 奖项与学术交流 */
+      '<div class="kpi-card kpi-card-clickable" role="button" tabindex="0" data-kpi-act="awards">' +
+        '<div class="kpi-card-top">' +
+          '<span class="kpi-card-label">奖项与学术交流</span>' +
+          '<span class="kpi-card-tag">' + talks.length + ' 次报告/参会</span>' +
+        '</div>' +
+        '<div class="kpi-card-val-row">' +
+          '<span class="kpi-card-val">' + awards.length + '</span>' +
+          '<span class="kpi-card-unit">项获奖</span>' +
+        '</div>' +
+        '<div class="kpi-card-sub">国家级 ' + nationalAwards + ' · 国际/学会 ' + intlAwards + ' · 校级 ' + schoolAwards + (otherAwards > 0 ? (' · 其他 ' + otherAwards) : '') + '</div>' +
+        '<div class="kpi-mini-bar" aria-hidden="true">' +
+          '<div class="kpi-mini-seg" style="width:' + awNatPct + '%;background:var(--primary);"></div>' +
+          '<div class="kpi-mini-seg" style="width:' + awIntlPct + '%;background:var(--brand-cyan);"></div>' +
+          '<div class="kpi-mini-seg" style="width:' + awSchPct + '%;background:#94A3B8;"></div>' +
+        '</div>' +
+      '</div>' +
+
+      /* KPI 4: 科研资产健康度（整卡直达元数据体检页） */
+      '<div class="kpi-card kpi-card-clickable" role="button" tabindex="0" data-kpi-act="health">' +
+        '<div class="kpi-card-top">' +
+          '<span class="kpi-card-label">科研资产健康度</span>' +
+          '<span class="' + healthTagCls + '">' + healthTagText + '</span>' +
+        '</div>' +
+        '<div class="kpi-card-val-row">' +
+          '<span class="kpi-card-val">' + health.completeness + '%</span>' +
+          '<span class="kpi-card-unit">元数据完整度</span>' +
+        '</div>' +
+        '<div class="kpi-mini-bar" aria-hidden="true">' +
+          '<div class="kpi-mini-seg" style="width:' + health.completeness + '%;background:' + healthBarColor + ';"></div>' +
+        '</div>' +
+        '<div class="kpi-mini-foot">' +
+          '<span>PDF 覆盖率 ' + pdfPct + '%（' + pdfCount + '/' + totalPubs + '）</span>' +
+          '<span class="kpi-link-hint"><span>去体检</span>' + ICONS.arrowRight + '</span>' +
+        '</div>' +
       '</div>';
 
-    // 0 缺项的库统一收敛为一行绿字提示
+    el.querySelectorAll('[data-kpi-act]').forEach(function (card) {
+      function handle() {
+        var act = card.dataset.kpiAct;
+        if (act === 'pubs') drillToPublications({});
+        else if (act === 'q1') drillToPublications({ indexing: 'SSCI Q1', toast: '已筛选国际 1 区（SSCI Q1）论文' });
+        else if (act === 'awards') switchView('awards');
+        else if (act === 'health') switchView('health');
+      }
+      card.addEventListener('click', handle);
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handle(); }
+      });
+    });
+  }
+
+  function renderOverviewTrendChart(pubs, awards, talks, yearsNum, minYear, maxYear) {
+    var mode = state.trendMode;
+    var svgWrap = $('chartTrendSvg');
+    var legendEl = $('trendLegend');
+    var tipEl = $('trendTooltip');
+    if (tipEl) tipEl.hidden = true;
+
+    if (!yearsNum.length) {
+      legendEl.innerHTML = '';
+      svgWrap.innerHTML = '<div class="empty-state">暂无论文年份数据</div>';
+      return;
+    }
+
+    var seriesDef = {
+      tier: [
+        { key: 'intl_core', label: '国际核心（SSCI/SCIE）', color: '#1E3A5F' },
+        { key: 'cn_core', label: '中文核心（CSSCI）', color: '#52ADC8' },
+        { key: 'other', label: '会议与其他', color: '#CBD5E1' }
+      ],
+      lang: [
+        { key: 'en', label: '英文论文', color: '#1E3A5F' },
+        { key: 'zh', label: '中文论文', color: '#52ADC8' }
+      ],
+      role: [
+        { key: 'first', label: '第一作者', color: '#1E3A5F' },
+        { key: 'corr_only', label: '通信作者（非一作）', color: '#52ADC8' },
+        { key: 'coauthor', label: '合作作者', color: '#CBD5E1' }
+      ]
+    }[mode];
+
+    legendEl.innerHTML = seriesDef.map(function (s) {
+      return '<span class="legend-item"><span class="legend-dot" style="background:' + s.color + ';"></span><span>' + escapeHtml(s.label) + '</span></span>';
+    }).join('') + '<span class="legend-item"><span class="legend-line" aria-hidden="true"></span><span>累计发文量</span></span>';
+
+    var years = [];
+    for (var y = minYear; y <= maxYear; y++) years.push(String(y));
+
+    var awardByYear = {};
+    awards.forEach(function (a) {
+      var yr = Cite.extractYear(a.date);
+      if (yr) awardByYear[yr] = (awardByYear[yr] || 0) + 1;
+    });
+    var talkByYear = {};
+    talks.forEach(function (t) {
+      var yr = Cite.extractYear(t.date);
+      if (yr) talkByYear[yr] = (talkByYear[yr] || 0) + 1;
+    });
+
+    var buckets = {};
+    years.forEach(function (yr) {
+      var obj = { year: yr, total: 0, cum: 0, awards: awardByYear[yr] || 0, talks: talkByYear[yr] || 0, parts: {} };
+      seriesDef.forEach(function (s) { obj.parts[s.key] = 0; });
+      buckets[yr] = obj;
+    });
+
+    pubs.forEach(function (p) {
+      var yr = getPubYear(p);
+      if (!buckets[yr]) return;
+      buckets[yr].total += 1;
+      var k = '';
+      if (mode === 'tier') k = classifyIndexingTier(p);
+      else if (mode === 'lang') k = p.paper_lang === 'en' ? 'en' : 'zh';
+      else {
+        var rb = classifyAuthorRoleBucket(p);
+        k = (rb === 'first_and_corr' || rb === 'first_only') ? 'first' : rb;
+      }
+      buckets[yr].parts[k] = (buckets[yr].parts[k] || 0) + 1;
+    });
+
+    var running = 0;
+    var rows = years.map(function (yr) {
+      running += buckets[yr].total;
+      buckets[yr].cum = running;
+      return buckets[yr];
+    });
+
+    var maxAnnual = Math.max(4, Math.max.apply(null, rows.map(function (r) { return r.total; })));
+    var yStep = maxAnnual <= 5 ? 1 : (maxAnnual <= 12 ? 2 : (maxAnnual <= 25 ? 5 : 10));
+    var yMax = Math.ceil(maxAnnual / yStep) * yStep;
+    var maxCum = Math.max(1, running);
+
+    // SVG 坐标系
+    var W = 640;
+    var H = 264;
+    var padL = 36;
+    var padR = 40;
+    var padT = 24;
+    var padB = 34;
+    var plotW = W - padL - padR;
+    var plotH = H - padT - padB;
+    var slotW = plotW / rows.length;
+    var barW = Math.min(44, Math.max(18, Math.round(slotW * 0.44)));
+
+    function yAnnual(v) { return padT + plotH - (v / yMax) * plotH; }
+    function yCum(v) { return padT + plotH - (v / maxCum) * (plotH * 0.92); }
+
+    var gridLines = '';
+    for (var gv = 0; gv <= yMax; gv += yStep) {
+      var gy = yAnnual(gv).toFixed(1);
+      gridLines += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="' + (gv === 0 ? '#CBD5E1' : '#E2E8F0') + '" stroke-dasharray="' + (gv === 0 ? '' : '3,3') + '" stroke-width="1"/>';
+      gridLines += '<text x="' + (padL - 8) + '" y="' + (Number(gy) + 3.5).toFixed(1) + '" text-anchor="end" fill="#64748B" font-size="11">' + gv + '</text>';
+    }
+
+    // 右轴轻标注（累计最大与中值）
+    var rightAxis =
+      '<text x="' + (W - padR + 8) + '" y="' + (yCum(maxCum) + 3.5).toFixed(1) + '" text-anchor="start" fill="#047857" font-size="10.5" font-weight="600">' + maxCum + '</text>' +
+      '<text x="' + (W - padR + 8) + '" y="' + (yCum(Math.round(maxCum / 2)) + 3.5).toFixed(1) + '" text-anchor="start" fill="#64748B" font-size="10.5">' + Math.round(maxCum / 2) + '</text>';
+
+    var colsSvg = '';
+    var linePoints = [];
+    var dotsSvg = '';
+
+    rows.forEach(function (r, i) {
+      var cx = padL + slotW * i + slotW / 2;
+      var bx = cx - barW / 2;
+      var cumY = yCum(r.cum);
+      linePoints.push(cx.toFixed(1) + ',' + cumY.toFixed(1));
+
+      var yCursor = padT + plotH;
+      var segs = '';
+      var nonZero = seriesDef.filter(function (s) { return (r.parts[s.key] || 0) > 0; });
+      nonZero.forEach(function (s, idx) {
+        var val = r.parts[s.key] || 0;
+        var sh = (val / yMax) * plotH;
+        yCursor -= sh;
+        var isTop = (idx === nonZero.length - 1);
+        segs += '<rect class="trend-bar-seg" x="' + bx.toFixed(1) + '" y="' + yCursor.toFixed(1) + '" width="' + barW + '" height="' + Math.max(1, sh).toFixed(1) + '" fill="' + s.color + '"' + (isTop ? ' rx="3"' : '') + '/>';
+      });
+
+      var topLabelY = Math.max(14, yCursor - 6);
+      colsSvg += '<g class="trend-col-group" tabindex="0" role="button" aria-label="' + r.year + '年 ' + r.total + '篇论文，点击筛选" data-trend-idx="' + i + '" data-drill-year="' + r.year + '">' +
+        '<rect class="trend-col-bg" x="' + (padL + slotW * i + 2).toFixed(1) + '" y="' + padT + '" width="' + Math.max(10, slotW - 4).toFixed(1) + '" height="' + plotH + '" rx="6"/>' +
+        segs +
+        (r.total > 0 ? '<text x="' + cx.toFixed(1) + '" y="' + topLabelY.toFixed(1) + '" text-anchor="middle" fill="#0F172A" font-size="11.5" font-weight="700">' + r.total + '</text>' : '') +
+        '<text x="' + cx.toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="600">' + r.year + '</text>' +
+      '</g>';
+
+      dotsSvg += '<circle cx="' + cx.toFixed(1) + '" cy="' + cumY.toFixed(1) + '" r="3.5" fill="#FFFFFF" stroke="#047857" stroke-width="2" pointer-events="none"/>';
+    });
+
+    var linePath = linePoints.length > 1
+      ? '<polyline fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3" points="' + linePoints.join(' ') + '" pointer-events="none"/>'
+      : '';
+
+    svgWrap.innerHTML =
+      '<svg class="trend-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="年度科研产出趋势组合图">' +
+        gridLines +
+        rightAxis +
+        colsSvg +
+        linePath +
+        dotsSvg +
+      '</svg>';
+
+    var stage = $('chartTrendWrap');
+    svgWrap.querySelectorAll('.trend-col-group').forEach(function (g) {
+      var idx = parseInt(g.getAttribute('data-trend-idx'), 10);
+      var row = rows[idx];
+      function showTip(evt) {
+        if (!tipEl || !row) return;
+        var detailHtml = seriesDef.map(function (s) {
+          return '<div class="chart-tooltip-row"><span><span class="chart-tooltip-dot" style="background:' + s.color + ';"></span>' + escapeHtml(s.label) + '</span><strong>' + (row.parts[s.key] || 0) + ' 篇</strong></div>';
+        }).join('');
+        tipEl.innerHTML =
+          '<div class="chart-tooltip-title"><span>' + row.year + ' 年</span><span>' + row.total + ' 篇（累计 ' + row.cum + '）</span></div>' +
+          detailHtml +
+          '<div class="chart-tooltip-foot">当年获奖 ' + row.awards + ' 项 · 学术交流 ' + row.talks + ' 次 · 点击筛选</div>';
+        tipEl.hidden = false;
+        if (evt && stage && typeof stage.getBoundingClientRect === 'function') {
+          var rect = stage.getBoundingClientRect();
+          var relX = evt.clientX ? (evt.clientX - rect.left) : ((idx + 0.5) / rows.length) * rect.width;
+          var placeRight = relX < rect.width * 0.58;
+          tipEl.style.left = placeRight ? Math.min(rect.width - 210, Math.max(8, relX + 14)) + 'px' : Math.max(8, relX - 216) + 'px';
+          tipEl.style.top = '8px';
+        }
+      }
+      function hideTip() { if (tipEl) tipEl.hidden = true; }
+      function drill() {
+        drillToPublications({ year: row.year, toast: '已筛选 ' + row.year + ' 年论文（' + row.total + ' 篇）' });
+      }
+      g.addEventListener('mouseenter', showTip);
+      g.addEventListener('mousemove', showTip);
+      g.addEventListener('mouseleave', hideTip);
+      g.addEventListener('focus', function () { showTip(null); });
+      g.addEventListener('blur', hideTip);
+      g.addEventListener('click', drill);
+      g.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drill(); }
+      });
+    });
+  }
+
+  function renderOverviewRoleDonut(pubs) {
+    var wrap = $('chartRoleWrap');
+    var total = pubs.length;
+    if (total === 0) {
+      wrap.innerHTML = '<div class="empty-state">暂无论文数据</div>';
+      return;
+    }
+
+    var buckets = [
+      { key: 'first_and_corr', label: '一作兼通信', color: '#1E3A5F', count: 0 },
+      { key: 'first_only', label: '第一作者', color: '#52ADC8', count: 0 },
+      { key: 'corr_only', label: '通信作者（非一作）', color: '#047857', count: 0 },
+      { key: 'coauthor', label: '合作作者', color: '#CBD5E1', count: 0 }
+    ];
+    var byKey = {};
+    buckets.forEach(function (b) { byKey[b.key] = b; });
+
+    pubs.forEach(function (p) {
+      byKey[classifyAuthorRoleBucket(p)].count += 1;
+    });
+
+    var leadCount = byKey.first_and_corr.count + byKey.first_only.count + byKey.corr_only.count;
+    var leadPct = Math.round((leadCount / total) * 100);
+
+    var r = 68;
+    var circ = 2 * Math.PI * r;
+    var offset = 0;
+    var segsSvg = buckets.map(function (b) {
+      if (b.count <= 0) return '';
+      var dash = (b.count / total) * circ;
+      var gap = buckets.filter(function (x) { return x.count > 0; }).length > 1 ? 2 : 0;
+      var drawLen = Math.max(1, dash - gap);
+      var seg = '<circle class="donut-seg" cx="100" cy="100" r="' + r + '" fill="none" stroke="' + b.color + '" stroke-width="22" ' +
+        'stroke-dasharray="' + drawLen.toFixed(2) + ' ' + (circ - drawLen).toFixed(2) + '" ' +
+        'stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 100 100)" ' +
+        'data-drill-role="' + b.key + '"><title>' + escapeHtml(b.label) + '：' + b.count + ' 篇（' + Math.round((b.count / total) * 100) + '%）</title></circle>';
+      offset += dash;
+      return seg;
+    }).join('');
+
+    var legendHtml = buckets.map(function (b) {
+      var pct = Math.round((b.count / total) * 100);
+      return '<button type="button" class="donut-legend-btn" data-drill-role="' + b.key + '">' +
+        '<span class="donut-legend-left"><span class="legend-dot" style="background:' + b.color + ';"></span><span>' + escapeHtml(b.label) + '</span></span>' +
+        '<span class="donut-legend-val">' + b.count + ' 篇 · ' + pct + '%</span>' +
+      '</button>';
+    }).join('');
+
+    // 底部 2 条微型结构分布条：中英文语种比 + 文献类型分布
+    var enCount = pubs.filter(function (p) { return p.paper_lang === 'en'; }).length;
+    var zhCount = total - enCount;
+    var enPct = Math.round((enCount / total) * 100);
+    var zhPct = 100 - enPct;
+
+    var typeCounts = { 'journal-article': 0, 'paper-conference': 0, preprint: 0, chapter: 0 };
+    pubs.forEach(function (p) {
+      var k = typeCounts[p.pub_type] != null ? p.pub_type : 'journal-article';
+      typeCounts[k] += 1;
+    });
+    var jPct = Math.round((typeCounts['journal-article'] / total) * 100);
+    var cPct = Math.round((typeCounts['paper-conference'] / total) * 100);
+    var pPct = Math.round((typeCounts.preprint / total) * 100);
+    var chPct = Math.max(0, 100 - jPct - cPct - pPct);
+
+    wrap.innerHTML =
+      '<div class="donut-layout">' +
+        '<div class="donut-top">' +
+          '<div class="donut-svg-wrap">' +
+            '<svg class="donut-svg" viewBox="0 0 200 200" role="img" aria-label="作者角色分布环形图">' +
+              '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="#F1F5F9" stroke-width="22"/>' +
+              segsSvg +
+              '<text x="100" y="95" text-anchor="middle" fill="#0F172A" font-size="28" font-weight="700">' + total + '</text>' +
+              '<text x="100" y="116" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="600">一作/通信 ' + leadPct + '%</text>' +
+            '</svg>' +
+          '</div>' +
+          '<div class="donut-legend">' + legendHtml + '</div>' +
+        '</div>' +
+        '<div class="micro-bars">' +
+          '<div class="micro-bar-row">' +
+            '<div class="micro-bar-head"><strong>语种结构</strong><span>英文 ' + enCount + '（' + enPct + '%）· 中文 ' + zhCount + '（' + zhPct + '%）</span></div>' +
+            '<div class="kpi-mini-bar" aria-hidden="true">' +
+              '<div class="kpi-mini-seg" style="width:' + enPct + '%;background:#1E3A5F;"></div>' +
+              '<div class="kpi-mini-seg" style="width:' + zhPct + '%;background:#52ADC8;"></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="micro-bar-row">' +
+            '<div class="micro-bar-head"><strong>文献类型</strong><span>期刊 ' + typeCounts['journal-article'] + ' · 会议 ' + typeCounts['paper-conference'] + ' · 预印 ' + typeCounts.preprint + ' · 书章 ' + typeCounts.chapter + '</span></div>' +
+            '<div class="kpi-mini-bar" aria-hidden="true">' +
+              '<div class="kpi-mini-seg" style="width:' + jPct + '%;background:#1E3A5F;"></div>' +
+              '<div class="kpi-mini-seg" style="width:' + cPct + '%;background:#52ADC8;"></div>' +
+              '<div class="kpi-mini-seg" style="width:' + pPct + '%;background:#64748B;"></div>' +
+              '<div class="kpi-mini-seg" style="width:' + chPct + '%;background:#CBD5E1;"></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    var roleLabels = { first_and_corr: '一作兼通信', first_only: '第一作者', corr_only: '通信作者（非一作）', coauthor: '合作作者' };
+    wrap.querySelectorAll('[data-drill-role]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var rKey = el.getAttribute('data-drill-role');
+        drillToPublications({ role: rKey, toast: '已筛选作者位次：' + (roleLabels[rKey] || rKey) });
+      });
+    });
+  }
+
+  function renderHorizontalBarList(container, items, opts) {
+    if (!items.length) {
+      container.innerHTML = '<div class="empty-state">' + escapeHtml((opts && opts.emptyText) || '暂无统计数据') + '</div>';
+      return;
+    }
+    var maxVal = Math.max(1, items[0].count);
+    var fillCls = (opts && opts.cyan) ? 'hbar-fill hbar-fill-cyan' : 'hbar-fill';
+    container.innerHTML = '<div class="hbar-list">' + items.map(function (item, idx) {
+      var pct = Math.max(6, Math.round((item.count / maxVal) * 100));
+      return '<button type="button" class="hbar-row" data-hbar-idx="' + idx + '" title="' + escapeHtml(item.title || item.label) + '">' +
+        '<span class="hbar-label">' + escapeHtml(item.label) + '</span>' +
+        '<span class="hbar-track" aria-hidden="true"><span class="' + fillCls + '" style="width:' + pct + '%;display:block;"></span></span>' +
+        '<span class="hbar-val">' + item.count + ' 篇</span>' +
+      '</button>';
+    }).join('') + '</div>';
+
+    container.querySelectorAll('.hbar-row[data-hbar-idx]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var it = items[parseInt(btn.dataset.hbarIdx, 10)];
+        if (it && opts && typeof opts.onClick === 'function') opts.onClick(it);
+      });
+    });
+  }
+
+  function renderOverviewVenuePanel(pubs) {
+    var mode = state.venueMode;
+    var wrap = $('chartVenueWrap');
+    if (mode === 'indexing') {
+      $('venueCardTitle').textContent = '收录级别分布';
+      $('venueCardSub').textContent = '按篇数降序 · 点击条目跳转论文库筛选';
+      var counts = {};
+      pubs.forEach(function (p) {
+        var seen = new Set();
+        (p.indexing || []).forEach(function (t) {
+          var clean = String(t || '').trim();
+          if (!clean || seen.has(clean)) return;
+          seen.add(clean);
+          counts[clean] = (counts[clean] || 0) + 1;
+        });
+      });
+      var items = Object.keys(counts).map(function (k) {
+        return { label: k, title: k + '：' + counts[k] + ' 篇', value: k, count: counts[k] };
+      }).sort(function (a, b) {
+        return (b.count - a.count) || a.label.localeCompare(b.label, 'zh-CN');
+      });
+      renderHorizontalBarList(wrap, items, {
+        emptyText: '暂无收录级别标注',
+        onClick: function (it) {
+          drillToPublications({ indexing: it.value, toast: '已筛选收录级别：' + it.label });
+        }
+      });
+    } else {
+      $('venueCardTitle').textContent = '高频发表期刊 / 会议 Top 8';
+      $('venueCardSub').textContent = '按发表篇数降序 · 点击检索该刊全部论文';
+      var vMap = {};
+      pubs.forEach(function (p) {
+        var display = p.paper_lang === 'en' ? (p.venue_en || p.venue_zh) : (p.venue_zh || p.venue_en);
+        display = String(display || '').trim();
+        if (!display) return;
+        var key = display.toLowerCase();
+        if (!vMap[key]) {
+          vMap[key] = { label: display, title: display, search: display, count: 0 };
+        }
+        vMap[key].count += 1;
+      });
+      var vItems = Object.keys(vMap).map(function (k) { return vMap[k]; }).sort(function (a, b) {
+        return (b.count - a.count) || a.label.localeCompare(b.label, 'zh-CN');
+      }).slice(0, 8);
+      renderHorizontalBarList(wrap, vItems, {
+        cyan: true,
+        emptyText: '暂无期刊/会议数据',
+        onClick: function (it) {
+          drillToPublications({ search: it.search, toast: '已筛选期刊/会议：' + it.label });
+        }
+      });
+    }
+  }
+
+  function renderOverviewCollabPanel(pubs) {
+    var mode = state.collabMode;
+    var wrap = $('chartCollabWrap');
+    if (mode === 'coauthors') {
+      $('collabCardTitle').textContent = '合作者 Top 10';
+      $('collabCardSub').textContent = '自动合并中英文姓名并排除本人 · 点击查看全部合作论文';
+      var coList = computeCoauthorStats(pubs).slice(0, 10).map(function (c) {
+        return {
+          label: c.label,
+          title: c.label + (c.sub ? (' (' + c.sub + ')') : '') + ' · 合作 ' + c.count + ' 篇',
+          search: c.search,
+          count: c.count
+        };
+      });
+      renderHorizontalBarList(wrap, coList, {
+        emptyText: '暂无合作者数据',
+        onClick: function (it) {
+          drillToPublications({ search: it.search, toast: '已筛选合作者：' + it.label });
+        }
+      });
+    } else {
+      $('collabCardTitle').textContent = '基金项目产出统计';
+      $('collabCardSub').textContent = '按规范项目编号聚合支撑篇数 · 结项/中期填表快捷下钻';
+      var fList = computeFundingStats(pubs).map(function (f) {
+        return {
+          label: f.label,
+          title: f.full + '（共支撑 ' + f.count + ' 篇）',
+          search: f.key,
+          count: f.count
+        };
+      });
+      renderHorizontalBarList(wrap, fList, {
+        cyan: true,
+        emptyText: '暂无基金项目标注',
+        onClick: function (it) {
+          drillToPublications({ search: it.search, toast: '已筛选基金项目：' + it.label });
+        }
+      });
+    }
+  }
+
+  function renderOverviewKeywords(pubs) {
+    var lang = state.kwLang;
+    var wrap = $('chartKeywordsWrap');
+    var list = computeKeywordStats(pubs, lang);
+    if (!list.length) {
+      wrap.innerHTML = '<div class="empty-state">暂无' + (lang === 'en' ? '英文' : '中文') + '关键词数据</div>';
+      return;
+    }
+    var maxC = list[0].count;
+    var minC = list[list.length - 1].count;
+    function tierOf(cnt) {
+      if (maxC === minC) return 3;
+      var ratio = (cnt - minC) / (maxC - minC);
+      if (ratio >= 0.72) return 4;
+      if (ratio >= 0.42) return 3;
+      if (ratio >= 0.18) return 2;
+      return 1;
+    }
+
+    wrap.innerHTML = '<div class="kw-cloud">' + list.map(function (kw) {
+      var tier = tierOf(kw.count);
+      return '<button type="button" class="kw-pill kw-tier-' + tier + '" data-kw-search="' + escapeHtml(kw.label) + '">' +
+        '<span>' + escapeHtml(kw.label) + '</span>' +
+        '<span class="kw-cnt">' + kw.count + '</span>' +
+      '</button>';
+    }).join('') + '</div>';
+
+    wrap.querySelectorAll('button[data-kw-search]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var term = btn.dataset.kwSearch;
+        drillToPublications({ search: term, toast: '已按主题词筛选：' + term });
+      });
+    });
+  }
+
+  function renderOverviewTimeline(pubs, awards, talks) {
+    var wrap = $('chartTimelineWrap');
+    var events = [];
+
+    pubs.forEach(function (p, idx) {
+      var d = p.published_date || p.date || '';
+      events.push({
+        kind: 'publication',
+        idx: idx,
+        sortKey: normalizeSortDate(d),
+        priority: 3,
+        date: d || '未填日期',
+        badge: '论文',
+        badgeCls: 'pill pill-primary',
+        dotCls: 'timeline-dot',
+        title: p.title_zh || p.title_en || '（未命名论文）',
+        sub: [p.venue_zh || p.venue_en, (p.indexing || []).slice(0, 2).join(' · ')].filter(Boolean).join(' · ')
+      });
+    });
+
+    awards.forEach(function (a, idx) {
+      events.push({
+        kind: 'award',
+        idx: idx,
+        sortKey: normalizeSortDate(a.date),
+        priority: 2,
+        date: a.date || '未填日期',
+        badge: a.level || '奖项',
+        badgeCls: 'pill pill-amber',
+        dotCls: 'timeline-dot timeline-dot-award',
+        title: a.title_zh || a.title_en || '（未命名奖项）',
+        sub: a.issuer_zh || a.issuer_en || ''
+      });
+    });
+
+    talks.forEach(function (t, idx) {
+      events.push({
+        kind: 'talk',
+        idx: idx,
+        sortKey: normalizeSortDate(t.date),
+        priority: 1,
+        date: t.date || '未填日期',
+        badge: TALK_CAT_LABELS[t.category] || '报告',
+        badgeCls: 'pill pill-gray',
+        dotCls: 'timeline-dot timeline-dot-talk',
+        title: t.title_zh || t.title_en || '（未命名记录）',
+        sub: [t.event_zh || t.event_en, t.location_zh || t.location_en].filter(Boolean).join(' · ')
+      });
+    });
+
+    events.sort(function (a, b) {
+      return b.sortKey.localeCompare(a.sortKey) || (b.priority - a.priority);
+    });
+    var recent = events.slice(0, 6);
+
+    if (!recent.length) {
+      wrap.innerHTML = '<div class="empty-state">暂无动态记录</div>';
+      return;
+    }
+
+    wrap.innerHTML = '<div class="timeline-list">' + recent.map(function (ev, i) {
+      return '<button type="button" class="timeline-item" data-tl-i="' + i + '">' +
+        '<span class="' + ev.dotCls + '" aria-hidden="true"></span>' +
+        '<div class="timeline-meta">' +
+          '<span class="' + ev.badgeCls + '">' + escapeHtml(ev.badge) + '</span>' +
+          '<span>' + escapeHtml(ev.date) + '</span>' +
+        '</div>' +
+        '<div class="timeline-title">' + escapeHtml(ev.title) + '</div>' +
+        (ev.sub ? '<div class="timeline-sub">' + escapeHtml(ev.sub) + '</div>' : '') +
+      '</button>';
+    }).join('') + '</div>';
+
+    wrap.querySelectorAll('.timeline-item[data-tl-i]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var ev = recent[parseInt(btn.dataset.tlI, 10)];
+        if (!ev) return;
+        if (ev.kind === 'publication') openPubDrawer(ev.idx);
+        else if (ev.kind === 'award') openAwardDrawer(ev.idx);
+        else if (ev.kind === 'talk') openTalkDrawer(ev.idx);
+      });
+    });
+  }
+
+  /* ==================== 2. 元数据体检（独立专注页面） ==================== */
+  function renderHealthView() {
+    var pubs = state.data.publications;
+    var awards = state.data.awards;
+    var talks = state.data.talks;
+    var h = computeHealthSnapshot();
+
+    function libBar(label, count, pctVal, missCnt) {
+      var green = missCnt === 0;
+      var fillColor = green ? 'var(--accent-green)' : 'var(--primary)';
+      return '<div class="health-lib-item">' +
+        '<div class="health-lib-top">' +
+          '<span>' + label + '（' + count + '）</span>' +
+          '<span class="health-lib-pct ' + (green ? 'health-lib-pct-green' : '') + '">' + pctVal + '%</span>' +
+        '</div>' +
+        '<div class="mini-progress" style="width:100%;" aria-hidden="true"><div class="mini-progress-fill" style="width:' + pctVal + '%;background:' + fillColor + ';"></div></div>' +
+      '</div>';
+    }
+
+    $('healthSummaryStrip').innerHTML =
+      '<div class="kpi-item">' +
+        '<span class="kpi-num" style="color:' + (h.missingSlots === 0 ? 'var(--accent-green)' : 'var(--fg)') + ';">' + h.completeness + '%</span>' +
+        '<span class="kpi-label">总体完整度' + (h.missingSlots > 0 ? ('（待补 ' + h.missingSlots + ' 项）') : '（全部就绪）') + '</span>' +
+      '</div>' +
+      '<div class="kpi-sep" aria-hidden="true"></div>' +
+      libBar('论文库', pubs.length, h.pubPct, h.pubMissingTotal) +
+      libBar('奖项库', awards.length, h.awardPct, h.awardMissingTotal) +
+      libBar('学术报告', talks.length, h.talkPct, h.talkMissingTotal);
+
+    // 0 缺项模块绿字提示
     var cleanParts = [];
-    if (awardMissingTotal === 0) cleanParts.push('奖项库（' + awards.length + '）');
-    if (talkMissingTotal === 0) cleanParts.push('学术报告（' + talks.length + '）');
-    if (missingSlots === 0) {
+    if (h.awardMissingTotal === 0) cleanParts.push('奖项库（' + awards.length + '）');
+    if (h.talkMissingTotal === 0) cleanParts.push('学术报告（' + talks.length + '）');
+    if (h.missingSlots === 0) {
       $('cleanSummarySlot').innerHTML = '<span class="clean-notice">' + ICONS.check + '<span>全库元数据均已 100% 完整</span></span>';
     } else if (cleanParts.length > 0) {
       $('cleanSummarySlot').innerHTML = '<span class="clean-notice">' + ICONS.check + '<span>' + cleanParts.join('与') + '已 100% 完整</span></span>';
@@ -924,32 +1826,32 @@
       $('cleanSummarySlot').innerHTML = '';
     }
 
-    // 仅渲染有缺项的横向胶囊条（彻底砍掉 15 个方格矩阵）
-    var activePubCapsules = pubChecks.filter(function (k) { return pubCounts[k] > 0; });
-    if (state.overviewMissingFilter !== 'all' && !pubCounts[state.overviewMissingFilter]) {
-      state.overviewMissingFilter = 'all';
+    // 仅渲染有缺项的横向胶囊条
+    var activePubCapsules = h.pubChecks.filter(function (k) { return h.pubCounts[k] > 0; });
+    if (state.healthMissingFilter !== 'all' && !h.pubCounts[state.healthMissingFilter]) {
+      state.healthMissingFilter = 'all';
     }
 
-    var pubsWithMissing = pubItems.filter(function (x) { return x.missing.length > 0; });
+    var pubsWithMissing = h.pubItems.filter(function (x) { return x.missing.length > 0; });
     var capsuleHtml = '';
     if (activePubCapsules.length > 0) {
-      capsuleHtml += '<button type="button" class="missing-capsule ' + (state.overviewMissingFilter === 'all' ? 'active' : '') + '" data-ov-miss="all">' +
+      capsuleHtml += '<button type="button" class="missing-capsule ' + (state.healthMissingFilter === 'all' ? 'active' : '') + '" data-ov-miss="all">' +
         '<span>全部待补论文</span><span class="missing-capsule-cnt">' + pubsWithMissing.length + '</span></button>';
       activePubCapsules.forEach(function (k) {
-        capsuleHtml += '<button type="button" class="missing-capsule ' + (state.overviewMissingFilter === k ? 'active' : '') + '" data-ov-miss="' + k + '">' +
-          '<span>' + escapeHtml(Cite.MISSING_FIELD_LABELS[k] || k) + '</span><span class="missing-capsule-cnt">' + pubCounts[k] + '</span></button>';
+        capsuleHtml += '<button type="button" class="missing-capsule ' + (state.healthMissingFilter === k ? 'active' : '') + '" data-ov-miss="' + k + '">' +
+          '<span>' + escapeHtml(Cite.MISSING_FIELD_LABELS[k] || k) + '</span><span class="missing-capsule-cnt">' + h.pubCounts[k] + '</span></button>';
       });
     }
     $('missingCapsuleBar').innerHTML = capsuleHtml;
     $('missingCapsuleBar').querySelectorAll('button[data-ov-miss]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        state.overviewMissingFilter = btn.dataset.ovMiss;
-        renderOverview();
+        state.healthMissingFilter = btn.dataset.ovMiss;
+        renderHealthView();
       });
     });
 
     // 渲染行内快速补缺清单（Inline Quick-Fill）
-    var activeKey = state.overviewMissingFilter;
+    var activeKey = state.healthMissingFilter;
     var filtered = pubsWithMissing.filter(function (x) {
       return activeKey === 'all' ? true : x.missing.indexOf(activeKey) !== -1;
     });
@@ -957,74 +1859,110 @@
     var listEl = $('quickfillList');
     if (filtered.length === 0) {
       listEl.innerHTML = '<div class="empty-state">当前维度下无待补全条目，全部元数据已就绪。</div>';
-      return;
-    }
-
-    // 确定每一行的主补缺控件类型
-    var quickOrder = ['missing_indexing', 'missing_doi', 'missing_vol_issue', 'missing_pages', 'missing_funding', 'missing_pdf', 'missing_tldr', 'missing_keywords'];
-    function pickRowFocus(missingArr) {
-      if (activeKey !== 'all') return activeKey;
-      for (var i = 0; i < quickOrder.length; i++) {
-        if (missingArr.indexOf(quickOrder[i]) !== -1) return quickOrder[i];
+    } else {
+      var quickOrder = ['missing_indexing', 'missing_doi', 'missing_vol_issue', 'missing_pages', 'missing_funding', 'missing_pdf', 'missing_tldr', 'missing_keywords'];
+      function pickRowFocus(missingArr) {
+        if (activeKey !== 'all') return activeKey;
+        for (var i = 0; i < quickOrder.length; i++) {
+          if (missingArr.indexOf(quickOrder[i]) !== -1) return quickOrder[i];
+        }
+        return missingArr[0];
       }
-      return missingArr[0];
-    }
 
-    var navIndices = filtered.map(function (x) { return x.idx; });
+      var navIndices = filtered.map(function (x) { return x.idx; });
 
-    listEl.innerHTML = filtered.map(function (x) {
-      var p = x.pub;
-      var focus = pickRowFocus(x.missing);
-      var badges = x.missing.map(function (k) {
-        return '<span class="pill pill-amber">' + escapeHtml(Cite.MISSING_FIELD_LABELS[k] || k) + '</span>';
+      listEl.innerHTML = filtered.map(function (x) {
+        var p = x.pub;
+        var focus = pickRowFocus(x.missing);
+        var badges = x.missing.map(function (k) {
+          return '<span class="pill pill-amber">' + escapeHtml(Cite.MISSING_FIELD_LABELS[k] || k) + '</span>';
+        }).join('');
+
+        var inlineControls = '';
+        if (focus === 'missing_indexing') {
+          inlineControls = INLINE_INDEXING_QUICK.map(function (tag) {
+            return '<button type="button" class="chip" data-qf-act="indexing" data-qf-idx="' + x.idx + '" data-qf-val="' + escapeHtml(tag) + '">' + escapeHtml(tag) + '</button>';
+          }).join('');
+        } else if (focus === 'missing_funding') {
+          inlineControls = INLINE_FUNDING_QUICK.map(function (code) {
+            var entry = resolveFundingEntry(code);
+            return '<button type="button" class="chip" data-qf-act="funding-chip" data-qf-idx="' + x.idx + '" data-qf-val="' + escapeHtml(entry.full) + '" title="' + escapeHtml(entry.full) + '">' + escapeHtml(code) + '</button>';
+          }).join('') +
+          '<input type="text" class="input input-sm" style="width:128px;" data-qf-input="funding" data-qf-idx="' + x.idx + '" placeholder="输入基金号回车">';
+        } else if (focus === 'missing_doi') {
+          inlineControls =
+            '<input type="text" class="input input-sm" style="width:185px;" data-qf-input="doi" data-qf-idx="' + x.idx + '" placeholder="10.xxxx/... 回车保存">' +
+            '<button type="button" class="btn btn-sm" data-qf-act="doi-exempt" data-qf-idx="' + x.idx + '" title="此刊无 DOI，豁免体检">豁免</button>';
+        } else if (focus === 'missing_vol_issue' || focus === 'missing_pages') {
+          inlineControls =
+            '<input type="text" class="input input-sm" style="width:54px;" data-qf-vi="volume" data-qf-idx="' + x.idx + '" value="' + escapeHtml(p.volume) + '" placeholder="卷">' +
+            '<input type="text" class="input input-sm" style="width:54px;" data-qf-vi="issue" data-qf-idx="' + x.idx + '" value="' + escapeHtml(p.issue) + '" placeholder="期">' +
+            '<input type="text" class="input input-sm" style="width:78px;" data-qf-vi="pages" data-qf-idx="' + x.idx + '" value="' + escapeHtml(p.pages) + '" placeholder="页码">' +
+            '<button type="button" class="btn btn-primary btn-sm" data-qf-act="save-vi" data-qf-idx="' + x.idx + '">保存</button>';
+        } else if (focus === 'missing_pdf') {
+          inlineControls =
+            '<label class="btn btn-sm">' + ICONS.upload + '<span>传 PDF</span><input type="file" accept=".pdf,application/pdf" data-qf-pdf="' + x.idx + '" hidden></label>';
+        } else {
+          inlineControls =
+            '<button type="button" class="btn btn-sm" data-qf-act="open-missing" data-qf-idx="' + x.idx + '">仅看缺项补填</button>';
+        }
+
+        inlineControls += '<button type="button" class="btn btn-ghost btn-sm" data-qf-act="open-detail" data-qf-idx="' + x.idx + '">详情</button>';
+
+        return '<div class="quickfill-row">' +
+          '<div class="quickfill-info">' +
+            '<div class="quickfill-title" data-qf-act="open-detail" data-qf-idx="' + x.idx + '">' +
+              escapeHtml((Cite.extractYear(p.published_date) || Cite.extractYear(p.date)) + ' · ' + (p.title_zh || p.title_en)) +
+            '</div>' +
+            '<div class="quickfill-meta">' +
+              '<span>' + escapeHtml(p.venue_zh || p.venue_en) + '</span>' +
+              badges +
+            '</div>' +
+          '</div>' +
+          '<div class="quickfill-controls">' + inlineControls + '</div>' +
+        '</div>';
       }).join('');
 
-      var inlineControls = '';
-      if (focus === 'missing_indexing') {
-        inlineControls = INLINE_INDEXING_QUICK.map(function (tag) {
-          return '<button type="button" class="chip" data-qf-act="indexing" data-qf-idx="' + x.idx + '" data-qf-val="' + escapeHtml(tag) + '">' + escapeHtml(tag) + '</button>';
+      bindQuickfillEvents(listEl, navIndices);
+    }
+
+    // 奖项与报告若存在缺项，在下方展示快捷直达列表
+    var otherRows = [];
+    h.awardItems.forEach(function (x) {
+      if (x.missing.length) otherRows.push({ kind: 'award', idx: x.idx, title: x.award.title_zh || x.award.title_en, sub: x.award.date || '奖项', missing: x.missing });
+    });
+    h.talkItems.forEach(function (x) {
+      if (x.missing.length) otherRows.push({ kind: 'talk', idx: x.idx, title: x.talk.title_zh || x.talk.title_en, sub: x.talk.date || '学术报告', missing: x.missing });
+    });
+
+    var otherSec = $('healthOtherSection');
+    var otherList = $('healthOtherList');
+    if (otherRows.length === 0) {
+      otherSec.hidden = true;
+      otherList.innerHTML = '';
+    } else {
+      otherSec.hidden = false;
+      otherList.innerHTML = otherRows.map(function (r, i) {
+        var badges = r.missing.map(function (k) {
+          return '<span class="pill pill-amber">' + escapeHtml(Cite.MISSING_FIELD_LABELS[k] || k) + '</span>';
         }).join('');
-      } else if (focus === 'missing_funding') {
-        inlineControls = INLINE_FUNDING_QUICK.map(function (code) {
-          var entry = resolveFundingEntry(code);
-          return '<button type="button" class="chip" data-qf-act="funding-chip" data-qf-idx="' + x.idx + '" data-qf-val="' + escapeHtml(entry.full) + '" title="' + escapeHtml(entry.full) + '">' + escapeHtml(code) + '</button>';
-        }).join('') +
-        '<input type="text" class="input input-sm" style="width:128px;" data-qf-input="funding" data-qf-idx="' + x.idx + '" placeholder="输入基金号回车">';
-      } else if (focus === 'missing_doi') {
-        inlineControls =
-          '<input type="text" class="input input-sm" style="width:185px;" data-qf-input="doi" data-qf-idx="' + x.idx + '" placeholder="10.xxxx/... 回车保存">' +
-          '<button type="button" class="btn btn-sm" data-qf-act="doi-exempt" data-qf-idx="' + x.idx + '" title="此刊无 DOI，豁免体检">豁免</button>';
-      } else if (focus === 'missing_vol_issue' || focus === 'missing_pages') {
-        inlineControls =
-          '<input type="text" class="input input-sm" style="width:54px;" data-qf-vi="volume" data-qf-idx="' + x.idx + '" value="' + escapeHtml(p.volume) + '" placeholder="卷">' +
-          '<input type="text" class="input input-sm" style="width:54px;" data-qf-vi="issue" data-qf-idx="' + x.idx + '" value="' + escapeHtml(p.issue) + '" placeholder="期">' +
-          '<input type="text" class="input input-sm" style="width:78px;" data-qf-vi="pages" data-qf-idx="' + x.idx + '" value="' + escapeHtml(p.pages) + '" placeholder="页码">' +
-          '<button type="button" class="btn btn-primary btn-sm" data-qf-act="save-vi" data-qf-idx="' + x.idx + '">保存</button>';
-      } else if (focus === 'missing_pdf') {
-        inlineControls =
-          '<label class="btn btn-sm">' + ICONS.upload + '<span>传 PDF</span><input type="file" accept=".pdf,application/pdf" data-qf-pdf="' + x.idx + '" hidden></label>';
-      } else {
-        inlineControls =
-          '<button type="button" class="btn btn-sm" data-qf-act="open-missing" data-qf-idx="' + x.idx + '">仅看缺项补填</button>';
-      }
-
-      inlineControls += '<button type="button" class="btn btn-ghost btn-sm" data-qf-act="open-detail" data-qf-idx="' + x.idx + '">详情</button>';
-
-      return '<div class="quickfill-row">' +
-        '<div class="quickfill-info">' +
-          '<div class="quickfill-title" data-qf-act="open-detail" data-qf-idx="' + x.idx + '">' +
-            escapeHtml((Cite.extractYear(p.published_date) || Cite.extractYear(p.date)) + ' · ' + (p.title_zh || p.title_en)) +
+        return '<div class="quickfill-row">' +
+          '<div class="quickfill-info">' +
+            '<div class="quickfill-title" data-other-i="' + i + '">' + escapeHtml(r.title) + '</div>' +
+            '<div class="quickfill-meta"><span class="pill pill-gray">' + (r.kind === 'award' ? '奖项' : '学术报告') + '</span><span>' + escapeHtml(r.sub) + '</span>' + badges + '</div>' +
           '</div>' +
-          '<div class="quickfill-meta">' +
-            '<span>' + escapeHtml(p.venue_zh || p.venue_en) + '</span>' +
-            badges +
-          '</div>' +
-        '</div>' +
-        '<div class="quickfill-controls">' + inlineControls + '</div>' +
-      '</div>';
-    }).join('');
-
-    bindQuickfillEvents(listEl, navIndices);
+          '<div class="quickfill-controls"><button type="button" class="btn btn-sm" data-other-i="' + i + '">补填详情</button></div>' +
+        '</div>';
+      }).join('');
+      otherList.querySelectorAll('[data-other-i]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          var row = otherRows[parseInt(el.dataset.otherI, 10)];
+          if (!row) return;
+          if (row.kind === 'award') openAwardDrawer(row.idx);
+          else openTalkDrawer(row.idx);
+        });
+      });
+    }
   }
 
   function mutatePubInline(idx, mutator, toastMsg) {
@@ -1147,6 +2085,7 @@
     var seg = state.pubStatusSeg;
     var yearF = $('pubListYear').value;
     var idxF = $('pubListIndexing').value;
+    var roleF = $('pubListRole').value;
     var missF = $('pubListMissing').value;
     var sortF = $('pubListSort').value;
 
@@ -1158,10 +2097,13 @@
       if (seg === 'clean' && missing.length > 0) return;
       if (yearF && effYear !== yearF && Cite.extractYear(p.date) !== yearF) return;
       if (idxF && (p.indexing || []).indexOf(idxF) === -1) return;
+      if (roleF && classifyAuthorRoleBucket(p) !== roleF) return;
       if (missF && missing.indexOf(missF) === -1) return;
       if (q) {
         var hay = [
           p.title_zh, p.title_en, p.venue_zh, p.venue_en, p.doi, p.published_date,
+          p.tldr_zh, p.tldr_en,
+          (p.keywords_zh || []).join(' '), (p.keywords_en || []).join(' '),
           (p.funding || []).join(' '), (p.indexing || []).join(' '),
           (p.authors || []).map(function (a) { return a.name_zh + ' ' + a.name_en; }).join(' ')
         ].join(' ').toLowerCase();
@@ -2632,13 +3574,45 @@
     });
     $('btnPublishModalClose').addEventListener('click', function () { $('publishModal').hidden = true; });
 
-    // 快捷新增
+    // 快捷新增与概览切换
     $('btnQuickNewPub').addEventListener('click', function () { openPubDrawer(-1); });
+    $('btnQuickGoExports').addEventListener('click', function () { switchView('exports'); });
+    $('btnHealthNewPub').addEventListener('click', function () { openPubDrawer(-1); });
     $('btnNewPub').addEventListener('click', function () { openPubDrawer(-1); });
     $('btnQuickNewAward').addEventListener('click', function () { openAwardDrawer(-1); });
     $('btnNewAward').addEventListener('click', function () { openAwardDrawer(-1); });
     $('btnQuickNewTalk').addEventListener('click', function () { openTalkDrawer(-1); });
     $('btnNewTalk').addEventListener('click', function () { openTalkDrawer(-1); });
+
+    // 科研全景概览图表交互切换
+    $('trendModeSeg').querySelectorAll('button[data-trend-mode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.trendMode = btn.dataset.trendMode;
+        $('trendModeSeg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        renderOverview();
+      });
+    });
+    $('venueModeSeg').querySelectorAll('button[data-venue-mode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.venueMode = btn.dataset.venueMode;
+        $('venueModeSeg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        renderOverviewVenuePanel(state.data.publications);
+      });
+    });
+    $('collabModeSeg').querySelectorAll('button[data-collab-mode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.collabMode = btn.dataset.collabMode;
+        $('collabModeSeg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        renderOverviewCollabPanel(state.data.publications);
+      });
+    });
+    $('kwLangSeg').querySelectorAll('button[data-kw-lang]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.kwLang = btn.dataset.kwLang;
+        $('kwLangSeg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        renderOverviewKeywords(state.data.publications);
+      });
+    });
 
     // 论文库工具栏
     $('pubStatusSeg').querySelectorAll('button[data-seg]').forEach(function (btn) {
@@ -2648,7 +3622,7 @@
         renderPublicationList();
       });
     });
-    ['pubListYear', 'pubListIndexing', 'pubListMissing', 'pubListSort'].forEach(function (id) {
+    ['pubListYear', 'pubListIndexing', 'pubListRole', 'pubListMissing', 'pubListSort'].forEach(function (id) {
       $(id).addEventListener('change', renderPublicationList);
     });
     $('pubListSearch').addEventListener('input', renderPublicationList);

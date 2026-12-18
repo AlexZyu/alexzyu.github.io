@@ -72,8 +72,12 @@
 
       <nav class="sidebar-nav">
         <button type="button" class="nav-item active" data-view="overview">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>科研全景概览</span>
+        </button>
+        <button type="button" class="nav-item" data-view="health">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          <span>概览与体检</span>
+          <span>元数据体检</span>
           <span class="nav-badge nav-badge-amber" id="navMissingCount">0</span>
         </button>
         <button type="button" class="nav-item" data-view="publications">
@@ -126,7 +130,7 @@
           <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="展开导航">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
-          <h2 class="page-heading" id="topbarTitle">概览与体检</h2>
+          <h2 class="page-heading" id="topbarTitle">科研全景概览</h2>
         </div>
         <div class="topbar-right">
           <span class="readonly-pill" id="readonlyPill" hidden>只读模式</span>
@@ -143,15 +147,124 @@
       </header>
 
       <main class="content-wrap">
-        <!-- 1. 概览与行内快速补缺 -->
+        <!-- 1. 科研全景概览（原生 SVG 可视化仪表盘） -->
         <section id="view-overview" class="view-section active">
-          <div class="kpi-strip">
-            <div class="kpi-metrics" id="overviewKpiStrip"></div>
+          <div class="overview-header">
+            <div>
+              <div class="overview-subtitle" id="overviewSubtitle">加载科研全景统计...</div>
+            </div>
             <div class="kpi-actions">
               <button type="button" class="btn btn-primary" id="btnQuickNewPub">
                 <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 <span>新增论文</span>
               </button>
+              <button type="button" class="btn" id="btnQuickGoExports">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>一键导出报奖表</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 顶部 4 枚高信息密度 KPI 卡片 -->
+          <div class="kpi-grid-4" id="overviewKpiGrid"></div>
+
+          <!-- 中上排：年度产出趋势组合图 (2) + 作者角色环形图 (1) -->
+          <div class="dash-grid-2-1">
+            <div class="surface dash-card">
+              <div class="dash-card-head">
+                <div>
+                  <h3 class="section-title">年度科研产出趋势</h3>
+                  <div class="section-sub">堆叠柱状图叠加累计趋势曲线 · 点击年份柱直达论文筛选</div>
+                </div>
+                <div class="segmented" id="trendModeSeg" role="tablist" aria-label="年度趋势维度切换">
+                  <button type="button" class="seg-btn active" data-trend-mode="tier">按收录层级</button>
+                  <button type="button" class="seg-btn" data-trend-mode="lang">按语种</button>
+                  <button type="button" class="seg-btn" data-trend-mode="role">按作者位次</button>
+                </div>
+              </div>
+              <div class="chart-legend" id="trendLegend"></div>
+              <div class="trend-chart-stage" id="chartTrendWrap">
+                <div id="chartTrendSvg"></div>
+                <div class="chart-tooltip" id="trendTooltip" hidden></div>
+              </div>
+            </div>
+
+            <div class="surface dash-card">
+              <div class="dash-card-head">
+                <div>
+                  <h3 class="section-title">作者角色与成果结构</h3>
+                  <div class="section-sub">点击角色图例筛选对应论文</div>
+                </div>
+              </div>
+              <div id="chartRoleWrap"></div>
+            </div>
+          </div>
+
+          <!-- 中下排：收录/高频期刊 (1) + 合作者/基金产出 (1) -->
+          <div class="dash-grid-2">
+            <div class="surface dash-card">
+              <div class="dash-card-head">
+                <div>
+                  <h3 class="section-title" id="venueCardTitle">收录级别分布</h3>
+                  <div class="section-sub" id="venueCardSub">按篇数降序 · 点击条目跳转论文库筛选</div>
+                </div>
+                <div class="segmented" id="venueModeSeg" role="tablist" aria-label="收录与期刊切换">
+                  <button type="button" class="seg-btn active" data-venue-mode="indexing">收录级别</button>
+                  <button type="button" class="seg-btn" data-venue-mode="venues">高频期刊/会议</button>
+                </div>
+              </div>
+              <div id="chartVenueWrap"></div>
+            </div>
+
+            <div class="surface dash-card">
+              <div class="dash-card-head">
+                <div>
+                  <h3 class="section-title" id="collabCardTitle">合作者 Top 10</h3>
+                  <div class="section-sub" id="collabCardSub">自动聚合合作频次 · 点击查看全部合作论文</div>
+                </div>
+                <div class="segmented" id="collabModeSeg" role="tablist" aria-label="合作者与基金切换">
+                  <button type="button" class="seg-btn active" data-collab-mode="coauthors">合作者</button>
+                  <button type="button" class="seg-btn" data-collab-mode="funding">基金产出</button>
+                </div>
+              </div>
+              <div id="chartCollabWrap"></div>
+            </div>
+          </div>
+
+          <!-- 底排：研究主题高频关键词图谱 (1) + 最新学术动态时间线 (1) -->
+          <div class="dash-grid-2">
+            <div class="surface dash-card">
+              <div class="dash-card-head">
+                <div>
+                  <h3 class="section-title">研究主题高频关键词图谱</h3>
+                  <div class="section-sub">按出现频次分级呈现 · 点击主题词检索相关论文</div>
+                </div>
+                <div class="segmented" id="kwLangSeg" role="tablist" aria-label="关键词语种切换">
+                  <button type="button" class="seg-btn active" data-kw-lang="zh">中文</button>
+                  <button type="button" class="seg-btn" data-kw-lang="en">English</button>
+                </div>
+              </div>
+              <div id="chartKeywordsWrap"></div>
+            </div>
+
+            <div class="surface dash-card">
+              <div class="dash-card-head">
+                <div>
+                  <h3 class="section-title">最新学术动态时间线</h3>
+                  <div class="section-sub">聚合论文、奖项与报告最新 6 条 · 点击直接滑出编辑</div>
+                </div>
+              </div>
+              <div id="chartTimelineWrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. 元数据体检（独立专注页面） -->
+        <section id="view-health" class="view-section">
+          <div class="health-summary-strip">
+            <div class="health-summary-grid" id="healthSummaryStrip"></div>
+            <div class="kpi-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btnHealthNewPub">+ 论文</button>
               <button type="button" class="btn btn-sm" id="btnQuickNewAward">+ 奖项</button>
               <button type="button" class="btn btn-sm" id="btnQuickNewTalk">+ 报告</button>
             </div>
@@ -168,6 +281,16 @@
 
             <div class="missing-capsule-bar" id="missingCapsuleBar"></div>
             <div class="quickfill-list" id="quickfillList"></div>
+          </div>
+
+          <div class="surface surface-pad" id="healthOtherSection" hidden>
+            <div class="section-head">
+              <div>
+                <h3 class="section-title">奖项与学术报告待补清单</h3>
+                <div class="section-sub">点击条目直接滑出编辑抽屉补齐缺项</div>
+              </div>
+            </div>
+            <div class="quickfill-list" id="healthOtherList"></div>
           </div>
         </section>
 
@@ -188,6 +311,13 @@
 
             <select class="select toolbar-select" id="pubListYear" aria-label="按年份筛选"><option value="">全部年份</option></select>
             <select class="select toolbar-select" id="pubListIndexing" aria-label="按收录级别筛选"><option value="">全部收录</option></select>
+            <select class="select toolbar-select" id="pubListRole" aria-label="按作者位次筛选">
+              <option value="">全部位次</option>
+              <option value="first_and_corr">一作兼通信</option>
+              <option value="first_only">第一作者</option>
+              <option value="corr_only">通信作者（非一作）</option>
+              <option value="coauthor">合作作者</option>
+            </select>
             <select class="select toolbar-select" id="pubListMissing" aria-label="按具体缺项筛选">
               <option value="">不限缺项</option>
               <option value="missing_doi">缺 DOI</option>
