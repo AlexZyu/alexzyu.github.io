@@ -1149,6 +1149,46 @@
     }).slice(0, 20);
   }
 
+  function renderSummaryBanner(elId, payload, fallbackTag) {
+    var el = $(elId);
+    if (!el) return;
+    if (!payload) {
+      el.hidden = true;
+      el.innerHTML = '';
+      return;
+    }
+    var headline = '';
+    var summary = '';
+    var highlights = [];
+    if (typeof payload === 'string') {
+      summary = payload.trim();
+    } else if (typeof payload === 'object') {
+      headline = String(payload.headline || payload.title || '').trim();
+      summary = String(payload.summary || payload.text || '').trim();
+      var rawHi = payload.highlights || payload.tags || [];
+      if (Array.isArray(rawHi)) {
+        highlights = rawHi.map(function (x) { return String(x == null ? '' : x).trim(); }).filter(Boolean);
+      }
+    }
+    if (!headline && !summary && !highlights.length) {
+      el.hidden = true;
+      el.innerHTML = '';
+      return;
+    }
+    el.hidden = false;
+    el.innerHTML =
+      '<div class="summary-banner-head">' +
+        '<span class="summary-banner-tag">' + escapeHtml(fallbackTag || '当前情况总结') + '</span>' +
+        (headline ? '<span>' + escapeHtml(headline) + '</span>' : '') +
+      '</div>' +
+      (summary ? '<p class="summary-banner-text">' + escapeHtml(summary) + '</p>' : '') +
+      (highlights.length
+        ? '<div class="summary-banner-chips">' + highlights.map(function (h) {
+            return '<span class="summary-banner-chip">' + escapeHtml(h) + '</span>';
+          }).join('') + '</div>'
+        : '');
+  }
+
   /* ==================== 1. 科研全景概览（纯原生 SVG 可视化） ==================== */
   function renderOverview() {
     var pubs = state.data.publications;
@@ -1162,6 +1202,13 @@
 
     $('overviewSubtitle').textContent = (yearsNum.length ? (minYear + ' – ' + maxYear + ' ') : '') +
       '学术成果全景 · 共 ' + pubs.length + ' 篇论文 · ' + awards.length + ' 项获奖 · ' + talks.length + ' 次学术交流';
+
+    var Bib = window.ScholarBibliometrics;
+    if (Bib && typeof Bib.buildOverviewSummary === 'function') {
+      renderSummaryBanner('overviewSummaryBanner', Bib.buildOverviewSummary(pubs, awards, talks), '当前情况总结');
+    } else {
+      renderSummaryBanner('overviewSummaryBanner', null);
+    }
 
     renderOverviewKpis(pubs, awards, talks, health);
     renderOverviewTrendChart(pubs, awards, talks, yearsNum, minYear, maxYear);
@@ -1311,18 +1358,18 @@
 
     var seriesDef = {
       tier: [
-        { key: 'intl_core', label: '国际核心（SSCI/SCIE）', color: '#3B7CB8' },
-        { key: 'cn_core', label: '中文核心（CSSCI）', color: '#48A9C5' },
-        { key: 'other', label: '会议与其他', color: '#A5B4C6' }
+        { key: 'intl_core', label: '国际核心（SSCI/SCIE）', color: '#2E6DA4' },
+        { key: 'cn_core', label: '中文核心（CSSCI）', color: '#2F8578' },
+        { key: 'other', label: '会议与其他', color: '#94A3B8' }
       ],
       lang: [
-        { key: 'en', label: '英文论文', color: '#3B7CB8' },
-        { key: 'zh', label: '中文论文', color: '#48A9C5' }
+        { key: 'en', label: '英文论文', color: '#2E6DA4' },
+        { key: 'zh', label: '中文论文', color: '#2F8578' }
       ],
       role: [
-        { key: 'first', label: '第一作者', color: '#3B7CB8' },
-        { key: 'corr_only', label: '通信作者（非一作）', color: '#48A9C5' },
-        { key: 'coauthor', label: '合作作者', color: '#A5B4C6' }
+        { key: 'first', label: '第一作者', color: '#2E6DA4' },
+        { key: 'corr_only', label: '通信作者（非一作）', color: '#2F8578' },
+        { key: 'coauthor', label: '合作作者', color: '#94A3B8' }
       ]
     }[mode];
 
@@ -1377,32 +1424,36 @@
     var yMax = Math.ceil(maxAnnual / yStep) * yStep;
     var maxCum = Math.max(1, running);
 
-    // SVG 坐标系（护眼舒展边距 + 全字号 ≥ 12px）
-    var W = 640;
-    var H = 276;
-    var padL = 40;
-    var padR = 46;
-    var padT = 26;
-    var padB = 38;
+    // 统一标准图画布 920 × 440（内部字号严格锁定 13px–15px，0 处 <13px）
+    var W = 920;
+    var H = 440;
+    var padL = 64;
+    var padR = 68;
+    var padT = 44;
+    var padB = 56;
     var plotW = W - padL - padR;
     var plotH = H - padT - padB;
     var slotW = plotW / rows.length;
-    var barW = Math.min(44, Math.max(18, Math.round(slotW * 0.44)));
+    var barW = Math.min(64, Math.max(28, Math.round(slotW * 0.42)));
 
     function yAnnual(v) { return padT + plotH - (v / yMax) * plotH; }
-    function yCum(v) { return padT + plotH - (v / maxCum) * (plotH * 0.92); }
+    function yCum(v) { return padT + plotH - (v / maxCum) * (plotH * 0.90); }
+
+    var axisTitles =
+      '<text x="' + padL + '" y="22" text-anchor="start" fill="#4A5A6E" font-size="13" font-weight="600">年度发文（篇）</text>' +
+      '<text x="' + (W - padR) + '" y="22" text-anchor="end" fill="#2F8578" font-size="13" font-weight="600">累计发文（篇）</text>';
 
     var gridLines = '';
     for (var gv = 0; gv <= yMax; gv += yStep) {
       var gy = yAnnual(gv).toFixed(1);
-      gridLines += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="' + (gv === 0 ? '#D5DFE9' : '#DDE5EE') + '" stroke-dasharray="' + (gv === 0 ? '' : '3,3') + '" stroke-width="1"/>';
-      gridLines += '<text x="' + (padL - 9) + '" y="' + (Number(gy) + 4).toFixed(1) + '" text-anchor="end" fill="#5B6B7F" font-size="12">' + gv + '</text>';
+      gridLines += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="' + (gv === 0 ? '#CBD5E1' : '#E2E8F0') + '" stroke-dasharray="' + (gv === 0 ? '' : '4,4') + '" stroke-width="1"/>';
+      gridLines += '<text x="' + (padL - 12) + '" y="' + (Number(gy) + 4.5).toFixed(1) + '" text-anchor="end" fill="#4A5A6E" font-size="13">' + gv + '</text>';
     }
 
     // 右轴轻标注（累计最大与中值）
     var rightAxis =
-      '<text x="' + (W - padR + 9) + '" y="' + (yCum(maxCum) + 4).toFixed(1) + '" text-anchor="start" fill="#2F9E8B" font-size="12" font-weight="600">' + maxCum + '</text>' +
-      '<text x="' + (W - padR + 9) + '" y="' + (yCum(Math.round(maxCum / 2)) + 4).toFixed(1) + '" text-anchor="start" fill="#5B6B7F" font-size="12">' + Math.round(maxCum / 2) + '</text>';
+      '<text x="' + (W - padR + 12) + '" y="' + (yCum(maxCum) + 4.5).toFixed(1) + '" text-anchor="start" fill="#2F8578" font-size="13" font-weight="600">' + maxCum + '</text>' +
+      '<text x="' + (W - padR + 12) + '" y="' + (yCum(Math.round(maxCum / 2)) + 4.5).toFixed(1) + '" text-anchor="start" fill="#4A5A6E" font-size="13">' + Math.round(maxCum / 2) + '</text>';
 
     var colsSvg = '';
     var linePoints = [];
@@ -1422,26 +1473,27 @@
         var sh = (val / yMax) * plotH;
         yCursor -= sh;
         var isTop = (idx === nonZero.length - 1);
-        segs += '<rect class="trend-bar-seg" x="' + bx.toFixed(1) + '" y="' + yCursor.toFixed(1) + '" width="' + barW + '" height="' + Math.max(1, sh).toFixed(1) + '" fill="' + s.color + '"' + (isTop ? ' rx="3"' : '') + '/>';
+        segs += '<rect class="trend-bar-seg" x="' + bx.toFixed(1) + '" y="' + yCursor.toFixed(1) + '" width="' + barW + '" height="' + Math.max(2, sh).toFixed(1) + '" fill="' + s.color + '"' + (isTop ? ' rx="4"' : '') + '/>';
       });
 
-      var topLabelY = Math.max(16, yCursor - 7);
+      var topLabelY = Math.max(padT - 8, yCursor - 10);
       colsSvg += '<g class="trend-col-group" tabindex="0" role="button" aria-label="' + r.year + '年 ' + r.total + '篇论文，点击筛选" data-trend-idx="' + i + '" data-drill-year="' + r.year + '">' +
-        '<rect class="trend-col-bg" x="' + (padL + slotW * i + 2).toFixed(1) + '" y="' + padT + '" width="' + Math.max(10, slotW - 4).toFixed(1) + '" height="' + plotH + '" rx="6"/>' +
+        '<rect class="trend-col-bg" x="' + (padL + slotW * i + 4).toFixed(1) + '" y="' + padT + '" width="' + Math.max(12, slotW - 8).toFixed(1) + '" height="' + plotH + '" rx="8"/>' +
         segs +
-        (r.total > 0 ? '<text x="' + cx.toFixed(1) + '" y="' + topLabelY.toFixed(1) + '" text-anchor="middle" fill="#273240" font-size="12.5" font-weight="700">' + r.total + '</text>' : '') +
-        '<text x="' + cx.toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" fill="#475569" font-size="12.5" font-weight="600">' + r.year + '</text>' +
+        (r.total > 0 ? '<text x="' + cx.toFixed(1) + '" y="' + topLabelY.toFixed(1) + '" text-anchor="middle" fill="#273240" font-size="13.5" font-weight="600">' + r.total + '</text>' : '') +
+        '<text x="' + cx.toFixed(1) + '" y="' + (H - 20) + '" text-anchor="middle" fill="#273240" font-size="13.5" font-weight="600">' + r.year + '</text>' +
       '</g>';
 
-      dotsSvg += '<circle cx="' + cx.toFixed(1) + '" cy="' + cumY.toFixed(1) + '" r="3.8" fill="#FFFFFF" stroke="#2F9E8B" stroke-width="2" pointer-events="none"/>';
+      dotsSvg += '<circle cx="' + cx.toFixed(1) + '" cy="' + cumY.toFixed(1) + '" r="4.5" fill="#FFFFFF" stroke="#2F8578" stroke-width="2.2" pointer-events="none"/>';
     });
 
     var linePath = linePoints.length > 1
-      ? '<polyline fill="none" stroke="#2F9E8B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3" points="' + linePoints.join(' ') + '" pointer-events="none"/>'
+      ? '<polyline fill="none" stroke="#2F8578" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4" points="' + linePoints.join(' ') + '" pointer-events="none"/>'
       : '';
 
     svgWrap.innerHTML =
       '<svg class="trend-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="年度科研产出趋势组合图">' +
+        axisTitles +
         gridLines +
         rightAxis +
         colsSvg +
@@ -1496,10 +1548,10 @@
     }
 
     var buckets = [
-      { key: 'first_and_corr', label: '一作兼通信', color: '#3B7CB8', count: 0 },
-      { key: 'first_only', label: '第一作者', color: '#48A9C5', count: 0 },
-      { key: 'corr_only', label: '通信作者（非一作）', color: '#2F9E8B', count: 0 },
-      { key: 'coauthor', label: '合作作者', color: '#A5B4C6', count: 0 }
+      { key: 'first_and_corr', label: '一作兼通信', color: '#2E6DA4', count: 0 },
+      { key: 'first_only', label: '第一作者', color: '#2F8578', count: 0 },
+      { key: 'corr_only', label: '通信作者（非一作）', color: '#C88A2E', count: 0 },
+      { key: 'coauthor', label: '合作作者', color: '#94A3B8', count: 0 }
     ];
     var byKey = {};
     buckets.forEach(function (b) { byKey[b.key] = b; });
@@ -1559,7 +1611,7 @@
               '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="#F1F5F9" stroke-width="22"/>' +
               segsSvg +
               '<text x="100" y="95" text-anchor="middle" fill="#273240" font-size="30" font-weight="700">' + total + '</text>' +
-              '<text x="100" y="117" text-anchor="middle" fill="#5B6B7F" font-size="12.5" font-weight="600">一作/通信 ' + leadPct + '%</text>' +
+              '<text x="100" y="118" text-anchor="middle" fill="#4A5A6E" font-size="13" font-weight="600">一作/通信 ' + leadPct + '%</text>' +
             '</svg>' +
           '</div>' +
           '<div class="donut-legend">' + legendHtml + '</div>' +
@@ -1568,17 +1620,17 @@
           '<div class="micro-bar-row">' +
             '<div class="micro-bar-head"><strong>语种结构</strong><span>英文 ' + enCount + '（' + enPct + '%）· 中文 ' + zhCount + '（' + zhPct + '%）</span></div>' +
             '<div class="kpi-mini-bar" aria-hidden="true">' +
-              '<div class="kpi-mini-seg" style="width:' + enPct + '%;background:#3B7CB8;"></div>' +
-              '<div class="kpi-mini-seg" style="width:' + zhPct + '%;background:#48A9C5;"></div>' +
+              '<div class="kpi-mini-seg" style="width:' + enPct + '%;background:#2E6DA4;"></div>' +
+              '<div class="kpi-mini-seg" style="width:' + zhPct + '%;background:#2F8578;"></div>' +
             '</div>' +
           '</div>' +
           '<div class="micro-bar-row">' +
             '<div class="micro-bar-head"><strong>文献类型</strong><span>期刊 ' + typeCounts['journal-article'] + ' · 会议 ' + typeCounts['paper-conference'] + ' · 预印 ' + typeCounts.preprint + ' · 书章 ' + typeCounts.chapter + '</span></div>' +
             '<div class="kpi-mini-bar" aria-hidden="true">' +
-              '<div class="kpi-mini-seg" style="width:' + jPct + '%;background:#3B7CB8;"></div>' +
-              '<div class="kpi-mini-seg" style="width:' + cPct + '%;background:#48A9C5;"></div>' +
-              '<div class="kpi-mini-seg" style="width:' + pPct + '%;background:#7E72B8;"></div>' +
-              '<div class="kpi-mini-seg" style="width:' + chPct + '%;background:#A5B4C6;"></div>' +
+              '<div class="kpi-mini-seg" style="width:' + jPct + '%;background:#2E6DA4;"></div>' +
+              '<div class="kpi-mini-seg" style="width:' + cPct + '%;background:#2F8578;"></div>' +
+              '<div class="kpi-mini-seg" style="width:' + pPct + '%;background:#7C63A6;"></div>' +
+              '<div class="kpi-mini-seg" style="width:' + chPct + '%;background:#94A3B8;"></div>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -1937,26 +1989,63 @@
     });
   }
 
+  var PLAIN_METRIC_META = {
+    leadRate: {
+      label: '独立主导占比',
+      term: '学术指标：主导产出率（独著/一作/通讯占比）',
+      hint: '一作或通讯作者论文占总篇数比例'
+    },
+    harmonicCredit: {
+      label: '折算个人净产出',
+      term: '学术指标：Hagen 调和净贡献 C_H',
+      hint: '按作者位次加权折算后的个人净贡献篇数'
+    },
+    rankPremium: {
+      label: '合著主导含金量',
+      term: '学术指标：位次主导溢价（C_H / 分数计数）',
+      hint: '>1.0× 说明合著中通常位次靠前、挑大梁'
+    },
+    collabCoeff: {
+      label: '团队协作程度',
+      term: '学术指标：Ajiferuke 合作系数 CC',
+      hint: '0 为全独作，越接近 1 越偏向多人团队协作'
+    },
+    egoEfficiency: {
+      label: '合作圈跨度',
+      term: '学术指标：Burt 合作网络效率',
+      hint: '越高说明链接了多个不重叠的研究圈层'
+    },
+    venueEvenness: {
+      label: '发表期刊分散度',
+      term: '学术指标：期刊阵地香农均衡度 J',
+      hint: '越高说明发表阵地多元、不依赖单一期刊'
+    }
+  };
+
   function normalizeBibMetricCards(metrics) {
     var Bib = window.ScholarBibliometrics;
-    var palette = (Bib && Array.isArray(Bib.PALETTE)) ? Bib.PALETTE : ['#3B7CB8', '#48A9C5', '#2F9E8B', '#D98A3C', '#7E72B8', '#C96D7B'];
-    function toCard(m, idx) {
+    var palette = (Bib && Array.isArray(Bib.PALETTE)) ? Bib.PALETTE : ['#2E6DA4', '#2F8578', '#C88A2E', '#7C63A6', '#C65D4F', '#64748B'];
+    function toCard(m, idx, keyOverride) {
+      var key = keyOverride || m.key || '';
+      var plain = PLAIN_METRIC_META[key];
       var color = palette[(m.accentIndex != null ? m.accentIndex : idx) % palette.length];
       var val = m.formatted != null ? String(m.formatted)
         : (m.display != null ? String(m.display)
           : (m.value != null ? String(m.value) : '—'));
+      var subText = m.sub || m.desc || m.subtitle || (plain ? plain.hint : '');
       return {
-        label: m.label || m.title || '',
+        label: plain ? plain.label : (m.label || m.title || ''),
         value: val,
-        sub: m.sub || m.desc || m.subtitle || '',
+        sub: subText,
+        term: plain ? plain.term : (m.label || ''),
         color: color
       };
     }
     if (Array.isArray(metrics)) {
-      return metrics.map(toCard);
+      return metrics.map(function (m, idx) { return toCard(m, idx, m && m.key); });
     }
     if (metrics && typeof metrics === 'object') {
-      if (Array.isArray(metrics.cards)) return metrics.cards.map(toCard);
+      if (Array.isArray(metrics.cards)) return metrics.cards.map(function (m, idx) { return toCard(m, idx, m && m.key); });
       var orderedKeys = ['leadRate', 'harmonicCredit', 'rankPremium', 'collabCoeff', 'egoEfficiency', 'venueEvenness'];
       var keys = orderedKeys.filter(function (k) { return metrics[k] && typeof metrics[k] === 'object'; });
       Object.keys(metrics).forEach(function (k) {
@@ -1965,7 +2054,7 @@
         }
       });
       if (keys.length > 0) {
-        return keys.map(function (k, idx) { return toCard(metrics[k], idx); });
+        return keys.map(function (k, idx) { return toCard(metrics[k], idx, k); });
       }
     }
     return [];
@@ -1999,22 +2088,41 @@
     var filteredCount = Array.isArray(analysis.filteredPubs) ? analysis.filteredPubs.length : state.data.publications.length;
     $('bibScopeSummary').textContent = '当前口径命中 ' + filteredCount + ' 篇论文（共 ' + state.data.publications.length + ' 篇）· 点击节点或区块直达筛选';
 
-    // 渲染顶部 6 枚核心科学计量指标卡片
+    // 文献计量总览：当前情况总结
+    if (typeof Bib.buildBibSummary === 'function') {
+      renderSummaryBanner('bibOverviewSummaryBanner', Bib.buildBibSummary(analysis.filteredPubs || state.data.publications, analysis.metrics), '当前情况总结');
+    } else {
+      renderSummaryBanner('bibOverviewSummaryBanner', null);
+    }
+
+    // 渲染顶部 6 枚通俗化核心指标卡片
     var cards = normalizeBibMetricCards(analysis.metrics);
     $('bibMetricsGrid').innerHTML = cards.map(function (c) {
-      return '<div class="bib-kpi-card" style="border-top:3px solid ' + escapeHtml(c.color || '#2E6DA4') + ';">' +
+      return '<div class="bib-kpi-card" style="border-top:3px solid ' + escapeHtml(c.color || '#2E6DA4') + ';" title="' + escapeHtml(c.term || c.label) + '">' +
         '<div class="bib-kpi-label">' + escapeHtml(c.label) + '</div>' +
         '<div class="bib-kpi-val" style="color:' + escapeHtml(c.color || '#2E6DA4') + ';">' + escapeHtml(c.value) + '</div>' +
         '<div class="bib-kpi-sub">' + escapeHtml(c.sub) + '</div>' +
       '</div>';
     }).join('');
 
-    // 切换当前专注分析 Tab 并按需渲染对应 SVG 图谱
+    // 切换当前专注分析 Tab 并按需渲染对应 Tab 总结与 SVG 图谱
     var activeTab = state.bib.tab;
     ['theme', 'collab', 'strategy', 'synergy'].forEach(function (t) {
       var panel = $('bib-panel-' + t);
       if (panel) panel.hidden = (t !== activeTab);
     });
+
+    var tabBannerMap = {
+      theme: 'bibTabSummaryTheme',
+      collab: 'bibTabSummaryCollab',
+      strategy: 'bibTabSummaryStrategy',
+      synergy: 'bibTabSummarySynergy'
+    };
+    if (typeof Bib.buildBibTabSummary === 'function' && tabBannerMap[activeTab]) {
+      renderSummaryBanner(tabBannerMap[activeTab], Bib.buildBibTabSummary(activeTab, analysis), '本板块解读');
+    } else if (tabBannerMap[activeTab]) {
+      renderSummaryBanner(tabBannerMap[activeTab], null);
+    }
 
     if (activeTab === 'theme') {
       Bib.renderCallonStrategic($('bibChartCallon'), analysis, opts);
@@ -3668,6 +3776,13 @@
     var today = todayIso();
     var metrics = Sub.computeMetrics(list, today);
 
+    // 投稿追踪：当前情况总结
+    if (typeof Sub.buildSubmissionsSummary === 'function') {
+      renderSummaryBanner('subSummaryBanner', Sub.buildSubmissionsSummary(list, today), '投稿进展总结');
+    } else {
+      renderSummaryBanner('subSummaryBanner', null);
+    }
+
     // 4 枚 KPI 卡片
     $('subKpiGrid').innerHTML =
       '<div class="kpi-card">' +
@@ -3943,11 +4058,11 @@
       var it = r.item;
       var isAct = Sub.isActiveStatus(it.status);
       return '<tr>' +
-        '<td style="font-variant-numeric:tabular-nums;white-space:nowrap;">' + escapeHtml(it.submitted_at || '—') + (it.decided_at ? ('<div class="section-sub" style="font-size:12px;">' + escapeHtml(it.decided_at) + '</div>') : '') + '</td>' +
+        '<td style="font-variant-numeric:tabular-nums;white-space:nowrap;">' + escapeHtml(it.submitted_at || '—') + (it.decided_at ? ('<div class="section-sub" style="font-size:13.5px;">' + escapeHtml(it.decided_at) + '</div>') : '') + '</td>' +
         '<td><div style="font-weight:600;color:var(--fg);">' + escapeHtml(it.title) + '</div>' + (it.notes ? ('<div class="section-sub" style="margin-top:3px;">' + escapeHtml(it.notes) + '</div>') : '') + '</td>' +
         '<td>' + escapeHtml(it.venue || '—') + '</td>' +
         '<td>' + (it.tier ? ('<span class="pill pill-gray">' + escapeHtml(it.tier) + '</span>') : '—') + '</td>' +
-        '<td><span class="' + statusPillClass(it.status) + '">' + escapeHtml(it.status) + '</span>' + (it.stage && it.stage !== it.status ? ('<div class="section-sub" style="margin-top:3px;font-size:12.5px;">' + escapeHtml(it.stage) + '</div>') : '') + '</td>' +
+        '<td><span class="' + statusPillClass(it.status) + '">' + escapeHtml(it.status) + '</span>' + (it.stage && it.stage !== it.status ? ('<div class="section-sub" style="margin-top:3px;font-size:13.5px;">' + escapeHtml(it.stage) + '</div>') : '') + '</td>' +
         '<td style="font-variant-numeric:tabular-nums;white-space:nowrap;">' + (r.days != null ? ((isAct ? '已审 ' : '') + r.days + ' 天') : '—') + '</td>' +
         '<td><div class="kpi-actions" style="flex-wrap:wrap;">' +
           (it.status === '录用' ? '<button type="button" class="btn btn-sm" data-sub-promote="' + r.idx + '">转入公开论文库</button>' : '') +

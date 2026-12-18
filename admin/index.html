@@ -179,30 +179,34 @@
             </div>
           </div>
 
+          <!-- 板块前置：当前情况总结 -->
+          <div class="summary-banner" id="overviewSummaryBanner" hidden></div>
+
           <!-- 顶部 4 枚高信息密度 KPI 卡片 -->
           <div class="kpi-grid-4" id="overviewKpiGrid"></div>
 
-          <!-- 中上排：年度产出趋势组合图 (2) + 作者角色环形图 (1) -->
-          <div class="dash-grid-2-1">
-            <div class="surface dash-card">
-              <div class="dash-card-head">
-                <div>
-                  <h3 class="section-title">年度科研产出趋势</h3>
-                  <div class="section-sub">堆叠柱状图叠加累计趋势曲线 · 点击年份柱直达论文筛选</div>
-                </div>
-                <div class="segmented" id="trendModeSeg" role="tablist" aria-label="年度趋势维度切换">
-                  <button type="button" class="seg-btn active" data-trend-mode="tier">按收录层级</button>
-                  <button type="button" class="seg-btn" data-trend-mode="lang">按语种</button>
-                  <button type="button" class="seg-btn" data-trend-mode="role">按作者位次</button>
-                </div>
+          <!-- 年度科研产出趋势（独占整行通栏 920×440，与全站标准图统一风格大小） -->
+          <div class="surface dash-card" style="margin-bottom:18px;">
+            <div class="dash-card-head">
+              <div>
+                <h3 class="section-title">年度科研产出趋势</h3>
+                <div class="section-sub">每年发文构成与累计增长曲线 · 点击任意年份柱筛选该年论文</div>
               </div>
-              <div class="chart-legend" id="trendLegend"></div>
-              <div class="trend-chart-stage" id="chartTrendWrap">
-                <div id="chartTrendSvg"></div>
-                <div class="chart-tooltip" id="trendTooltip" hidden></div>
+              <div class="segmented" id="trendModeSeg" role="tablist" aria-label="年度趋势维度切换">
+                <button type="button" class="seg-btn active" data-trend-mode="tier">按收录层级</button>
+                <button type="button" class="seg-btn" data-trend-mode="lang">按语种</button>
+                <button type="button" class="seg-btn" data-trend-mode="role">按作者位次</button>
               </div>
             </div>
+            <div class="chart-legend" id="trendLegend"></div>
+            <div class="trend-chart-stage" id="chartTrendWrap">
+              <div id="chartTrendSvg"></div>
+              <div class="chart-tooltip" id="trendTooltip" hidden></div>
+            </div>
+          </div>
 
+          <!-- 中排 1（两列齐高）：作者角色与成果结构 + 最新学术动态时间线 -->
+          <div class="dash-grid-2">
             <div class="surface dash-card">
               <div class="dash-card-head">
                 <div>
@@ -212,9 +216,19 @@
               </div>
               <div id="chartRoleWrap"></div>
             </div>
+
+            <div class="surface dash-card">
+              <div class="dash-card-head">
+                <div>
+                  <h3 class="section-title">最新学术动态时间线</h3>
+                  <div class="section-sub">聚合论文、奖项与报告最新 6 条 · 点击直接滑出编辑</div>
+                </div>
+              </div>
+              <div id="chartTimelineWrap"></div>
+            </div>
           </div>
 
-          <!-- 中下排：收录/高频期刊 (1) + 合作者/基金产出 (1) -->
+          <!-- 中排 2（两列齐高）：收录/高频期刊 + 合作者/基金产出 -->
           <div class="dash-grid-2">
             <div class="surface dash-card">
               <div class="dash-card-head">
@@ -245,31 +259,19 @@
             </div>
           </div>
 
-          <!-- 底排：研究主题高频关键词图谱 (1) + 最新学术动态时间线 (1) -->
-          <div class="dash-grid-2">
-            <div class="surface dash-card">
-              <div class="dash-card-head">
-                <div>
-                  <h3 class="section-title">研究主题高频关键词图谱</h3>
-                  <div class="section-sub">按出现频次分级呈现 · 点击主题词检索相关论文</div>
-                </div>
-                <div class="segmented" id="kwLangSeg" role="tablist" aria-label="关键词语种切换">
-                  <button type="button" class="seg-btn active" data-kw-lang="zh">中文</button>
-                  <button type="button" class="seg-btn" data-kw-lang="en">English</button>
-                </div>
+          <!-- 底排（整行宽幅）：研究主题高频关键词图谱 -->
+          <div class="surface dash-card">
+            <div class="dash-card-head">
+              <div>
+                <h3 class="section-title">研究主题高频关键词图谱</h3>
+                <div class="section-sub">按出现频次分级呈现 · 点击主题词检索相关论文</div>
               </div>
-              <div id="chartKeywordsWrap"></div>
-            </div>
-
-            <div class="surface dash-card">
-              <div class="dash-card-head">
-                <div>
-                  <h3 class="section-title">最新学术动态时间线</h3>
-                  <div class="section-sub">聚合论文、奖项与报告最新 6 条 · 点击直接滑出编辑</div>
-                </div>
+              <div class="segmented" id="kwLangSeg" role="tablist" aria-label="关键词语种切换">
+                <button type="button" class="seg-btn active" data-kw-lang="zh">中文</button>
+                <button type="button" class="seg-btn" data-kw-lang="en">English</button>
               </div>
-              <div id="chartTimelineWrap"></div>
             </div>
+            <div id="chartKeywordsWrap"></div>
           </div>
         </section>
 
@@ -311,7 +313,10 @@
             </div>
           </div>
 
-          <!-- 顶部 6 枚核心科学计量指标条 -->
+          <!-- 文献计量总览：当前情况总结 -->
+          <div class="summary-banner" id="bibOverviewSummaryBanner" hidden></div>
+
+          <!-- 顶部 6 枚核心指标条（通俗去术语化） -->
           <div class="bib-kpi-grid" id="bibMetricsGrid"></div>
 
           <!-- 4 个专注分析 Tab -->
@@ -325,14 +330,15 @@
             <div class="section-sub" id="bibScopeSummary">基于当前口径实时计算 · 点击节点或区块直达论文库</div>
           </div>
 
-          <!-- Tab 1: 主题结构与演进 -->
+          <!-- Tab 1: 主题结构与演进（全部 920px 通栏统一呈现） -->
           <div id="bib-panel-theme" class="bib-panel">
+            <div class="summary-banner" id="bibTabSummaryTheme" hidden></div>
             <div class="bib-stack">
               <div class="surface dash-card">
                 <div class="dash-card-head">
                   <div>
-                    <h3 class="section-title">Callon 战略坐标图（向心度 × 密度四象限）</h3>
-                    <div class="section-sub">两阶段 Louvain 聚类识别核心成熟主题、孤立专深主题、基础通用主题与新兴边缘主题</div>
+                    <h3 class="section-title">研究方向成熟度四象限（Callon 战略坐标图）</h3>
+                    <div class="section-sub">一眼看出哪些是核心成熟主干、哪些是专深专题、哪些是基础方向或新兴探索</div>
                   </div>
                   <button type="button" class="btn btn-sm" data-export-svg="bibChartCallon" data-export-name="callon-strategic-diagram.svg">导出 SVG</button>
                 </div>
@@ -342,8 +348,8 @@
               <div class="surface dash-card">
                 <div class="dash-card-head">
                   <div>
-                    <h3 class="section-title">关键词共现网络图谱</h3>
-                    <div class="section-sub">悬停节点自动高亮直接共现邻边与关联主题 · 点击节点检索相关论文</div>
+                    <h3 class="section-title">研究主题关联网络（关键词共现图谱）</h3>
+                    <div class="section-sub">悬停任意主题词自动高亮共同出现的关联词 · 点击直接查看相关论文</div>
                   </div>
                   <div class="kpi-actions">
                     <div class="segmented" id="bibCowordLangSeg" role="tablist" aria-label="共现网络语种">
@@ -360,45 +366,44 @@
                 <div class="bib-chart-stage" id="bibChartCoword"></div>
               </div>
 
-              <div class="bib-grid-2">
-                <div class="surface dash-card">
-                  <div class="dash-card-head">
-                    <div>
-                      <h3 class="section-title">研究主题演进时区图</h3>
-                      <div class="section-sub">追踪各主题簇随年份的涌现、延续与重心迁移轨迹</div>
-                    </div>
-                    <button type="button" class="btn btn-sm" data-export-svg="bibChartTimezone" data-export-name="thematic-timezone.svg">导出 SVG</button>
+              <div class="surface dash-card">
+                <div class="dash-card-head">
+                  <div>
+                    <h3 class="section-title">研究方向年度演进轨迹（主题时区图）</h3>
+                    <div class="section-sub">看清每个研究方向从哪一年起步、何时活跃以及重心如何迁移</div>
                   </div>
-                  <div class="bib-chart-stage" id="bibChartTimezone"></div>
+                  <button type="button" class="btn btn-sm" data-export-svg="bibChartTimezone" data-export-name="thematic-timezone.svg">导出 SVG</button>
                 </div>
+                <div class="bib-chart-stage" id="bibChartTimezone"></div>
+              </div>
 
-                <div class="surface dash-card">
-                  <div class="dash-card-head">
-                    <div>
-                      <h3 class="section-title">双语发表主题对照蝴蝶图</h3>
-                      <div class="section-sub">对照中文成果与英文成果的主题分布差异与国际化策略</div>
-                    </div>
-                    <button type="button" class="btn btn-sm" data-export-svg="bibChartButterfly" data-export-name="bilingual-butterfly.svg">导出 SVG</button>
+              <div class="surface dash-card">
+                <div class="dash-card-head">
+                  <div>
+                    <h3 class="section-title">中文与英文发表主题对照（双语蝴蝶图）</h3>
+                    <div class="section-sub">对比中文论文与英文论文各自侧重哪些主题，直观呈现国际化发表策略</div>
                   </div>
-                  <div class="bib-chart-stage" id="bibChartButterfly"></div>
+                  <button type="button" class="btn btn-sm" data-export-svg="bibChartButterfly" data-export-name="bilingual-butterfly.svg">导出 SVG</button>
                 </div>
+                <div class="bib-chart-stage" id="bibChartButterfly"></div>
               </div>
             </div>
           </div>
 
-          <!-- Tab 2: 合作格局与贡献 -->
+          <!-- Tab 2: 合作格局与贡献（全部 920px 通栏统一呈现） -->
           <div id="bib-panel-collab" class="bib-panel" hidden>
+            <div class="summary-banner" id="bibTabSummaryCollab" hidden></div>
             <div class="bib-stack">
               <div class="surface dash-card">
                 <div class="dash-card-head">
                   <div>
-                    <h3 class="section-title">自我中心合作网络与中心性排行</h3>
-                    <div class="section-sub">支持含本人全景视图与去自我节点（Alter-Alter）结构洞子社群切换 · 悬停高亮合作连边</div>
+                    <h3 class="section-title">科研合作关系网络与核心伙伴排行</h3>
+                    <div class="section-sub">支持在「含本人全景」与「只看合作者圈层」之间切换 · 悬停高亮共同发文连线</div>
                   </div>
                   <div class="kpi-actions">
                     <div class="segmented" id="bibEgoModeSeg" role="tablist" aria-label="合作网络拓扑模式">
                       <button type="button" class="seg-btn active" data-ego-mode="with_ego">含本人全景</button>
-                      <button type="button" class="seg-btn" data-ego-mode="alter_only">去自我结构洞</button>
+                      <button type="button" class="seg-btn" data-ego-mode="alter_only">只看合作者圈层</button>
                     </div>
                     <button type="button" class="btn btn-sm" data-export-svg="bibChartCoauthor" data-export-name="coauthor-network.svg">导出 SVG</button>
                   </div>
@@ -406,40 +411,39 @@
                 <div class="bib-chart-stage" id="bibChartCoauthor"></div>
               </div>
 
-              <div class="bib-grid-2">
-                <div class="surface dash-card">
-                  <div class="dash-card-head">
-                    <div>
-                      <h3 class="section-title">合作者演进与稳定性气泡图</h3>
-                      <div class="section-sub">横轴为首次合作年份、纵轴为持续合作篇数，区分核心固定圈与新兴跨校合作</div>
-                    </div>
-                    <button type="button" class="btn btn-sm" data-export-svg="bibChartTrajectory" data-export-name="collaborator-trajectory.svg">导出 SVG</button>
+              <div class="surface dash-card">
+                <div class="dash-card-head">
+                  <div>
+                    <h3 class="section-title">合作者长短线分布（首次合作年份 × 累计篇数）</h3>
+                    <div class="section-sub">区分长期固定合作核心圈与近年新增的跨校/新伙伴</div>
                   </div>
-                  <div class="bib-chart-stage" id="bibChartTrajectory"></div>
+                  <button type="button" class="btn btn-sm" data-export-svg="bibChartTrajectory" data-export-name="collaborator-trajectory.svg">导出 SVG</button>
                 </div>
+                <div class="bib-chart-stage" id="bibChartTrajectory"></div>
+              </div>
 
-                <div class="surface dash-card">
-                  <div class="dash-card-head">
-                    <div>
-                      <h3 class="section-title">作者贡献度四模型与年度净贡献曲线</h3>
-                      <div class="section-sub">对比全计数、几何、Hagen 调和与分数计数，验证产出增长由主导力驱动</div>
-                    </div>
-                    <button type="button" class="btn btn-sm" data-export-svg="bibChartCredit" data-export-name="credit-allocation.svg">导出 SVG</button>
+              <div class="surface dash-card">
+                <div class="dash-card-head">
+                  <div>
+                    <h3 class="section-title">个人折算净贡献与年度增长曲线（四类计数模型对比）</h3>
+                    <div class="section-sub">扣除合著人数稀释后，验证近年产出跃升是否由自身主导力驱动</div>
                   </div>
-                  <div class="bib-chart-stage" id="bibChartCredit"></div>
+                  <button type="button" class="btn btn-sm" data-export-svg="bibChartCredit" data-export-name="credit-allocation.svg">导出 SVG</button>
                 </div>
+                <div class="bib-chart-stage" id="bibChartCredit"></div>
               </div>
             </div>
           </div>
 
           <!-- Tab 3: 基金与阵地战略 -->
           <div id="bib-panel-strategy" class="bib-panel" hidden>
+            <div class="summary-banner" id="bibTabSummaryStrategy" hidden></div>
             <div class="bib-stack">
               <div class="surface dash-card">
                 <div class="dash-card-head">
                   <div>
-                    <h3 class="section-title">基金大类 → 研究主题 → 收录层级（三元桑基图）</h3>
-                    <div class="section-sub">悬停任意节点高亮全链路流向带 · 基金结项溯源与投稿升级战略诊断</div>
+                    <h3 class="section-title">基金项目 → 研究主题 → 发表级别流向（三元桑基图）</h3>
+                    <div class="section-sub">悬停任意节点高亮完整产出链路 · 一键用于项目结项溯源与投稿升级规划</div>
                   </div>
                   <button type="button" class="btn btn-sm" data-export-svg="bibChartSankey" data-export-name="three-field-sankey.svg">导出 SVG</button>
                 </div>
@@ -449,8 +453,8 @@
               <div class="surface dash-card">
                 <div class="dash-card-head">
                   <div>
-                    <h3 class="section-title">主题 × 收录层级二模气泡热力图与阵地多元化诊断</h3>
-                    <div class="section-sub">气泡大小表示篇数、色深表示一作/通信主导占比 · 附期刊多元化指数与会议转期刊追踪</div>
+                    <h3 class="section-title">各研究主题在不同发表级别的分布（气泡热力图与会议转期刊追踪）</h3>
+                    <div class="section-sub">圆点越大表示篇数越多、颜色越深表示一作/通讯主导比例越高 · 附期刊多元化诊断</div>
                   </div>
                   <button type="button" class="btn btn-sm" data-export-svg="bibChartHeatmap" data-export-name="topic-tier-heatmap.svg">导出 SVG</button>
                 </div>
@@ -461,12 +465,13 @@
 
           <!-- Tab 4: 多维学术节奏 -->
           <div id="bib-panel-synergy" class="bib-panel" hidden>
+            <div class="summary-banner" id="bibTabSummarySynergy" hidden></div>
             <div class="bib-stack">
               <div class="surface dash-card">
                 <div class="dash-card-head">
                   <div>
-                    <h3 class="section-title">多维科研活跃度协同时间轴</h3>
-                    <div class="section-sub">论文产出 × 获奖记录 × 学术报告 × 会议交流 × 助教实践跨年耦合全景</div>
+                    <h3 class="section-title">论文、获奖与学术交流跨年节奏全景</h3>
+                    <div class="section-sub">上下对齐对照各年份发文、获奖、做报告、参会与助教实践的联动走势</div>
                   </div>
                   <button type="button" class="btn btn-sm" data-export-svg="bibChartSynergy" data-export-name="academic-synergy-timeline.svg">导出 SVG</button>
                 </div>
@@ -974,6 +979,9 @@
 
             <!-- 已加载核心数据主体 -->
             <div id="subDataBody" hidden>
+              <!-- 投稿追踪：当前情况总结 -->
+              <div class="summary-banner" id="subSummaryBanner" hidden></div>
+
               <!-- 4 枚投稿 KPI 卡片 -->
               <div class="kpi-grid-4" id="subKpiGrid"></div>
 

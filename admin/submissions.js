@@ -26,25 +26,26 @@
   ];
 
   const STATUS_COLORS = {
-    '审稿中': '#3B7CB8',
-    '返修中': '#D98A3C',
-    '录用': '#2F9E8B',
-    '退稿': '#C96D7B',
-    '撤稿': '#A5B4C6'
+    '审稿中': '#2E6DA4',
+    '返修中': '#C88A2E',
+    '录用': '#2F8578',
+    '退稿': '#C65D4F',
+    '撤稿': '#64748B'
   };
   const STATUS_SOFT = {
-    '审稿中': '#EBF3FA',
-    '返修中': '#FDF4EA',
-    '录用': '#EAF7F4',
-    '退稿': '#FBF0F2',
+    '审稿中': '#EDF5FB',
+    '返修中': '#FDF5E7',
+    '录用': '#EAF6F3',
+    '退稿': '#FCEFEE',
     '撤稿': '#F1F5F9'
   };
   const COLORS = {
     fg: '#273240',
-    fgSecondary: '#475569',
-    muted: '#5B6B7F',
-    neutral: '#A5B4C6',
-    grid: '#DDE5EE',
+    fgSecondary: '#3C4B5E',
+    muted: '#4A5A6E',
+    neutral: '#64748B',
+    axis: '#CBD5E1',
+    grid: '#E2E8F0',
     border: '#E6ECF2',
     bgSoft: '#F6F8FB',
     surface: '#FFFFFF',
@@ -460,7 +461,7 @@
     }).sort((a, b) => b.total - a.total || (b.lastSubmittedAt || '').localeCompare(a.lastSubmittedAt || '') || a.venue.localeCompare(b.venue));
   }
 
-  // ==================== 4. 轻量护眼高清 SVG 概览图 ====================
+  // ==================== 4. 轻量护眼高清 SVG 概览图（全站统一标准图 920×440，字号 13–15px） ====================
   function escXml(str) {
     return String(str == null ? '' : str)
       .replace(/&/g, '&amp;')
@@ -474,21 +475,91 @@
     return Number.isFinite(v) ? Number(v).toFixed(1) : '0';
   }
 
+  function truncateStr(str, maxLen) {
+    const s = String(str == null ? '' : str);
+    if (s.length <= maxLen) return s;
+    return s.slice(0, Math.max(1, maxLen - 1)) + '…';
+  }
+
+  function buildSubmissionsSummary(list, todayStr) {
+    const safeList = Array.isArray(list) ? list : [];
+    const refToday = normalizeDateStr(todayStr) || getLocalTodayStr();
+    if (!safeList.length) {
+      return {
+        headline: '尚未载入个人投稿记录',
+        summary: '当前私密投稿库为空。导入已有 YAML/CSV 或新增第一条投稿后，这里会自动总结在审进度、录用命中率与审稿周期画像。',
+        highlights: ['支持 YAML / CSV 导入', '双库物理隔离']
+      };
+    }
+
+    const normList = safeList.map((r, i) => normalizeRecord(r, i));
+    const m = computeMetrics(normList, refToday);
+    const venues = buildVenueIntelligence(normList, refToday);
+
+    // 找等待最久的在审/返修稿件
+    const activeItems = normList
+      .filter(r => isActiveStatus(r.status))
+      .map(r => Object.assign({}, r, { dur: calcDurationDays(r, refToday) }))
+      .sort((a, b) => (b.dur == null ? -1 : b.dur) - (a.dur == null ? -1 : a.dur));
+    const longest = activeItems[0] || null;
+
+    let activeText = '当前暂无在审或返修稿件。';
+    if (m.activeCount > 0) {
+      const waitDetail = longest
+        ? `，其中等待最久的是《${truncateStr(longest.title || '未命名稿件', 18)}》（投向${longest.venue || '待定刊物'}，已等待 ${longest.dur != null ? longest.dur : 0} 天）`
+        : '';
+      activeText = `当前共有 ${m.activeCount} 篇推进中（${m.inReviewCount} 篇审稿中、${m.revisionCount} 篇返修中）${waitDetail}。`;
+    }
+
+    const rateText = m.decidedCount > 0
+      ? `单次投递录用率为 ${Math.round(m.acceptanceRate * 100)}%（${m.acceptedCount}/${m.decidedCount}），已结案独立稿件最终命中率达 ${Math.round(m.manuscriptAcceptRate * 100)}%（${m.manuscriptAcceptCount}/${m.decidedManuscriptCount}）。`
+      : '目前尚无已结案的录用/退稿样本，待结果回填后自动核算录用率。';
+
+    const cycleParts = [];
+    if (m.avgAcceptDays != null) cycleParts.push(`录用平均耗时 ${Math.round(m.avgAcceptDays)} 天（中位 ${Math.round(m.medianAcceptDays)} 天）`);
+    if (m.avgRejectDays != null) cycleParts.push(`退稿平均耗时 ${Math.round(m.avgRejectDays)} 天`);
+    const cycleText = cycleParts.length ? cycleParts.join('，') + '。' : '';
+
+    const topVenue = venues[0];
+    const bestHitVenue = venues
+      .filter(v => v.decidedCount >= 2 && v.accepted > 0)
+      .sort((a, b) => (b.acceptRate - a.acceptRate) || (b.accepted - a.accepted))[0];
+    let venueText = '';
+    if (topVenue) {
+      venueText = `个人投递最多的是「${topVenue.venue}」（${topVenue.total} 次）`;
+      if (bestHitVenue && bestHitVenue.venue !== topVenue.venue) {
+        venueText += `，命中表现最佳的是「${bestHitVenue.venue}」（录用 ${bestHitVenue.accepted}/${bestHitVenue.decidedCount} 次）`;
+      }
+      venueText += '。';
+    }
+
+    return {
+      headline: `私密投稿库总览（共 ${m.total} 次投递 · ${m.manuscriptCount} 篇独立稿件）`,
+      summary: `${activeText}${rateText}${cycleText}${venueText}`,
+      highlights: [
+        `推进中 ${m.activeCount} 篇`,
+        m.decidedManuscriptCount > 0 ? `稿件命中率 ${Math.round(m.manuscriptAcceptRate * 100)}%` : `独立稿件 ${m.manuscriptCount} 篇`,
+        m.avgAcceptDays != null ? `录用均时 ${Math.round(m.avgAcceptDays)} 天` : `累计投递 ${m.total} 次`
+      ]
+    };
+  }
+
   function renderSubmissionOverviewSvg(list, todayStr) {
-    const W = 860, H = 236;
+    const W = 920, H = 440;
     const safeList = Array.isArray(list) ? list : [];
     const refToday = normalizeDateStr(todayStr) || getLocalTodayStr();
     if (!safeList.length) {
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;height:auto;font-family:${FONT_FAMILY};">
         <rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="${COLORS.bgSoft}"/>
-        <text x="${W / 2}" y="${H / 2}" text-anchor="middle" dominant-baseline="middle" fill="${COLORS.muted}" font-size="14">暂无投稿记录，导入或新增第一条投稿后自动生成周期与转化统计图</text>
+        <text x="${W / 2}" y="${H / 2}" text-anchor="middle" dominant-baseline="middle" fill="${COLORS.muted}" font-size="14.5">暂无投稿记录，导入或新增第一条投稿后自动生成周期与转化统计图</text>
       </svg>`;
     }
 
     const normList = safeList.map((r, i) => normalizeRecord(r, i));
     const m = computeMetrics(normList, refToday);
+    const topH = 250;
 
-    // 左侧（0..418）：状态分布水平条形图
+    // 左上卡（0..448）：投稿结果分布
     const rows = [
       { label: '录用', count: m.acceptedCount, color: STATUS_COLORS['录用'] },
       { label: '审稿中', count: m.inReviewCount, color: STATUS_COLORS['审稿中'] },
@@ -498,18 +569,18 @@
     ];
     const maxCnt = Math.max(1, ...rows.map(r => r.count));
     const leftBars = rows.map((r, i) => {
-      const y = 58 + i * 32;
-      const bw = (r.count / maxCnt) * 218;
+      const y = 62 + i * 35;
+      const bw = (r.count / maxCnt) * 234;
       const pct = m.total > 0 ? Math.round((r.count / m.total) * 100) : 0;
       return `<g data-tip-title="${escXml(r.label)}" data-tip-lines="${escXml(`投递次数：${r.count} 次（占全部 ${pct}%）`)}">
-        <text x="72" y="${y + 15}" text-anchor="end" fill="${COLORS.fg}" font-size="13" font-weight="600">${escXml(r.label)}</text>
-        <rect x="84" y="${y + 2}" width="218" height="18" rx="5" fill="${COLORS.bgSoft}"/>
-        ${bw > 0 ? `<rect x="84" y="${y + 2}" width="${fmt1(Math.max(4, bw))}" height="18" rx="5" fill="${r.color}" fill-opacity="0.88"/>` : ''}
-        <text x="312" y="${y + 15}" fill="${COLORS.fgSecondary}" font-size="12.5" font-weight="600">${r.count} 次 (${pct}%)</text>
+        <text x="74" y="${y + 15}" text-anchor="end" fill="${COLORS.fg}" font-size="13.5" font-weight="600">${escXml(r.label)}</text>
+        <rect x="86" y="${y + 1}" width="234" height="20" rx="5" fill="${COLORS.bgSoft}"/>
+        ${bw > 0 ? `<rect x="86" y="${y + 1}" width="${fmt1(Math.max(5, bw))}" height="20" rx="5" fill="${r.color}" fill-opacity="0.88"/>` : ''}
+        <text x="330" y="${y + 15.5}" fill="${COLORS.fgSecondary}" font-size="13" font-weight="600">${r.count} 次 (${pct}%)</text>
       </g>`;
     }).join('');
 
-    // 右侧（442..844）：录用 vs 退稿审稿周期区间分布（须线 + 中位菱形 + 均值圆点）
+    // 右上卡（464..920）：录用 vs 退稿审稿周期箱线图
     const acceptDurs = normList.filter(r => r.status === '录用').map(r => calcDurationDays(r, refToday)).filter(v => v != null).sort((a, b) => a - b);
     const rejectDurs = normList.filter(r => r.status === '退稿').map(r => calcDurationDays(r, refToday)).filter(v => v != null).sort((a, b) => a - b);
     const activeDurs = normList.filter(r => isActiveStatus(r.status)).map(r => calcDurationDays(r, refToday)).filter(v => v != null).sort((a, b) => a - b);
@@ -517,7 +588,7 @@
     const allDurs = acceptDurs.concat(rejectDurs, activeDurs);
     const maxDay = Math.max(30, ...(allDurs.length ? allDurs : [60]));
     const axisMax = Math.ceil(maxDay / 30) * 30;
-    const rx0 = 516, rx1 = 824, rPlotW = rx1 - rx0;
+    const rx0 = 544, rx1 = 892, rPlotW = rx1 - rx0;
     const sx = d => rx0 + (Math.min(axisMax, Math.max(0, d)) / axisMax) * rPlotW;
 
     const tickCount = 4;
@@ -525,8 +596,8 @@
     for (let i = 0; i <= tickCount; i++) {
       const val = Math.round((axisMax * i) / tickCount);
       const tx = sx(val);
-      xTicks.push(`<line x1="${fmt1(tx)}" y1="54" x2="${fmt1(tx)}" y2="188" stroke="${COLORS.grid}" stroke-width="1" stroke-dasharray="3 3"/>
-        <text x="${fmt1(tx)}" y="206" text-anchor="middle" fill="${COLORS.muted}" font-size="12">${val}天</text>`);
+      xTicks.push(`<line x1="${fmt1(tx)}" y1="60" x2="${fmt1(tx)}" y2="206" stroke="${COLORS.grid}" stroke-width="1" stroke-dasharray="4 4"/>
+        <text x="${fmt1(tx)}" y="228" text-anchor="middle" fill="${COLORS.muted}" font-size="13">${val}天</text>`);
     }
 
     function quantile(sorted, q) {
@@ -537,14 +608,14 @@
     }
 
     const boxRows = [
-      { label: '录用', durs: acceptDurs, color: STATUS_COLORS['录用'], soft: STATUS_SOFT['录用'], y: 86 },
-      { label: '退稿', durs: rejectDurs, color: STATUS_COLORS['退稿'], soft: STATUS_SOFT['退稿'], y: 146 }
+      { label: '录用', durs: acceptDurs, color: STATUS_COLORS['录用'], soft: STATUS_SOFT['录用'], y: 98 },
+      { label: '退稿', durs: rejectDurs, color: STATUS_COLORS['退稿'], soft: STATUS_SOFT['退稿'], y: 164 }
     ];
 
     const boxSvg = boxRows.map(br => {
       if (!br.durs.length) {
-        return `<text x="${rx0 - 12}" y="${br.y + 4}" text-anchor="end" fill="${COLORS.fg}" font-size="13" font-weight="600">${br.label}</text>
-          <text x="${(rx0 + rx1) / 2}" y="${br.y + 4}" text-anchor="middle" fill="${COLORS.muted}" font-size="12">暂无带完整日期的${br.label}样本</text>`;
+        return `<text x="${rx0 - 12}" y="${br.y + 4.5}" text-anchor="end" fill="${COLORS.fg}" font-size="13.5" font-weight="600">${br.label}</text>
+          <text x="${(rx0 + rx1) / 2}" y="${br.y + 4.5}" text-anchor="middle" fill="${COLORS.muted}" font-size="13">暂无带完整日期的${br.label}样本</text>`;
       }
       const mn = br.durs[0];
       const mx = br.durs[br.durs.length - 1];
@@ -558,41 +629,84 @@
         `区间：最短 ${mn} 天 ～ 最长 ${mx} 天（IQR ${Math.round(q1)}–${Math.round(q3)} 天）`
       ];
       const xMin = sx(mn), xMax = sx(mx), xQ1 = sx(q1), xQ3 = sx(q3), xMed = sx(med), xMean = sx(mean);
+      const lblX = Math.max(rx0 + 70, Math.min(rx1 - 70, xMean));
       return `<g data-tip-title="${escXml(`${br.label}审稿周期分布`)}" data-tip-lines="${escXml(tipLines.join('|'))}">
-        <text x="${rx0 - 12}" y="${br.y + 4}" text-anchor="end" fill="${COLORS.fg}" font-size="13" font-weight="600">${br.label}</text>
+        <text x="${rx0 - 12}" y="${br.y + 4.5}" text-anchor="end" fill="${COLORS.fg}" font-size="13.5" font-weight="600">${br.label}</text>
         <line x1="${fmt1(xMin)}" y1="${br.y}" x2="${fmt1(xMax)}" y2="${br.y}" stroke="${br.color}" stroke-width="2" stroke-opacity="0.65"/>
-        <line x1="${fmt1(xMin)}" y1="${br.y - 7}" x2="${fmt1(xMin)}" y2="${br.y + 7}" stroke="${br.color}" stroke-width="2"/>
-        <line x1="${fmt1(xMax)}" y1="${br.y - 7}" x2="${fmt1(xMax)}" y2="${br.y + 7}" stroke="${br.color}" stroke-width="2"/>
-        <rect x="${fmt1(xQ1)}" y="${br.y - 11}" width="${fmt1(Math.max(4, xQ3 - xQ1))}" height="22" rx="4" fill="${br.soft}" stroke="${br.color}" stroke-width="1.8"/>
-        <line x1="${fmt1(xMed)}" y1="${br.y - 12}" x2="${fmt1(xMed)}" y2="${br.y + 12}" stroke="${br.color}" stroke-width="2.6"/>
-        <circle cx="${fmt1(xMean)}" cy="${br.y}" r="4.5" fill="${br.color}" stroke="#FFFFFF" stroke-width="1.6"/>
-        <text x="${fmt1(Math.min(rx1 - 2, xMean))}" y="${br.y - 16}" text-anchor="middle" fill="${COLORS.fgSecondary}" font-size="12" font-weight="600">均 ${Math.round(mean)}天 / 中位 ${Math.round(med)}天</text>
+        <line x1="${fmt1(xMin)}" y1="${br.y - 8}" x2="${fmt1(xMin)}" y2="${br.y + 8}" stroke="${br.color}" stroke-width="2"/>
+        <line x1="${fmt1(xMax)}" y1="${br.y - 8}" x2="${fmt1(xMax)}" y2="${br.y + 8}" stroke="${br.color}" stroke-width="2"/>
+        <rect x="${fmt1(xQ1)}" y="${br.y - 12}" width="${fmt1(Math.max(4, xQ3 - xQ1))}" height="24" rx="4" fill="${br.soft}" stroke="${br.color}" stroke-width="1.8"/>
+        <line x1="${fmt1(xMed)}" y1="${br.y - 13}" x2="${fmt1(xMed)}" y2="${br.y + 13}" stroke="${br.color}" stroke-width="2.6"/>
+        <circle cx="${fmt1(xMean)}" cy="${br.y}" r="5" fill="${br.color}" stroke="#FFFFFF" stroke-width="1.8"/>
+        <text x="${fmt1(lblX)}" y="${br.y - 18}" text-anchor="middle" fill="${COLORS.fgSecondary}" font-size="13" font-weight="600">均 ${Math.round(mean)}天 / 中位 ${Math.round(med)}天</text>
       </g>`;
     }).join('');
 
-    // 当前最长在审标尺（如有在审）
     const activeLine = m.longestActiveDays != null
       ? `<g data-tip-title="当前最长在审耗时" data-tip-lines="${escXml(`当前最长在审/返修已等待 ${m.longestActiveDays} 天`)}">
-          <line x1="${fmt1(sx(m.longestActiveDays))}" y1="54" x2="${fmt1(sx(m.longestActiveDays))}" y2="188" stroke="${STATUS_COLORS['审稿中']}" stroke-width="1.8" stroke-dasharray="5 3"/>
-          <text x="${fmt1(Math.min(rx1 - 4, sx(m.longestActiveDays) + 4))}" y="66" text-anchor="${sx(m.longestActiveDays) > rx1 - 95 ? 'end' : 'start'}" fill="${STATUS_COLORS['审稿中']}" font-size="12" font-weight="600">最长在审 ${m.longestActiveDays}天</text>
+          <line x1="${fmt1(sx(m.longestActiveDays))}" y1="60" x2="${fmt1(sx(m.longestActiveDays))}" y2="206" stroke="${STATUS_COLORS['审稿中']}" stroke-width="1.8" stroke-dasharray="5 3"/>
+          <text x="${fmt1(Math.min(rx1 - 4, sx(m.longestActiveDays) + 6))}" y="74" text-anchor="${sx(m.longestActiveDays) > rx1 - 115 ? 'end' : 'start'}" fill="${STATUS_COLORS['审稿中']}" font-size="13" font-weight="600">最长在审 ${m.longestActiveDays}天</text>
         </g>`
       : '';
+
+    // 下半区（Y: 266..440）：高频投递期刊/会议命中概览（Top 6 两列排布）
+    const topVenues = buildVenueIntelligence(normList, refToday).slice(0, 6);
+    const maxV = Math.max(1, ...topVenues.map(v => v.total));
+    const venueRowsSvg = topVenues.map((v, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const baseX = col === 0 ? 18 : 472;
+      const y = 314 + row * 38;
+      const barStart = baseX + 166;
+      const barMaxW = 194;
+      const wAcc = (v.accepted / maxV) * barMaxW;
+      const wAct = (v.active / maxV) * barMaxW;
+      const wRej = (v.rejected / maxV) * barMaxW;
+      const wWth = (v.withdrawn / maxV) * barMaxW;
+      const tipLines = [
+        `累计投递：${v.total} 次（录用 ${v.accepted} · 退稿 ${v.rejected} · 在审 ${v.active}${v.withdrawn ? ` · 撤稿 ${v.withdrawn}` : ''}）`,
+        v.acceptRate != null ? `录用率：${Math.round(v.acceptRate * 100)}%` : '暂无已决样本'
+      ];
+      return `<g data-tip-title="${escXml(v.venue)}" data-tip-lines="${escXml(tipLines.join('|'))}">
+        <text x="${barStart - 10}" y="${y + 15}" text-anchor="end" fill="${COLORS.fg}" font-size="13" font-weight="500">${escXml(truncateStr(v.venue, 11))}</text>
+        <rect x="${barStart}" y="${y + 2}" width="${barMaxW}" height="18" rx="4" fill="${COLORS.bgSoft}"/>
+        ${wAcc > 0 ? `<rect x="${barStart}" y="${y + 2}" width="${fmt1(wAcc)}" height="18" rx="3" fill="${STATUS_COLORS['录用']}" fill-opacity="0.88"/>` : ''}
+        ${wAct > 0 ? `<rect x="${fmt1(barStart + wAcc)}" y="${y + 2}" width="${fmt1(wAct)}" height="18" rx="3" fill="${STATUS_COLORS['审稿中']}" fill-opacity="0.88"/>` : ''}
+        ${wRej > 0 ? `<rect x="${fmt1(barStart + wAcc + wAct)}" y="${y + 2}" width="${fmt1(wRej)}" height="18" rx="3" fill="${STATUS_COLORS['退稿']}" fill-opacity="0.84"/>` : ''}
+        ${wWth > 0 ? `<rect x="${fmt1(barStart + wAcc + wAct + wRej)}" y="${y + 2}" width="${fmt1(wWth)}" height="18" rx="3" fill="${STATUS_COLORS['撤稿']}" fill-opacity="0.8"/>` : ''}
+        <text x="${barStart + barMaxW + 10}" y="${y + 15}" fill="${COLORS.muted}" font-size="13" font-weight="600">${v.accepted}/${v.total}</text>
+      </g>`;
+    }).join('');
 
     const acceptPctTxt = m.decidedCount > 0 ? `${Math.round(m.acceptanceRate * 100)}%` : '—';
     const msPctTxt = m.decidedManuscriptCount > 0 ? `${Math.round(m.manuscriptAcceptRate * 100)}%` : '—';
 
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;height:auto;font-family:${FONT_FAMILY};">
-      <rect x="0" y="0" width="414" height="${H}" rx="12" fill="#FFFFFF" stroke="${COLORS.border}" stroke-width="1"/>
-      <text x="18" y="28" fill="${COLORS.fg}" font-size="13.5" font-weight="700">投稿结果分布与转化概览</text>
-      <text x="396" y="28" text-anchor="end" fill="${COLORS.muted}" font-size="12">投递录用 ${acceptPctTxt} · 稿件命中 ${msPctTxt}</text>
+      <rect x="0" y="0" width="448" height="${topH}" rx="12" fill="#FFFFFF" stroke="${COLORS.border}" stroke-width="1"/>
+      <text x="18" y="30" fill="${COLORS.fg}" font-size="15" font-weight="600">投稿结果分布与转化概览</text>
+      <text x="430" y="30" text-anchor="end" fill="${COLORS.muted}" font-size="13">投递录用 ${acceptPctTxt} · 稿件命中 ${msPctTxt}</text>
       ${leftBars}
 
-      <rect x="430" y="0" width="430" height="${H}" rx="12" fill="#FFFFFF" stroke="${COLORS.border}" stroke-width="1"/>
-      <text x="448" y="28" fill="${COLORS.fg}" font-size="13.5" font-weight="700">录用 vs 退稿审稿周期对比</text>
-      <text x="842" y="28" text-anchor="end" fill="${COLORS.muted}" font-size="12">箱体=IQR · 竖线=中位 · 圆点=均值</text>
+      <rect x="464" y="0" width="456" height="${topH}" rx="12" fill="#FFFFFF" stroke="${COLORS.border}" stroke-width="1"/>
+      <text x="482" y="30" fill="${COLORS.fg}" font-size="15" font-weight="600">录用 vs 退稿审稿周期对比</text>
+      <text x="902" y="30" text-anchor="end" fill="${COLORS.muted}" font-size="13">箱体=四分位 · 圆点=均值</text>
       ${xTicks.join('')}
+      <line x1="${rx0}" y1="206" x2="${rx1}" y2="206" stroke="${COLORS.axis}" stroke-width="1.2"/>
       ${boxSvg}
       ${activeLine}
+
+      <rect x="0" y="266" width="${W}" height="174" rx="12" fill="#FFFFFF" stroke="${COLORS.border}" stroke-width="1"/>
+      <text x="18" y="294" fill="${COLORS.fg}" font-size="15" font-weight="600">高频投递期刊 / 会议命中概览（Top 6）</text>
+      <g transform="translate(560, 290)">
+        <rect x="0" y="-10" width="11" height="11" rx="2" fill="${STATUS_COLORS['录用']}"/>
+        <text x="16" y="0" fill="${COLORS.muted}" font-size="13">录用</text>
+        <rect x="64" y="-10" width="11" height="11" rx="2" fill="${STATUS_COLORS['审稿中']}"/>
+        <text x="80" y="0" fill="${COLORS.muted}" font-size="13">在审/返修</text>
+        <rect x="162" y="-10" width="11" height="11" rx="2" fill="${STATUS_COLORS['退稿']}"/>
+        <text x="178" y="0" fill="${COLORS.muted}" font-size="13">退稿</text>
+        <text x="228" y="0" fill="${COLORS.muted}" font-size="13">（右标：录用/总投）</text>
+      </g>
+      ${venueRowsSvg}
     </svg>`;
   }
 
@@ -938,6 +1052,7 @@
     computeMetrics: computeMetrics,
     groupByManuscript: groupByManuscript,
     buildVenueIntelligence: buildVenueIntelligence,
+    buildSubmissionsSummary: buildSubmissionsSummary,
     renderSubmissionOverviewSvg: renderSubmissionOverviewSvg,
     parseImportedText: parseImportedText,
     mergeRecords: mergeRecords,

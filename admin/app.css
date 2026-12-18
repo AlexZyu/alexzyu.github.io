@@ -15,8 +15,8 @@
   --surface-hover: #F3F6FA;
 
   --fg: #273240;
-  --fg-secondary: #475569;
-  --muted: #5B6B7F;
+  --fg-secondary: #3E4C5E;
+  --muted: #4A5A6E;
 
   --border: #E6ECF2;
   --border-strong: #D5DFE9;
@@ -116,7 +116,7 @@ a:hover {
   background: var(--surface-subtle);
   color: var(--muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -280,7 +280,7 @@ a:hover {
 }
 
 .sidebar-sub {
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--muted);
 }
 
@@ -325,7 +325,7 @@ a:hover {
   margin-left: auto;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   background: var(--surface-subtle);
   color: var(--muted);
@@ -368,10 +368,10 @@ a:hover {
 
 .nav-group-label {
   padding: 2px 13px 4px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
 
 .sidebar-footer {
@@ -393,12 +393,12 @@ a:hover {
 }
 
 .user-avatar {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: var(--primary-soft);
   color: var(--primary);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -419,7 +419,7 @@ a:hover {
 }
 
 .user-name {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--fg);
   white-space: nowrap;
@@ -428,7 +428,7 @@ a:hover {
 }
 
 .user-mode {
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--muted);
 }
 
@@ -436,7 +436,7 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: 13.5px;
   padding: 0 2px;
 }
 
@@ -555,7 +555,7 @@ a:hover {
   background: var(--surface-subtle);
   border: 1px solid var(--border);
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -769,6 +769,67 @@ a:hover {
   color: var(--muted);
 }
 
+/* ==================== Summary Banner (当前情况总结) ==================== */
+.summary-banner {
+  background: #F3F7FB;
+  border: 1px solid #DCE7F2;
+  border-left: 3px solid var(--primary);
+  border-radius: var(--radius-md);
+  padding: 15px 18px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.summary-banner-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.summary-banner-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #E2EEF8;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.summary-banner-text {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--fg);
+}
+
+.summary-banner-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.summary-banner-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid #D6E4F0;
+  color: var(--fg-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ==================== 1. Research Overview Dashboard (Native SVG) ==================== */
 .overview-header {
   display: flex;
@@ -828,11 +889,11 @@ a:hover {
 }
 
 .kpi-card-tag {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--primary);
   background: var(--primary-soft);
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 999px;
   white-space: nowrap;
 }
@@ -878,10 +939,10 @@ a:hover {
 }
 
 .kpi-card-sub {
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .kpi-mini-bar {
@@ -904,7 +965,7 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1091,7 +1152,7 @@ a:hover {
   padding-top: 6px;
   border-top: 1px solid var(--border);
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 /* Donut Chart + Structure Bars */
@@ -1333,9 +1394,9 @@ a:hover {
 }
 
 .kw-cnt {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  opacity: 0.82;
+  opacity: 0.85;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1400,13 +1461,13 @@ a:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
 .timeline-title {
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--fg);
   line-height: 1.45;
@@ -1417,7 +1478,7 @@ a:hover {
 }
 
 .timeline-sub {
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -1510,9 +1571,9 @@ a:hover {
 }
 
 .bib-kpi-sub {
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--muted);
-  line-height: 1.4;
+  line-height: 1.45;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1534,26 +1595,28 @@ a:hover {
 .bib-stack {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
 }
 
 .bib-grid-2 {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: 1fr;
+  gap: 20px;
 }
 
 .bib-chart-stage {
   position: relative;
   width: 100%;
-  min-height: 240px;
+  min-height: 260px;
   overflow-x: auto;
 }
 
 .bib-chart-stage svg {
   width: 100%;
+  max-width: 100%;
   height: auto;
   display: block;
+  margin: 0 auto;
 }
 
 .modal-card-wide {
@@ -1744,7 +1807,7 @@ a:hover {
 .missing-capsule-cnt {
   padding: 1px 7px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   background: var(--amber-soft);
   color: var(--accent-amber);
@@ -1962,7 +2025,7 @@ a:hover {
   gap: 4px;
   padding: 2px 9px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -2191,7 +2254,7 @@ a:hover {
 }
 
 .form-hint {
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--muted);
   margin-top: 5px;
 }
@@ -2262,7 +2325,7 @@ a:hover {
 
 .author-table th {
   background: var(--bg);
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
   font-weight: 600;
 }
@@ -2288,7 +2351,7 @@ a:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 12.5px;
+  font-size: 13px;
   transition: all var(--transition);
 }
 
@@ -2354,7 +2417,7 @@ a:hover {
 }
 
 .preview-box-label {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--muted);
   letter-spacing: 0.02em;
@@ -2685,9 +2748,9 @@ a:hover {
 .sub-days-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 9px;
+  padding: 2px 10px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   background: var(--primary-soft);
   color: var(--primary);
@@ -2716,9 +2779,9 @@ a:hover {
 }
 
 .sub-active-note {
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--muted);
-  line-height: 1.5;
+  line-height: 1.55;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -2842,7 +2905,7 @@ a:hover {
 
 .sub-attempt-note {
   width: 100%;
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--muted);
   margin-top: 2px;
 }
@@ -2917,16 +2980,16 @@ a:hover {
 }
 
 .sub-venue-stat-lbl {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
 .sub-venue-notes {
   margin: 0;
   padding-left: 16px;
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--fg-secondary);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .sub-venue-notes li {
