@@ -700,6 +700,61 @@
   note_en: ""
   citation_gbt_override: ""
   citation_apa_override: ""
+- slug: "2026-01-01"
+  date: "2026-01-01"
+  published_date: "2026"
+  uploaded_at: "2026-12-18"
+  updated_at: "2026-12-18"
+  pub_type: journal-article
+  paper_lang: zh
+  status: published
+  title_zh: 公共图书馆阅读市集的构建逻辑及实践策略
+  title_en: Construction Logic and Practical Strategies of Reading Markets in Public Libraries
+  venue_zh: 图书馆理论与实践
+  venue_en: Library Theory and Practice
+  volume: ""
+  issue: ""
+  pages: 1-9
+  doi: 10.14064/j.cnki.issn1005-8214.20261217.002
+  doi_exempt: false
+  pdf: /files/publications/2026-zhu-construction-logic-practical-strategies-reading.pdf
+  external_url: ""
+  indexing:
+    - CSSCI扩展版
+  funding:
+    - 国家社会科学基金重大项目(24&ZD182)
+  authors:
+    - name_zh: 朱雨萌
+      name_en: Yumeng Zhu
+      is_self: false
+      corresponding: false
+      orcid: ""
+    - name_zh: 朱禹
+      name_en: Yu Zhu
+      is_self: true
+      corresponding: false
+      orcid: 0000-0002-2548-828X
+    - name_zh: 陈雅
+      name_en: Ya Chen
+      is_self: false
+      corresponding: false
+      orcid: ""
+  keywords_zh:
+    - 公共图书馆
+    - 阅读市集
+    - 公共文化服务
+    - 空间三元辩证法
+  keywords_en:
+    - public libraries
+    - reading markets
+    - public cultural services
+    - the trialectics of spatiality
+  tldr_zh: ""
+  tldr_en: ""
+  note_zh: ""
+  note_en: ""
+  citation_gbt_override: ""
+  citation_apa_override: ""
 - slug: "2025-11-25"
   date: "2025-11-25"
   published_date: 2025-11
