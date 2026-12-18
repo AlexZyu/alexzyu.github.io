@@ -11,6 +11,8 @@
   <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" defer></script>
   <script src="./citation.js" defer></script>
+  <script src="./bibliometrics.js" defer></script>
+  <script src="./submissions.js" defer></script>
   <script src="./github.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
@@ -75,6 +77,10 @@
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
           <span>科研全景概览</span>
         </button>
+        <button type="button" class="nav-item" data-view="bibliometrics">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>文献计量分析</span>
+        </button>
         <button type="button" class="nav-item" data-view="health">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           <span>元数据体检</span>
@@ -103,6 +109,14 @@
         <button type="button" class="nav-item" data-view="exports">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span>报奖与导出</span>
+        </button>
+
+        <div class="nav-divider" aria-hidden="true"></div>
+        <div class="nav-group-label">私密工作区</div>
+        <button type="button" class="nav-item" data-view="submissions">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>投稿追踪</span>
+          <span class="nav-badge nav-badge-cyan" id="navSubActiveCount" hidden>0</span>
         </button>
       </nav>
 
@@ -257,6 +271,211 @@
               <div id="chartTimelineWrap"></div>
             </div>
           </div>
+        </section>
+
+        <!-- 1.5 文献计量分析（专业科学计量 10 大图谱） -->
+        <section id="view-bibliometrics" class="view-section">
+          <!-- 全局计量口径筛选栏 -->
+          <div class="surface bib-filter-bar">
+            <div class="bib-filter-group">
+              <label class="bib-filter-label" for="bibYearStart">年份范围</label>
+              <select class="select bib-select" id="bibYearStart" aria-label="起始年份"><option value="">起始年</option></select>
+              <span class="bib-filter-sep">–</span>
+              <select class="select bib-select" id="bibYearEnd" aria-label="结束年份"><option value="">结束年</option></select>
+            </div>
+
+            <div class="bib-filter-group">
+              <label class="bib-filter-label" for="bibScope">成果口径</label>
+              <select class="select bib-select-md" id="bibScope" aria-label="成果口径">
+                <option value="all">全部成果</option>
+                <option value="formal">仅正式期刊与会议</option>
+                <option value="exclude_preprint">排除预印本与未报告</option>
+              </select>
+            </div>
+
+            <div class="bib-filter-group">
+              <span class="bib-filter-label">时间基准</span>
+              <div class="segmented" id="bibDateFieldSeg" role="tablist" aria-label="时间基准切换">
+                <button type="button" class="seg-btn active" data-bib-date="published_date">正式发表年</button>
+                <button type="button" class="seg-btn" data-bib-date="date">录用归档年</button>
+              </div>
+            </div>
+
+            <div class="bib-filter-group bib-filter-right">
+              <label class="checkbox-inline" title="归并中英文同义关键词（如 AIGC / 生成式AI 等）">
+                <input type="checkbox" id="chkBibSynonyms" checked>
+                <span>同义词归并</span>
+              </label>
+              <button type="button" class="btn btn-sm" id="btnBibSynonymsModal">查看词表</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnBibReset">重置</button>
+            </div>
+          </div>
+
+          <!-- 顶部 6 枚核心科学计量指标条 -->
+          <div class="bib-kpi-grid" id="bibMetricsGrid"></div>
+
+          <!-- 4 个专注分析 Tab -->
+          <div class="bib-tab-bar">
+            <div class="segmented bib-tab-seg" id="bibTabSeg" role="tablist" aria-label="文献计量分析维度">
+              <button type="button" class="seg-btn active" data-bib-tab="theme">主题结构与演进</button>
+              <button type="button" class="seg-btn" data-bib-tab="collab">合作格局与贡献</button>
+              <button type="button" class="seg-btn" data-bib-tab="strategy">基金与阵地战略</button>
+              <button type="button" class="seg-btn" data-bib-tab="synergy">多维学术节奏</button>
+            </div>
+            <div class="section-sub" id="bibScopeSummary">基于当前口径实时计算 · 点击节点或区块直达论文库</div>
+          </div>
+
+          <!-- Tab 1: 主题结构与演进 -->
+          <div id="bib-panel-theme" class="bib-panel">
+            <div class="bib-stack">
+              <div class="surface dash-card">
+                <div class="dash-card-head">
+                  <div>
+                    <h3 class="section-title">Callon 战略坐标图（向心度 × 密度四象限）</h3>
+                    <div class="section-sub">两阶段 Louvain 聚类识别核心成熟主题、孤立专深主题、基础通用主题与新兴边缘主题</div>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-export-svg="bibChartCallon" data-export-name="callon-strategic-diagram.svg">导出 SVG</button>
+                </div>
+                <div class="bib-chart-stage" id="bibChartCallon"></div>
+              </div>
+
+              <div class="surface dash-card">
+                <div class="dash-card-head">
+                  <div>
+                    <h3 class="section-title">关键词共现网络图谱</h3>
+                    <div class="section-sub">悬停节点自动高亮直接共现邻边与关联主题 · 点击节点检索相关论文</div>
+                  </div>
+                  <div class="kpi-actions">
+                    <div class="segmented" id="bibCowordLangSeg" role="tablist" aria-label="共现网络语种">
+                      <button type="button" class="seg-btn active" data-cw-lang="zh">中文</button>
+                      <button type="button" class="seg-btn" data-cw-lang="en">English</button>
+                    </div>
+                    <div class="segmented" id="bibCowordMinFreqSeg" role="tablist" aria-label="最小词频过滤">
+                      <button type="button" class="seg-btn active" data-cw-min="1">词频 ≥ 1</button>
+                      <button type="button" class="seg-btn" data-cw-min="2">词频 ≥ 2</button>
+                    </div>
+                    <button type="button" class="btn btn-sm" data-export-svg="bibChartCoword" data-export-name="coword-network.svg">导出 SVG</button>
+                  </div>
+                </div>
+                <div class="bib-chart-stage" id="bibChartCoword"></div>
+              </div>
+
+              <div class="bib-grid-2">
+                <div class="surface dash-card">
+                  <div class="dash-card-head">
+                    <div>
+                      <h3 class="section-title">研究主题演进时区图</h3>
+                      <div class="section-sub">追踪各主题簇随年份的涌现、延续与重心迁移轨迹</div>
+                    </div>
+                    <button type="button" class="btn btn-sm" data-export-svg="bibChartTimezone" data-export-name="thematic-timezone.svg">导出 SVG</button>
+                  </div>
+                  <div class="bib-chart-stage" id="bibChartTimezone"></div>
+                </div>
+
+                <div class="surface dash-card">
+                  <div class="dash-card-head">
+                    <div>
+                      <h3 class="section-title">双语发表主题对照蝴蝶图</h3>
+                      <div class="section-sub">对照中文成果与英文成果的主题分布差异与国际化策略</div>
+                    </div>
+                    <button type="button" class="btn btn-sm" data-export-svg="bibChartButterfly" data-export-name="bilingual-butterfly.svg">导出 SVG</button>
+                  </div>
+                  <div class="bib-chart-stage" id="bibChartButterfly"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: 合作格局与贡献 -->
+          <div id="bib-panel-collab" class="bib-panel" hidden>
+            <div class="bib-stack">
+              <div class="surface dash-card">
+                <div class="dash-card-head">
+                  <div>
+                    <h3 class="section-title">自我中心合作网络与中心性排行</h3>
+                    <div class="section-sub">支持含本人全景视图与去自我节点（Alter-Alter）结构洞子社群切换 · 悬停高亮合作连边</div>
+                  </div>
+                  <div class="kpi-actions">
+                    <div class="segmented" id="bibEgoModeSeg" role="tablist" aria-label="合作网络拓扑模式">
+                      <button type="button" class="seg-btn active" data-ego-mode="with_ego">含本人全景</button>
+                      <button type="button" class="seg-btn" data-ego-mode="alter_only">去自我结构洞</button>
+                    </div>
+                    <button type="button" class="btn btn-sm" data-export-svg="bibChartCoauthor" data-export-name="coauthor-network.svg">导出 SVG</button>
+                  </div>
+                </div>
+                <div class="bib-chart-stage" id="bibChartCoauthor"></div>
+              </div>
+
+              <div class="bib-grid-2">
+                <div class="surface dash-card">
+                  <div class="dash-card-head">
+                    <div>
+                      <h3 class="section-title">合作者演进与稳定性气泡图</h3>
+                      <div class="section-sub">横轴为首次合作年份、纵轴为持续合作篇数，区分核心固定圈与新兴跨校合作</div>
+                    </div>
+                    <button type="button" class="btn btn-sm" data-export-svg="bibChartTrajectory" data-export-name="collaborator-trajectory.svg">导出 SVG</button>
+                  </div>
+                  <div class="bib-chart-stage" id="bibChartTrajectory"></div>
+                </div>
+
+                <div class="surface dash-card">
+                  <div class="dash-card-head">
+                    <div>
+                      <h3 class="section-title">作者贡献度四模型与年度净贡献曲线</h3>
+                      <div class="section-sub">对比全计数、几何、Hagen 调和与分数计数，验证产出增长由主导力驱动</div>
+                    </div>
+                    <button type="button" class="btn btn-sm" data-export-svg="bibChartCredit" data-export-name="credit-allocation.svg">导出 SVG</button>
+                  </div>
+                  <div class="bib-chart-stage" id="bibChartCredit"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: 基金与阵地战略 -->
+          <div id="bib-panel-strategy" class="bib-panel" hidden>
+            <div class="bib-stack">
+              <div class="surface dash-card">
+                <div class="dash-card-head">
+                  <div>
+                    <h3 class="section-title">基金大类 → 研究主题 → 收录层级（三元桑基图）</h3>
+                    <div class="section-sub">悬停任意节点高亮全链路流向带 · 基金结项溯源与投稿升级战略诊断</div>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-export-svg="bibChartSankey" data-export-name="three-field-sankey.svg">导出 SVG</button>
+                </div>
+                <div class="bib-chart-stage" id="bibChartSankey"></div>
+              </div>
+
+              <div class="surface dash-card">
+                <div class="dash-card-head">
+                  <div>
+                    <h3 class="section-title">主题 × 收录层级二模气泡热力图与阵地多元化诊断</h3>
+                    <div class="section-sub">气泡大小表示篇数、色深表示一作/通信主导占比 · 附期刊多元化指数与会议转期刊追踪</div>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-export-svg="bibChartHeatmap" data-export-name="topic-tier-heatmap.svg">导出 SVG</button>
+                </div>
+                <div class="bib-chart-stage" id="bibChartHeatmap"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 4: 多维学术节奏 -->
+          <div id="bib-panel-synergy" class="bib-panel" hidden>
+            <div class="bib-stack">
+              <div class="surface dash-card">
+                <div class="dash-card-head">
+                  <div>
+                    <h3 class="section-title">多维科研活跃度协同时间轴</h3>
+                    <div class="section-sub">论文产出 × 获奖记录 × 学术报告 × 会议交流 × 助教实践跨年耦合全景</div>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-export-svg="bibChartSynergy" data-export-name="academic-synergy-timeline.svg">导出 SVG</button>
+                </div>
+                <div class="bib-chart-stage" id="bibChartSynergy"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bib-tooltip" id="bibTooltip" hidden></div>
         </section>
 
         <!-- 2. 元数据体检（独立专注页面） -->
@@ -642,6 +861,229 @@
             </div>
           </div>
         </section>
+
+        <!-- 7. 投稿追踪（私密工作区 · 物理隔离独立私有库） -->
+        <section id="view-submissions" class="view-section">
+          <!-- 未登录隐私锁屏态 -->
+          <div class="surface sub-lock-card" id="subLockedCard">
+            <div class="sub-lock-icon">
+              <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3>投稿追踪属于私密工作区</h3>
+            <p class="section-sub" style="max-width:520px;margin:0 auto 20px;">
+              全部投稿记录独立存储在您的 GitHub 私有仓库（默认 <code>AlexZyu/scholar-private-data</code>），公开学术主页仓库 0 写入、0 暴露。请登录 GitHub 解锁同步，或在本地临时预览导入文件。
+            </p>
+            <div class="kpi-actions" style="justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="btnSubLoginGithub">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                <span>使用 GitHub 登录解锁私有库</span>
+              </button>
+              <label class="btn">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>本地临时预览 YAML / CSV（不上传）</span>
+                <input type="file" accept=".yml,.yaml,.csv,text/csv,text/yaml" id="subLocalPreviewFile" hidden>
+              </label>
+            </div>
+          </div>
+
+          <!-- 已解锁 / 本地预览工作台 -->
+          <div id="subWorkspace" hidden>
+            <!-- 安全警示横幅：当检测到私有仓库实际为 Public 时提醒 -->
+            <div class="sub-warning-banner" id="subPublicWarning" hidden>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span>安全提示：当前配置的投稿仓库在 GitHub 上为 <strong>公开（Public）</strong> 状态！为保护未发表稿件与审稿记录，请立即前往 GitHub 仓库 Settings → Danger Zone 将其更改为 <strong>Private</strong>。</span>
+            </div>
+
+            <!-- 连接错误提示 -->
+            <div class="auth-error" id="subErrorBanner" style="margin:0 0 16px;" hidden></div>
+
+            <!-- 独立私有库操作栏（物理隔离于公开站发布按钮） -->
+            <div class="surface sub-action-bar">
+              <div class="sub-status-group">
+                <span class="sub-sync-pill" id="subSyncStatus">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <span id="subSyncStatusText">等待连接私有库</span>
+                </span>
+                <span class="section-sub" id="subRepoMetaText"></span>
+              </div>
+
+              <div class="sub-action-btns">
+                <button type="button" class="btn btn-primary" id="btnSubSavePrivate" disabled>
+                  <span class="sub-dirty-dot" id="subDirtyDot" hidden></span>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  <span id="btnSubSaveLabel">保存至私有库</span>
+                </button>
+                <button type="button" class="btn" id="btnSubNew">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  <span>新增投稿</span>
+                </button>
+                <label class="btn btn-sm">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>导入 YAML/CSV</span>
+                  <input type="file" accept=".yml,.yaml,.csv,text/csv,text/yaml" id="subImportFile" hidden>
+                </label>
+                <button type="button" class="btn btn-sm" id="btnSubExportCsv">导出 CSV</button>
+                <button type="button" class="btn btn-sm" id="btnSubExportYaml">导出 YAML</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnSubToggleSettings">私有库设置</button>
+              </div>
+            </div>
+
+            <!-- 可折叠私有仓库设置 -->
+            <div class="surface surface-pad" id="subSettingsPanel" hidden>
+              <div class="section-head" style="margin-bottom:12px;">
+                <div>
+                  <h3 class="section-title">独立私有仓库配置</h3>
+                  <div class="section-sub">仅保存在当前浏览器本地，读写均直连 GitHub API，不经过任何第三方服务器</div>
+                </div>
+              </div>
+              <div class="form-grid-3">
+                <div class="form-field">
+                  <label for="subCfgOwner">GitHub Owner</label>
+                  <input type="text" class="input" id="subCfgOwner" placeholder="AlexZyu">
+                </div>
+                <div class="form-field">
+                  <label for="subCfgRepo">私有仓库名</label>
+                  <input type="text" class="input" id="subCfgRepo" placeholder="scholar-private-data">
+                </div>
+                <div class="form-field">
+                  <label for="subCfgPath">数据文件路径</label>
+                  <input type="text" class="input" id="subCfgPath" placeholder="submissions.yml">
+                </div>
+              </div>
+              <div class="kpi-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="btnSubSaveSettings">保存并重新同步</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnSubResetSettings">恢复默认配置</button>
+              </div>
+            </div>
+
+            <!-- 首次初始化空态 -->
+            <div class="surface sub-init-card" id="subInitEmptyCard" hidden>
+              <div class="sub-dropzone" id="subInitDropzone">
+                <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <h3>私有仓库尚未初始化投稿台账</h3>
+                <p class="section-sub">将您的 <code>submissions.yml</code> 或 Excel 导出的 <code>.csv</code> 拖放到此处，或点击下方按钮一键导入并保存至私有库</p>
+                <div class="kpi-actions" style="justify-content:center;margin-top:14px;flex-wrap:wrap;">
+                  <label class="btn btn-primary">
+                    <span>选择本地 YAML / CSV 文件导入</span>
+                    <input type="file" accept=".yml,.yaml,.csv,text/csv,text/yaml" id="subInitFileInput" hidden>
+                  </label>
+                  <button type="button" class="btn" id="btnSubInitNew">从零新建第一条记录</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 已加载核心数据主体 -->
+            <div id="subDataBody" hidden>
+              <!-- 4 枚投稿 KPI 卡片 -->
+              <div class="kpi-grid-4" id="subKpiGrid"></div>
+
+              <!-- 轻量 SVG 转化与审稿周期概览 -->
+              <div class="surface dash-card" style="margin-bottom:18px;">
+                <div class="dash-card-head">
+                  <div>
+                    <h3 class="section-title">投稿结果分布与审稿周期对比</h3>
+                    <div class="section-sub">统计录用、退稿、在审、返修占比及录用/退稿审稿耗时分位</div>
+                  </div>
+                </div>
+                <div class="bib-chart-stage" style="min-height:180px;" id="subOverviewChartWrap"></div>
+              </div>
+
+              <!-- 当前在审 / 返修置顶看板 -->
+              <div class="surface surface-pad" id="subActiveBoardWrap" hidden>
+                <div class="section-head">
+                  <div>
+                    <h3 class="section-title">当前在审 / 返修置顶看板</h3>
+                    <div class="section-sub">实时计算已审天数，支持一键更新审稿结果</div>
+                  </div>
+                  <span class="pill pill-primary" id="subActiveCountPill">0 篇进行中</span>
+                </div>
+                <div class="sub-active-grid" id="subActiveBoardGrid"></div>
+              </div>
+
+              <!-- 三视图 Tab 切换 -->
+              <div class="bib-tab-bar">
+                <div class="segmented bib-tab-seg" id="subViewTabSeg" role="tablist" aria-label="投稿追踪视图切换">
+                  <button type="button" class="seg-btn active" data-sub-tab="manuscripts">按稿件历程串联</button>
+                  <button type="button" class="seg-btn" data-sub-tab="list">明细清单（替代 Excel）</button>
+                  <button type="button" class="seg-btn" data-sub-tab="venues">个人期刊情报库</button>
+                </div>
+                <div class="section-sub" id="subViewStatsText"></div>
+              </div>
+
+              <!-- 视图 ①：按稿件历程串联 -->
+              <div id="sub-tab-manuscripts">
+                <div class="toolbar">
+                  <div class="search-box">
+                    <svg class="icon icon-sm search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="search" class="input" id="subMsSearch" placeholder="搜索稿件题名、目标期刊、备注...">
+                  </div>
+                  <select class="select toolbar-select" id="subMsFilter" aria-label="按稿件状态筛选">
+                    <option value="all">全部稿件</option>
+                    <option value="active">仅看在审 / 返修</option>
+                    <option value="accepted">已最终录用</option>
+                    <option value="multi">多次改投（≥2 次）</option>
+                  </select>
+                </div>
+                <div class="sub-ms-list" id="subManuscriptList"></div>
+              </div>
+
+              <!-- 视图 ②：明细清单（替代 Excel） -->
+              <div id="sub-tab-list" hidden>
+                <div class="toolbar">
+                  <div class="segmented" id="subListStatusSeg" role="tablist" aria-label="按投稿状态筛选">
+                    <button type="button" class="seg-btn active" data-sub-status="all">全部</button>
+                    <button type="button" class="seg-btn" data-sub-status="审稿中">审稿中</button>
+                    <button type="button" class="seg-btn" data-sub-status="返修中">返修中</button>
+                    <button type="button" class="seg-btn" data-sub-status="录用">录用</button>
+                    <button type="button" class="seg-btn" data-sub-status="退稿">退稿</button>
+                    <button type="button" class="seg-btn" data-sub-status="撤稿">撤稿</button>
+                  </div>
+                  <div class="search-box">
+                    <svg class="icon icon-sm search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="search" class="input" id="subListSearch" placeholder="搜索题名、期刊、阶段、备注...">
+                  </div>
+                  <select class="select toolbar-select" id="subListTier" aria-label="按等级筛选"><option value="">全部等级</option></select>
+                  <select class="select toolbar-select" id="subListYear" aria-label="按年份筛选"><option value="">全部年份</option></select>
+                </div>
+                <div class="surface">
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th style="width:106px">投稿日期</th>
+                          <th>稿件题名与备注</th>
+                          <th style="width:170px">目标期刊 / 会议</th>
+                          <th style="width:86px">等级</th>
+                          <th style="width:128px">阶段与状态</th>
+                          <th style="width:94px">耗时</th>
+                          <th style="width:160px">操作</th>
+                        </tr>
+                      </thead>
+                      <tbody id="subListTableBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 视图 ③：个人期刊情报库 -->
+              <div id="sub-tab-venues" hidden>
+                <div class="toolbar">
+                  <div class="search-box">
+                    <svg class="icon icon-sm search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="search" class="input" id="subVenueSearch" placeholder="搜索期刊或会议名称、个人备注...">
+                  </div>
+                  <select class="select toolbar-select" id="subVenueSort" aria-label="情报排序方式">
+                    <option value="total">按投递次数降序</option>
+                    <option value="acceptRate">按录用率降序</option>
+                    <option value="avgDays">按平均耗时升序</option>
+                    <option value="recent">按最近投稿降序</option>
+                  </select>
+                </div>
+                <div class="sub-venue-grid" id="subVenueList"></div>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -700,6 +1142,22 @@
       <div class="modal-footer">
         <button type="button" class="btn" id="btnCiteModalCancel">取消</button>
         <button type="button" class="btn btn-primary" id="btnCiteParseConfirm">解析并回填</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 受控同义词词表查看弹窗 ==================== -->
+  <div id="synonymsModal" class="modal-backdrop" hidden>
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <h3>受控同义词归并词表（BIBLIO_SYNONYMS）</h3>
+        <button type="button" class="btn btn-ghost btn-icon-sm" id="btnSynonymsModalClose" aria-label="关闭弹窗">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="synonymsModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="btnSynonymsModalOk">知道了</button>
       </div>
     </div>
   </div>

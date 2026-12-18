@@ -8,6 +8,7 @@
   var GH = window.ScholarGitHub;
 
   var DRAFT_STORAGE_KEY = 'scholar_studio_draft_v1';
+  var PRIVATE_DRAFT_KEY = 'scholar_studio_private_draft_v1';
 
   var INDEXING_PRESETS = [
     'SSCI Q1', 'SCIE Q1', 'SSCI Q2', 'SSCI', 'SCIE',
@@ -159,12 +160,14 @@
 
   var VIEW_TITLES = {
     overview: '科研全景概览',
+    bibliometrics: '文献计量分析',
     health: '元数据体检',
     publications: '论文库',
     awards: '奖项库',
     talks: '学术报告与会议',
     pages: '双语页面文稿',
-    exports: '报奖与导出'
+    exports: '报奖与导出',
+    submissions: '投稿追踪（私密库）'
   };
 
   var CORE_PAGE_SLUGS = ['about', 'cv', 'research'];
@@ -203,6 +206,17 @@
     venueMode: 'indexing', // 'indexing' | 'venues'
     collabMode: 'coauthors', // 'coauthors' | 'funding'
     kwLang: 'zh', // 'zh' | 'en'
+    bib: {
+      tab: 'theme', // 'theme' | 'collab' | 'strategy' | 'synergy'
+      yearStart: '',
+      yearEnd: '',
+      scope: 'all', // 'all' | 'formal' | 'exclude_preprint'
+      dateField: 'published_date', // 'published_date' | 'date'
+      useSynonyms: true,
+      kwLang: 'zh',
+      minKwFreq: 1,
+      egoMode: 'with_ego' // 'with_ego' | 'alter_only'
+    },
     pubStatusSeg: 'all', // 'all' | 'any_missing' | 'clean'
     activeTalkCat: 'all',
     activeCorePage: 'about',
@@ -227,6 +241,23 @@
 
     dirtyFiles: new Set(),
     pendingUploads: [],
+
+    // 独立私有仓库投稿追踪状态（与公开站 dirtyFiles 物理隔离）
+    privateDirty: false,
+    privateSub: {
+      loaded: false,
+      loading: false,
+      localPreview: false,
+      exists: false,
+      isPrivate: true,
+      branch: '',
+      sha: '',
+      repoUrl: '',
+      error: '',
+      list: [],
+      tab: 'manuscripts', // 'manuscripts' | 'list' | 'venues'
+      listStatus: 'all'
+    },
 
     drawer: {
       open: false,
@@ -790,6 +821,8 @@
       restoreLocalDraftIfAny();
       enterShell();
       showToast('已同步 GitHub 仓库最新数据（' + state.data.publications.length + ' 篇论文）');
+      // 静默同步独立私有投稿仓库，不阻断公开站工作台
+      loadPrivateSubmissions(true);
     });
   }
 
@@ -836,18 +869,29 @@
     closeMobileSidebar();
 
     if (viewName === 'overview') renderOverview();
+    else if (viewName === 'bibliometrics') renderBibliometricsView();
     else if (viewName === 'health') renderHealthView();
     else if (viewName === 'publications') renderPublicationList();
     else if (viewName === 'awards') renderAwardList();
     else if (viewName === 'talks') renderTalkList();
     else if (viewName === 'pages') renderCorePageEditor();
     else if (viewName === 'exports') renderExportsWorkspace();
+    else if (viewName === 'submissions') {
+      if (state.mode === 'github' && !state.privateSub.loaded && !state.privateSub.loading) {
+        loadPrivateSubmissions(false);
+      } else {
+        renderSubmissionsView();
+      }
+    }
   }
 
   function renderAllViews() {
     updateSidebarBadges();
     populatePubListFilters();
+    populateBibYearOptions();
     renderOverview();
+    if (state.activeView === 'bibliometrics') renderBibliometricsView();
+    if (state.activeView === 'submissions') renderSubmissionsView();
     renderHealthView();
     renderPublicationList();
     renderAwardList();
@@ -875,6 +919,7 @@
     $('navPubCount').textContent = String(state.data.publications.length);
     $('navAwardCount').textContent = String(state.data.awards.length);
     $('navTalkCount').textContent = String(state.data.talks.length);
+    updateSubActiveBadge();
   }
 
   /* ==================== 科研分析聚合与下钻辅助 ==================== */
@@ -1266,18 +1311,18 @@
 
     var seriesDef = {
       tier: [
-        { key: 'intl_core', label: '国际核心（SSCI/SCIE）', color: '#1E3A5F' },
-        { key: 'cn_core', label: '中文核心（CSSCI）', color: '#52ADC8' },
-        { key: 'other', label: '会议与其他', color: '#CBD5E1' }
+        { key: 'intl_core', label: '国际核心（SSCI/SCIE）', color: '#3B7CB8' },
+        { key: 'cn_core', label: '中文核心（CSSCI）', color: '#48A9C5' },
+        { key: 'other', label: '会议与其他', color: '#A5B4C6' }
       ],
       lang: [
-        { key: 'en', label: '英文论文', color: '#1E3A5F' },
-        { key: 'zh', label: '中文论文', color: '#52ADC8' }
+        { key: 'en', label: '英文论文', color: '#3B7CB8' },
+        { key: 'zh', label: '中文论文', color: '#48A9C5' }
       ],
       role: [
-        { key: 'first', label: '第一作者', color: '#1E3A5F' },
-        { key: 'corr_only', label: '通信作者（非一作）', color: '#52ADC8' },
-        { key: 'coauthor', label: '合作作者', color: '#CBD5E1' }
+        { key: 'first', label: '第一作者', color: '#3B7CB8' },
+        { key: 'corr_only', label: '通信作者（非一作）', color: '#48A9C5' },
+        { key: 'coauthor', label: '合作作者', color: '#A5B4C6' }
       ]
     }[mode];
 
@@ -1332,13 +1377,13 @@
     var yMax = Math.ceil(maxAnnual / yStep) * yStep;
     var maxCum = Math.max(1, running);
 
-    // SVG 坐标系
+    // SVG 坐标系（护眼舒展边距 + 全字号 ≥ 12px）
     var W = 640;
-    var H = 264;
-    var padL = 36;
-    var padR = 40;
-    var padT = 24;
-    var padB = 34;
+    var H = 276;
+    var padL = 40;
+    var padR = 46;
+    var padT = 26;
+    var padB = 38;
     var plotW = W - padL - padR;
     var plotH = H - padT - padB;
     var slotW = plotW / rows.length;
@@ -1350,14 +1395,14 @@
     var gridLines = '';
     for (var gv = 0; gv <= yMax; gv += yStep) {
       var gy = yAnnual(gv).toFixed(1);
-      gridLines += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="' + (gv === 0 ? '#CBD5E1' : '#E2E8F0') + '" stroke-dasharray="' + (gv === 0 ? '' : '3,3') + '" stroke-width="1"/>';
-      gridLines += '<text x="' + (padL - 8) + '" y="' + (Number(gy) + 3.5).toFixed(1) + '" text-anchor="end" fill="#64748B" font-size="11">' + gv + '</text>';
+      gridLines += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="' + (gv === 0 ? '#D5DFE9' : '#DDE5EE') + '" stroke-dasharray="' + (gv === 0 ? '' : '3,3') + '" stroke-width="1"/>';
+      gridLines += '<text x="' + (padL - 9) + '" y="' + (Number(gy) + 4).toFixed(1) + '" text-anchor="end" fill="#5B6B7F" font-size="12">' + gv + '</text>';
     }
 
     // 右轴轻标注（累计最大与中值）
     var rightAxis =
-      '<text x="' + (W - padR + 8) + '" y="' + (yCum(maxCum) + 3.5).toFixed(1) + '" text-anchor="start" fill="#047857" font-size="10.5" font-weight="600">' + maxCum + '</text>' +
-      '<text x="' + (W - padR + 8) + '" y="' + (yCum(Math.round(maxCum / 2)) + 3.5).toFixed(1) + '" text-anchor="start" fill="#64748B" font-size="10.5">' + Math.round(maxCum / 2) + '</text>';
+      '<text x="' + (W - padR + 9) + '" y="' + (yCum(maxCum) + 4).toFixed(1) + '" text-anchor="start" fill="#2F9E8B" font-size="12" font-weight="600">' + maxCum + '</text>' +
+      '<text x="' + (W - padR + 9) + '" y="' + (yCum(Math.round(maxCum / 2)) + 4).toFixed(1) + '" text-anchor="start" fill="#5B6B7F" font-size="12">' + Math.round(maxCum / 2) + '</text>';
 
     var colsSvg = '';
     var linePoints = [];
@@ -1380,19 +1425,19 @@
         segs += '<rect class="trend-bar-seg" x="' + bx.toFixed(1) + '" y="' + yCursor.toFixed(1) + '" width="' + barW + '" height="' + Math.max(1, sh).toFixed(1) + '" fill="' + s.color + '"' + (isTop ? ' rx="3"' : '') + '/>';
       });
 
-      var topLabelY = Math.max(14, yCursor - 6);
+      var topLabelY = Math.max(16, yCursor - 7);
       colsSvg += '<g class="trend-col-group" tabindex="0" role="button" aria-label="' + r.year + '年 ' + r.total + '篇论文，点击筛选" data-trend-idx="' + i + '" data-drill-year="' + r.year + '">' +
         '<rect class="trend-col-bg" x="' + (padL + slotW * i + 2).toFixed(1) + '" y="' + padT + '" width="' + Math.max(10, slotW - 4).toFixed(1) + '" height="' + plotH + '" rx="6"/>' +
         segs +
-        (r.total > 0 ? '<text x="' + cx.toFixed(1) + '" y="' + topLabelY.toFixed(1) + '" text-anchor="middle" fill="#0F172A" font-size="11.5" font-weight="700">' + r.total + '</text>' : '') +
-        '<text x="' + cx.toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="600">' + r.year + '</text>' +
+        (r.total > 0 ? '<text x="' + cx.toFixed(1) + '" y="' + topLabelY.toFixed(1) + '" text-anchor="middle" fill="#273240" font-size="12.5" font-weight="700">' + r.total + '</text>' : '') +
+        '<text x="' + cx.toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" fill="#475569" font-size="12.5" font-weight="600">' + r.year + '</text>' +
       '</g>';
 
-      dotsSvg += '<circle cx="' + cx.toFixed(1) + '" cy="' + cumY.toFixed(1) + '" r="3.5" fill="#FFFFFF" stroke="#047857" stroke-width="2" pointer-events="none"/>';
+      dotsSvg += '<circle cx="' + cx.toFixed(1) + '" cy="' + cumY.toFixed(1) + '" r="3.8" fill="#FFFFFF" stroke="#2F9E8B" stroke-width="2" pointer-events="none"/>';
     });
 
     var linePath = linePoints.length > 1
-      ? '<polyline fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3" points="' + linePoints.join(' ') + '" pointer-events="none"/>'
+      ? '<polyline fill="none" stroke="#2F9E8B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3" points="' + linePoints.join(' ') + '" pointer-events="none"/>'
       : '';
 
     svgWrap.innerHTML =
@@ -1451,10 +1496,10 @@
     }
 
     var buckets = [
-      { key: 'first_and_corr', label: '一作兼通信', color: '#1E3A5F', count: 0 },
-      { key: 'first_only', label: '第一作者', color: '#52ADC8', count: 0 },
-      { key: 'corr_only', label: '通信作者（非一作）', color: '#047857', count: 0 },
-      { key: 'coauthor', label: '合作作者', color: '#CBD5E1', count: 0 }
+      { key: 'first_and_corr', label: '一作兼通信', color: '#3B7CB8', count: 0 },
+      { key: 'first_only', label: '第一作者', color: '#48A9C5', count: 0 },
+      { key: 'corr_only', label: '通信作者（非一作）', color: '#2F9E8B', count: 0 },
+      { key: 'coauthor', label: '合作作者', color: '#A5B4C6', count: 0 }
     ];
     var byKey = {};
     buckets.forEach(function (b) { byKey[b.key] = b; });
@@ -1513,8 +1558,8 @@
             '<svg class="donut-svg" viewBox="0 0 200 200" role="img" aria-label="作者角色分布环形图">' +
               '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="#F1F5F9" stroke-width="22"/>' +
               segsSvg +
-              '<text x="100" y="95" text-anchor="middle" fill="#0F172A" font-size="28" font-weight="700">' + total + '</text>' +
-              '<text x="100" y="116" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="600">一作/通信 ' + leadPct + '%</text>' +
+              '<text x="100" y="95" text-anchor="middle" fill="#273240" font-size="30" font-weight="700">' + total + '</text>' +
+              '<text x="100" y="117" text-anchor="middle" fill="#5B6B7F" font-size="12.5" font-weight="600">一作/通信 ' + leadPct + '%</text>' +
             '</svg>' +
           '</div>' +
           '<div class="donut-legend">' + legendHtml + '</div>' +
@@ -1523,17 +1568,17 @@
           '<div class="micro-bar-row">' +
             '<div class="micro-bar-head"><strong>语种结构</strong><span>英文 ' + enCount + '（' + enPct + '%）· 中文 ' + zhCount + '（' + zhPct + '%）</span></div>' +
             '<div class="kpi-mini-bar" aria-hidden="true">' +
-              '<div class="kpi-mini-seg" style="width:' + enPct + '%;background:#1E3A5F;"></div>' +
-              '<div class="kpi-mini-seg" style="width:' + zhPct + '%;background:#52ADC8;"></div>' +
+              '<div class="kpi-mini-seg" style="width:' + enPct + '%;background:#3B7CB8;"></div>' +
+              '<div class="kpi-mini-seg" style="width:' + zhPct + '%;background:#48A9C5;"></div>' +
             '</div>' +
           '</div>' +
           '<div class="micro-bar-row">' +
             '<div class="micro-bar-head"><strong>文献类型</strong><span>期刊 ' + typeCounts['journal-article'] + ' · 会议 ' + typeCounts['paper-conference'] + ' · 预印 ' + typeCounts.preprint + ' · 书章 ' + typeCounts.chapter + '</span></div>' +
             '<div class="kpi-mini-bar" aria-hidden="true">' +
-              '<div class="kpi-mini-seg" style="width:' + jPct + '%;background:#1E3A5F;"></div>' +
-              '<div class="kpi-mini-seg" style="width:' + cPct + '%;background:#52ADC8;"></div>' +
-              '<div class="kpi-mini-seg" style="width:' + pPct + '%;background:#64748B;"></div>' +
-              '<div class="kpi-mini-seg" style="width:' + chPct + '%;background:#CBD5E1;"></div>' +
+              '<div class="kpi-mini-seg" style="width:' + jPct + '%;background:#3B7CB8;"></div>' +
+              '<div class="kpi-mini-seg" style="width:' + cPct + '%;background:#48A9C5;"></div>' +
+              '<div class="kpi-mini-seg" style="width:' + pPct + '%;background:#7E72B8;"></div>' +
+              '<div class="kpi-mini-seg" style="width:' + chPct + '%;background:#A5B4C6;"></div>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -1783,6 +1828,249 @@
         else if (ev.kind === 'talk') openTalkDrawer(ev.idx);
       });
     });
+  }
+
+  /* ==================== 1.5 文献计量分析（对接 ScholarBibliometrics） ==================== */
+  function populateBibYearOptions() {
+    var years = Array.from(new Set(state.data.publications.map(function (p) {
+      return Cite.extractYear(p.published_date) || Cite.extractYear(p.date);
+    }).filter(Boolean))).sort();
+    var startSel = $('bibYearStart');
+    var endSel = $('bibYearEnd');
+    if (!startSel || !endSel) return;
+    var prevS = state.bib.yearStart;
+    var prevE = state.bib.yearEnd;
+    startSel.innerHTML = '<option value="">起始年</option>' + years.map(function (y) {
+      return '<option value="' + y + '">' + y + ' 年</option>';
+    }).join('');
+    endSel.innerHTML = '<option value="">结束年</option>' + years.map(function (y) {
+      return '<option value="' + y + '">' + y + ' 年</option>';
+    }).join('');
+    startSel.value = prevS;
+    endSel.value = prevE;
+  }
+
+  function hideBibTooltip() {
+    var tip = $('bibTooltip');
+    if (tip) tip.hidden = true;
+  }
+
+  function parseTipLines(raw) {
+    if (!raw) return [];
+    var s = String(raw).trim();
+    if (!s) return [];
+    if (s[0] === '[') {
+      try {
+        var parsed = JSON.parse(s);
+        if (Array.isArray(parsed)) return parsed.map(String).filter(Boolean);
+      } catch (e) {}
+    }
+    return s.split('|').map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+
+  function showBibTooltip(title, linesRaw, evt) {
+    var tip = $('bibTooltip');
+    if (!tip) return;
+    var lines = parseTipLines(linesRaw);
+    tip.innerHTML =
+      '<div class="chart-tooltip-title"><span>' + escapeHtml(title) + '</span></div>' +
+      lines.map(function (ln) {
+        return '<div class="chart-tooltip-row"><span>' + escapeHtml(ln) + '</span></div>';
+      }).join('');
+    tip.hidden = false;
+    if (evt && typeof evt.clientX === 'number' && typeof evt.clientY === 'number') {
+      var vw = window.innerWidth || 1280;
+      var vh = window.innerHeight || 800;
+      var left = evt.clientX + 16;
+      var top = evt.clientY + 14;
+      if (left + 290 > vw) left = Math.max(12, evt.clientX - 284);
+      if (top + 180 > vh) top = Math.max(12, evt.clientY - 140);
+      tip.style.left = left + 'px';
+      tip.style.top = top + 'px';
+    } else {
+      tip.style.left = '24px';
+      tip.style.top = '80px';
+    }
+  }
+
+  function handleBibDrill(type, val) {
+    if (!type) return;
+    hideBibTooltip();
+    var v = String(val == null ? '' : val).trim();
+    if (type === 'year') {
+      drillToPublications({ year: v, toast: '已筛选 ' + v + ' 年论文' });
+    } else if (type === 'indexing') {
+      drillToPublications({ indexing: v, toast: '已筛选收录级别：' + v });
+    } else if (type === 'role') {
+      drillToPublications({ role: v, toast: '已按作者位次筛选' });
+    } else if (type === 'search') {
+      drillToPublications({ search: v, toast: '已检索相关论文：' + v });
+    } else if (type === 'pub_slug') {
+      var pIdx = state.data.publications.findIndex(function (p) { return p.slug === v || p.date === v; });
+      if (pIdx !== -1) openPubDrawer(pIdx);
+    } else if (type === 'award_slug') {
+      var aIdx = state.data.awards.findIndex(function (a) { return a.slug === v; });
+      if (aIdx !== -1) openAwardDrawer(aIdx);
+    } else if (type === 'talk_id') {
+      var tIdx = state.data.talks.findIndex(function (t) { return t.id === v; });
+      if (tIdx !== -1) openTalkDrawer(tIdx);
+    }
+  }
+
+  function bindBibInteractiveElements(rootEl) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll('[data-tip-title]').forEach(function (el) {
+      var title = el.getAttribute('data-tip-title') || '';
+      var lines = el.getAttribute('data-tip-lines') || '';
+      el.addEventListener('mouseenter', function (evt) { showBibTooltip(title, lines, evt); });
+      el.addEventListener('mousemove', function (evt) { showBibTooltip(title, lines, evt); });
+      el.addEventListener('mouseleave', hideBibTooltip);
+      el.addEventListener('focus', function () { showBibTooltip(title, lines, null); });
+      el.addEventListener('blur', hideBibTooltip);
+    });
+
+    rootEl.querySelectorAll('[data-drill-type]').forEach(function (el) {
+      el.style.cursor = 'pointer';
+      el.addEventListener('click', function () {
+        handleBibDrill(el.getAttribute('data-drill-type'), el.getAttribute('data-drill-val'));
+      });
+    });
+  }
+
+  function normalizeBibMetricCards(metrics) {
+    var Bib = window.ScholarBibliometrics;
+    var palette = (Bib && Array.isArray(Bib.PALETTE)) ? Bib.PALETTE : ['#3B7CB8', '#48A9C5', '#2F9E8B', '#D98A3C', '#7E72B8', '#C96D7B'];
+    function toCard(m, idx) {
+      var color = palette[(m.accentIndex != null ? m.accentIndex : idx) % palette.length];
+      var val = m.formatted != null ? String(m.formatted)
+        : (m.display != null ? String(m.display)
+          : (m.value != null ? String(m.value) : '—'));
+      return {
+        label: m.label || m.title || '',
+        value: val,
+        sub: m.sub || m.desc || m.subtitle || '',
+        color: color
+      };
+    }
+    if (Array.isArray(metrics)) {
+      return metrics.map(toCard);
+    }
+    if (metrics && typeof metrics === 'object') {
+      if (Array.isArray(metrics.cards)) return metrics.cards.map(toCard);
+      var orderedKeys = ['leadRate', 'harmonicCredit', 'rankPremium', 'collabCoeff', 'egoEfficiency', 'venueEvenness'];
+      var keys = orderedKeys.filter(function (k) { return metrics[k] && typeof metrics[k] === 'object'; });
+      Object.keys(metrics).forEach(function (k) {
+        if (keys.indexOf(k) === -1 && metrics[k] && typeof metrics[k] === 'object' && metrics[k].label) {
+          keys.push(k);
+        }
+      });
+      if (keys.length > 0) {
+        return keys.map(function (k, idx) { return toCard(metrics[k], idx); });
+      }
+    }
+    return [];
+  }
+
+  function renderBibliometricsView() {
+    var Bib = window.ScholarBibliometrics;
+    hideBibTooltip();
+    if (!Bib || typeof Bib.analyze !== 'function') {
+      $('bibMetricsGrid').innerHTML = '';
+      $('bibChartCallon').innerHTML = '<div class="empty-state">文献计量分析引擎未加载</div>';
+      return;
+    }
+
+    var opts = {
+      yearStart: state.bib.yearStart ? parseInt(state.bib.yearStart, 10) : null,
+      yearEnd: state.bib.yearEnd ? parseInt(state.bib.yearEnd, 10) : null,
+      scope: state.bib.scope,
+      dateField: state.bib.dateField,
+      useSynonyms: !!state.bib.useSynonyms,
+      kwLang: state.bib.kwLang,
+      minKwFreq: state.bib.minKwFreq
+    };
+
+    var analysis = Bib.analyze({
+      publications: state.data.publications,
+      awards: state.data.awards,
+      talks: state.data.talks
+    }, opts);
+
+    var filteredCount = Array.isArray(analysis.filteredPubs) ? analysis.filteredPubs.length : state.data.publications.length;
+    $('bibScopeSummary').textContent = '当前口径命中 ' + filteredCount + ' 篇论文（共 ' + state.data.publications.length + ' 篇）· 点击节点或区块直达筛选';
+
+    // 渲染顶部 6 枚核心科学计量指标卡片
+    var cards = normalizeBibMetricCards(analysis.metrics);
+    $('bibMetricsGrid').innerHTML = cards.map(function (c) {
+      return '<div class="bib-kpi-card" style="border-top:3px solid ' + escapeHtml(c.color || '#2E6DA4') + ';">' +
+        '<div class="bib-kpi-label">' + escapeHtml(c.label) + '</div>' +
+        '<div class="bib-kpi-val" style="color:' + escapeHtml(c.color || '#2E6DA4') + ';">' + escapeHtml(c.value) + '</div>' +
+        '<div class="bib-kpi-sub">' + escapeHtml(c.sub) + '</div>' +
+      '</div>';
+    }).join('');
+
+    // 切换当前专注分析 Tab 并按需渲染对应 SVG 图谱
+    var activeTab = state.bib.tab;
+    ['theme', 'collab', 'strategy', 'synergy'].forEach(function (t) {
+      var panel = $('bib-panel-' + t);
+      if (panel) panel.hidden = (t !== activeTab);
+    });
+
+    if (activeTab === 'theme') {
+      Bib.renderCallonStrategic($('bibChartCallon'), analysis, opts);
+      Bib.renderCowordNetwork($('bibChartCoword'), analysis, { minFreq: state.bib.minKwFreq, lang: state.bib.kwLang });
+      Bib.renderThematicTimezone($('bibChartTimezone'), analysis, opts);
+      Bib.renderBilingualButterfly($('bibChartButterfly'), analysis, opts);
+      bindBibInteractiveElements($('bib-panel-theme'));
+    } else if (activeTab === 'collab') {
+      Bib.renderCoauthorNetwork($('bibChartCoauthor'), analysis, { egoMode: state.bib.egoMode });
+      Bib.renderCollaboratorTrajectory($('bibChartTrajectory'), analysis, opts);
+      Bib.renderCreditAllocation($('bibChartCredit'), analysis, opts);
+      bindBibInteractiveElements($('bib-panel-collab'));
+    } else if (activeTab === 'strategy') {
+      Bib.renderThreeFieldSankey($('bibChartSankey'), analysis, opts);
+      Bib.renderTopicTierHeatmap($('bibChartHeatmap'), analysis, opts);
+      bindBibInteractiveElements($('bib-panel-strategy'));
+    } else if (activeTab === 'synergy') {
+      Bib.renderAcademicSynergy($('bibChartSynergy'), analysis, opts);
+      bindBibInteractiveElements($('bib-panel-synergy'));
+    }
+  }
+
+  function openSynonymsModal() {
+    var Bib = window.ScholarBibliometrics;
+    var syn = Bib && Bib.BIBLIO_SYNONYMS ? Bib.BIBLIO_SYNONYMS : null;
+    var body = $('synonymsModalBody');
+    if (!syn) {
+      body.innerHTML = '<div class="empty-state">暂无受控同义词词表</div>';
+    } else {
+      function renderMapTable(mapObj) {
+        var grouped = {};
+        Object.keys(mapObj || {}).forEach(function (alias) {
+          var canon = mapObj[alias];
+          if (!grouped[canon]) grouped[canon] = [];
+          grouped[canon].push(alias);
+        });
+        var rows = Object.keys(grouped).map(function (canon) {
+          return '<tr><td><strong>' + escapeHtml(canon) + '</strong></td><td>' + escapeHtml(grouped[canon].join('、')) + '</td></tr>';
+        }).join('');
+        return '<div class="table-wrap"><table class="data-table"><thead><tr><th style="width:190px">规范主题词</th><th>归并的原始词形 / 缩写</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+      }
+
+      if (syn.zh || syn.en) {
+        var html = '<p class="section-sub" style="margin-top:0;">开启“同义词归并”时，下列同义词/缩写将在共词聚类与战略坐标计算中自动合并，不修改原始 YAML 数据：</p>';
+        if (syn.zh && Object.keys(syn.zh).length) {
+          html += '<div class="synonym-section-title">中文受控词表</div>' + renderMapTable(syn.zh);
+        }
+        if (syn.en && Object.keys(syn.en).length) {
+          html += '<div class="synonym-section-title">英文受控词表</div>' + renderMapTable(syn.en);
+        }
+        body.innerHTML = html;
+      } else {
+        body.innerHTML = '<p class="section-sub" style="margin-top:0;">开启“同义词归并”时，下列词形将在计量分析中自动归并，不修改原始数据：</p>' + renderMapTable(syn);
+      }
+    }
+    $('synonymsModal').hidden = false;
   }
 
   /* ==================== 2. 元数据体检（独立专注页面） ==================== */
@@ -2210,18 +2498,19 @@
     var opts = options || {};
     var isNew = index < 0;
     var today = todayIso();
+    var defaultNewPub = {
+      slug: today,
+      date: today,
+      published_date: today,
+      uploaded_at: today,
+      updated_at: today,
+      pub_type: 'journal-article',
+      paper_lang: 'zh',
+      status: 'published',
+      authors: [{ name_zh: '朱禹', name_en: 'Yu Zhu', is_self: true, corresponding: false, orcid: '0000-0002-2548-828X' }]
+    };
     var item = isNew
-      ? normalizePublication({
-          slug: today,
-          date: today,
-          published_date: today,
-          uploaded_at: today,
-          updated_at: today,
-          pub_type: 'journal-article',
-          paper_lang: 'zh',
-          status: 'published',
-          authors: [{ name_zh: '朱禹', name_en: 'Yu Zhu', is_self: true, corresponding: false, orcid: '0000-0002-2548-828X' }]
-        })
+      ? normalizePublication(opts.prefill ? Object.assign({}, defaultNewPub, opts.prefill) : defaultNewPub)
       : deepClone(state.data.publications[index]);
 
     var defaultNav = state.data.publications.map(function (_, i) { return i; });
@@ -3044,15 +3333,36 @@
       else state.data.talks[idx] = item;
       state.data.talks.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
       markDirty('_data/talks.yml');
+    } else if (kind === 'submission') {
+      var Sub = window.ScholarSubmissions;
+      var norm = Sub ? Sub.normalizeRecord(item, idx < 0 ? state.privateSub.list.length : idx) : item;
+      if (!norm.title) {
+        showToast('请先填写稿件题名');
+        return false;
+      }
+      if (!norm.id && Sub) {
+        norm.id = Sub.generateSubmissionId(norm.submitted_at || today, state.privateSub.list);
+      }
+      norm.updated_at = today;
+      if (idx < 0) state.privateSub.list.unshift(norm);
+      else state.privateSub.list[idx] = norm;
+      markPrivateDirty();
+      return true;
     }
     return true;
   }
 
   function saveDrawerAndClose() {
+    var kind = state.drawer.kind;
     if (!commitCurrentDrawerDraft(false)) return;
     closeDrawerShell();
-    renderAllViews();
-    showToast('已暂存修改');
+    if (kind === 'submission') {
+      renderSubmissionsView();
+      showToast('已暂存至私密草稿（请点击「保存至私有库」同步）');
+    } else {
+      renderAllViews();
+      showToast('已暂存修改');
+    }
   }
 
   function stepPubDrawer(delta, saveFirst) {
@@ -3077,6 +3387,796 @@
       navList: navList
     });
     if (saveFirst) showToast('已暂存，切换至下一篇（' + (targetPos + 1) + ' / ' + navList.length + '）');
+  }
+
+  /* ==================== 7. 投稿追踪（私密工作区 · 物理隔离独立私有库） ==================== */
+  function savePrivateLocalDraft() {
+    try {
+      if (!state.privateDirty) {
+        window.localStorage.removeItem(PRIVATE_DRAFT_KEY);
+      } else {
+        window.localStorage.setItem(PRIVATE_DRAFT_KEY, JSON.stringify({
+          savedAt: new Date().toISOString(),
+          list: state.privateSub.list
+        }));
+      }
+    } catch (e) {}
+  }
+
+  function markPrivateDirty() {
+    state.privateDirty = true;
+    savePrivateLocalDraft();
+    updateSubActiveBadge();
+  }
+
+  function clearPrivateDirty() {
+    state.privateDirty = false;
+    try { window.localStorage.removeItem(PRIVATE_DRAFT_KEY); } catch (e) {}
+  }
+
+  function updateSubActiveBadge() {
+    var badge = $('navSubActiveCount');
+    if (!badge) return;
+    var Sub = window.ScholarSubmissions;
+    if ((!state.privateSub.loaded && !state.privateSub.localPreview) || !Sub) {
+      badge.hidden = true;
+      return;
+    }
+    var activeCnt = state.privateSub.list.filter(function (it) { return Sub.isActiveStatus(it.status); }).length;
+    if (activeCnt > 0) {
+      badge.textContent = String(activeCnt);
+      badge.hidden = false;
+    } else {
+      badge.hidden = true;
+    }
+  }
+
+  function syncPrivateSettingsInputs() {
+    var cfg = GH.getPrivateRepoConfig();
+    if ($('subCfgOwner')) $('subCfgOwner').value = cfg.owner;
+    if ($('subCfgRepo')) $('subCfgRepo').value = cfg.repo;
+    if ($('subCfgPath')) $('subCfgPath').value = cfg.path;
+  }
+
+  function loadPrivateSubmissions(silent) {
+    var Sub = window.ScholarSubmissions;
+    if (state.mode !== 'github' || !state.token) {
+      renderSubmissionsView();
+      return Promise.resolve();
+    }
+    var cfg = GH.getPrivateRepoConfig();
+    state.privateSub.loading = true;
+    state.privateSub.error = '';
+    state.privateSub.localPreview = false;
+    if (!silent) renderSubmissionsView();
+
+    return GH.fetchPrivateFile(state.token, cfg).then(function (res) {
+      var list = [];
+      if (res.exists && res.content && Sub) {
+        list = Sub.parseImportedText(res.content, cfg.path, window.jsyaml);
+      }
+      state.privateSub.loaded = true;
+      state.privateSub.loading = false;
+      state.privateSub.exists = !!res.exists;
+      state.privateSub.isPrivate = !!res.isPrivate;
+      state.privateSub.branch = res.branch || 'main';
+      state.privateSub.sha = res.sha || '';
+      state.privateSub.repoUrl = res.repoUrl || '';
+      state.privateSub.list = list;
+      state.privateSub.error = '';
+      clearPrivateDirty();
+
+      // 检查是否有未同步的本地私密草稿
+      try {
+        var rawDraft = window.localStorage.getItem(PRIVATE_DRAFT_KEY);
+        if (rawDraft) {
+          var parsedDraft = JSON.parse(rawDraft);
+          if (parsedDraft && Array.isArray(parsedDraft.list) && parsedDraft.list.length > 0) {
+            if (!silent && window.confirm('检测到本地有未同步至私有库的投稿草稿（保存于 ' + String(parsedDraft.savedAt || '').replace('T', ' ').slice(0, 16) + '），是否恢复？')) {
+              state.privateSub.list = parsedDraft.list.map(function (r, idx) {
+                return Sub ? Sub.normalizeRecord(r, idx) : r;
+              });
+              state.privateDirty = true;
+            }
+          }
+        }
+      } catch (e) {}
+
+      updateSubActiveBadge();
+      if (state.activeView === 'submissions' || !silent) renderSubmissionsView();
+    }).catch(function (err) {
+      state.privateSub.loading = false;
+      state.privateSub.loaded = false;
+      state.privateSub.error = (err && err.message) ? err.message : '读取私有仓库失败';
+      updateSubActiveBadge();
+      if (state.activeView === 'submissions' || !silent) renderSubmissionsView();
+    });
+  }
+
+  function savePrivateSubmissionsToGitHub() {
+    var Sub = window.ScholarSubmissions;
+    if (state.mode !== 'github' || !state.token) {
+      showToast('请先登录 GitHub 后再保存至私有仓库');
+      return;
+    }
+    if (!Sub) return;
+    var cfg = GH.getPrivateRepoConfig();
+    var yamlText = Sub.serializeYaml(state.privateSub.list, window.jsyaml);
+    var btn = $('btnSubSavePrivate');
+    var lbl = $('btnSubSaveLabel');
+    btn.disabled = true;
+    lbl.textContent = '正在写入私有库...';
+
+    GH.savePrivateFile(
+      state.token,
+      Object.assign({}, cfg, { branch: state.privateSub.branch }),
+      yamlText,
+      state.privateSub.sha,
+      'chore(private): 更新投稿追踪记录（' + state.privateSub.list.length + ' 条）'
+    ).then(function (res) {
+      state.privateSub.sha = res.sha || '';
+      state.privateSub.exists = true;
+      state.privateSub.localPreview = false;
+      state.privateSub.loaded = true;
+      clearPrivateDirty();
+      renderSubmissionsView();
+      showToast('已安全保存至私有库（Commit ' + (res.shortSha || 'OK') + '）');
+    }).catch(function (err) {
+      btn.disabled = false;
+      lbl.textContent = '重试保存至私有库';
+      state.privateSub.error = (err && err.message) ? err.message : '写入私有仓库失败';
+      renderSubmissionsView();
+      showToast('保存至私有库失败：' + state.privateSub.error);
+    });
+  }
+
+  function handleSubmissionFileImport(file, isLocalPreview) {
+    var Sub = window.ScholarSubmissions;
+    if (!file || !Sub) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var text = String(reader.result || '');
+        var incoming = Sub.parseImportedText(text, file.name, window.jsyaml);
+        if (!incoming.length) {
+          showToast('未从文件中解析到有效的投稿记录');
+          return;
+        }
+        if (isLocalPreview && state.mode !== 'github') {
+          state.privateSub.localPreview = true;
+          state.privateSub.loaded = false;
+          state.privateSub.list = incoming;
+          state.privateSub.error = '';
+          clearPrivateDirty();
+          updateSubActiveBadge();
+          renderSubmissionsView();
+          showToast('已加载本地临时预览（' + incoming.length + ' 条，仅存于内存不上传）');
+          return;
+        }
+        var res = Sub.mergeRecords(state.privateSub.list, incoming);
+        state.privateSub.list = res.merged;
+        markPrivateDirty();
+        renderSubmissionsView();
+        showToast('导入成功：新增 ' + res.added + ' 条，更新 ' + res.updated + ' 条（请点击「保存至私有库」）');
+      } catch (e) {
+        showToast('解析文件失败：' + (e && e.message ? e.message : '格式错误'));
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function statusPillClass(status) {
+    if (status === '录用') return 'pill pill-green';
+    if (status === '返修中') return 'pill pill-amber';
+    if (status === '审稿中') return 'pill pill-primary';
+    if (status === '退稿') return 'pill pill-danger';
+    return 'pill pill-gray';
+  }
+
+  function attemptDotClass(status) {
+    if (status === '录用') return 'sub-attempt-dot sub-attempt-dot-accepted';
+    if (status === '返修中') return 'sub-attempt-dot sub-attempt-dot-revision';
+    if (status === '审稿中') return 'sub-attempt-dot sub-attempt-dot-active';
+    if (status === '退稿') return 'sub-attempt-dot sub-attempt-dot-rejected';
+    return 'sub-attempt-dot';
+  }
+
+  function formatRatePct(rate) {
+    if (rate == null || isNaN(rate)) return '—';
+    return (rate * 100).toFixed(1) + '%';
+  }
+
+  function formatDaysVal(days) {
+    if (days == null || isNaN(days)) return '—';
+    return Math.round(days) + ' 天';
+  }
+
+  function renderSubmissionsView() {
+    var Sub = window.ScholarSubmissions;
+    var isGithub = state.mode === 'github';
+    var unlocked = isGithub || state.privateSub.localPreview;
+
+    $('subLockedCard').hidden = unlocked;
+    $('subWorkspace').hidden = !unlocked;
+    if (!unlocked) return;
+
+    syncPrivateSettingsInputs();
+
+    // 公开仓库安全警示（仅在 GitHub 模式下且明确检测到 isPrivate === false 时显示）
+    $('subPublicWarning').hidden = !(isGithub && state.privateSub.loaded && state.privateSub.isPrivate === false);
+
+    var errBanner = $('subErrorBanner');
+    if (state.privateSub.error) {
+      errBanner.textContent = state.privateSub.error;
+      errBanner.hidden = false;
+    } else {
+      errBanner.hidden = true;
+    }
+
+    // 顶部状态胶囊与独立保存按钮
+    var cfg = GH.getPrivateRepoConfig();
+    var syncPill = $('subSyncStatus');
+    var syncText = $('subSyncStatusText');
+    var metaText = $('subRepoMetaText');
+    var saveBtn = $('btnSubSavePrivate');
+    var dirtyDot = $('subDirtyDot');
+    var saveLabel = $('btnSubSaveLabel');
+
+    if (state.privateSub.loading) {
+      syncPill.className = 'sub-sync-pill';
+      syncText.textContent = '正在同步私有库...';
+      metaText.textContent = cfg.owner + '/' + cfg.repo;
+      saveBtn.disabled = true;
+      dirtyDot.hidden = true;
+      saveLabel.textContent = '保存至私有库';
+    } else if (state.privateSub.localPreview && !isGithub) {
+      syncPill.className = 'sub-sync-pill sub-sync-pill-amber';
+      syncText.textContent = '本地临时预览（未登录）';
+      metaText.textContent = '仅在当前浏览器内存查看，登录后可保存至私有库';
+      saveBtn.disabled = true;
+      dirtyDot.hidden = true;
+      saveLabel.textContent = '登录后可保存';
+    } else if (state.privateDirty) {
+      syncPill.className = 'sub-sync-pill sub-sync-pill-amber';
+      syncText.textContent = '私有库有未保存修改';
+      metaText.textContent = cfg.owner + '/' + cfg.repo + ' · ' + cfg.path;
+      saveBtn.disabled = false;
+      dirtyDot.hidden = false;
+      saveLabel.textContent = '保存至私有库';
+    } else if (state.privateSub.loaded && !state.privateSub.exists) {
+      syncPill.className = 'sub-sync-pill';
+      syncText.textContent = '私有库尚未初始化';
+      metaText.textContent = cfg.owner + '/' + cfg.repo + '（' + (state.privateSub.branch || 'main') + '）';
+      saveBtn.disabled = state.privateSub.list.length === 0;
+      dirtyDot.hidden = state.privateSub.list.length === 0;
+      saveLabel.textContent = '初始化并保存至私有库';
+    } else {
+      syncPill.className = 'sub-sync-pill sub-sync-pill-green';
+      syncText.textContent = '私有库已同步';
+      metaText.textContent = cfg.owner + '/' + cfg.repo + ' · ' + state.privateSub.list.length + ' 条记录';
+      saveBtn.disabled = true;
+      dirtyDot.hidden = true;
+      saveLabel.textContent = '已同步私有库';
+    }
+
+    var list = state.privateSub.list || [];
+    var showInitEmpty = !state.privateSub.loading && list.length === 0;
+    $('subInitEmptyCard').hidden = !showInitEmpty;
+    $('subDataBody').hidden = showInitEmpty;
+    if (showInitEmpty || !Sub) return;
+
+    var today = todayIso();
+    var metrics = Sub.computeMetrics(list, today);
+
+    // 4 枚 KPI 卡片
+    $('subKpiGrid').innerHTML =
+      '<div class="kpi-card">' +
+        '<div class="kpi-card-top"><span class="kpi-card-label">当前在审 / 返修</span><span class="kpi-card-tag">' + (metrics.activeCount > 0 ? '进行中' : '全部已决') + '</span></div>' +
+        '<div class="kpi-card-val-row"><span class="kpi-card-val">' + metrics.activeCount + '</span><span class="kpi-card-unit">篇</span><span class="kpi-card-subval">审稿中 ' + metrics.inReviewCount + ' · 返修 ' + metrics.revisionCount + '</span></div>' +
+        '<div class="kpi-card-sub">当前最长等待：' + formatDaysVal(metrics.longestActiveDays) + '</div>' +
+      '</div>' +
+
+      '<div class="kpi-card">' +
+        '<div class="kpi-card-top"><span class="kpi-card-label">历史总投递与独立稿件</span><span class="kpi-card-tag">私密台账</span></div>' +
+        '<div class="kpi-card-val-row"><span class="kpi-card-val">' + metrics.total + '</span><span class="kpi-card-unit">次投递</span><span class="kpi-card-subval">' + metrics.manuscriptCount + ' 篇独立稿件</span></div>' +
+        '<div class="kpi-card-sub">录用 ' + metrics.acceptedCount + ' · 退稿 ' + metrics.rejectedCount + ' · 撤稿 ' + metrics.withdrawnCount + '</div>' +
+      '</div>' +
+
+      '<div class="kpi-card">' +
+        '<div class="kpi-card-top"><span class="kpi-card-label">录用转化率</span><span class="kpi-card-tag kpi-card-tag-green">已决 ' + metrics.decidedCount + ' 次</span></div>' +
+        '<div class="kpi-card-val-row"><span class="kpi-card-val">' + formatRatePct(metrics.acceptanceRate) + '</span><span class="kpi-card-unit">投递录用率</span></div>' +
+        '<div class="kpi-card-sub">稿件最终录用率：' + formatRatePct(metrics.manuscriptAcceptRate) + '（' + metrics.manuscriptAcceptCount + ' 篇最终录用）</div>' +
+      '</div>' +
+
+      '<div class="kpi-card">' +
+        '<div class="kpi-card-top"><span class="kpi-card-label">平均审稿周期</span><span class="kpi-card-tag">录用 / 退稿</span></div>' +
+        '<div class="kpi-card-val-row"><span class="kpi-card-val">' + formatDaysVal(metrics.avgAcceptDays) + '</span><span class="kpi-card-unit">录用均时</span></div>' +
+        '<div class="kpi-card-sub">录用中位数 ' + formatDaysVal(metrics.medianAcceptDays) + ' · 退稿均时 ' + formatDaysVal(metrics.avgRejectDays) + '</div>' +
+      '</div>';
+
+    // 轻量 SVG 概览图
+    $('subOverviewChartWrap').innerHTML = Sub.renderSubmissionOverviewSvg(list, today);
+
+    // 在审 / 返修置顶看板
+    var activeRows = [];
+    list.forEach(function (it, idx) {
+      if (Sub.isActiveStatus(it.status)) {
+        activeRows.push({ item: it, idx: idx, days: Sub.calcDurationDays(it, today) });
+      }
+    });
+    activeRows.sort(function (a, b) {
+      return (b.days || 0) - (a.days || 0);
+    });
+
+    var activeWrap = $('subActiveBoardWrap');
+    if (activeRows.length === 0) {
+      activeWrap.hidden = true;
+    } else {
+      activeWrap.hidden = false;
+      $('subActiveCountPill').textContent = activeRows.length + ' 篇进行中';
+      $('subActiveBoardGrid').innerHTML = activeRows.map(function (r) {
+        var it = r.item;
+        var isRev = it.status === '返修中';
+        return '<div class="sub-active-card' + (isRev ? ' is-revision' : '') + '">' +
+          '<div class="sub-active-top">' +
+            '<span class="' + statusPillClass(it.status) + '">' + escapeHtml(it.status) + (it.stage && it.stage !== it.status ? (' · ' + escapeHtml(it.stage)) : '') + '</span>' +
+            '<span class="sub-days-badge">已审 ' + (r.days != null ? (r.days + ' 天') : '—') + '</span>' +
+          '</div>' +
+          '<div class="sub-active-title">' + escapeHtml(it.title) + '</div>' +
+          '<div class="sub-active-meta">' +
+            '<span>' + escapeHtml(it.venue || '未填期刊') + '</span>' +
+            (it.tier ? '<span class="pill pill-gray">' + escapeHtml(it.tier) + '</span>' : '') +
+            '<span>投于 ' + escapeHtml(it.submitted_at || '—') + '</span>' +
+          '</div>' +
+          (it.notes ? '<div class="sub-active-note">' + escapeHtml(it.notes) + '</div>' : '') +
+          '<div class="sub-active-actions">' +
+            '<button type="button" class="btn btn-sm" data-sub-quick="录用" data-sub-idx="' + r.idx + '">标记录用</button>' +
+            (!isRev ? '<button type="button" class="btn btn-sm" data-sub-quick="返修中" data-sub-idx="' + r.idx + '">转入返修</button>' : '') +
+            '<button type="button" class="btn btn-sm" data-sub-quick="退稿" data-sub-idx="' + r.idx + '">标记退稿</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-sub-edit="' + r.idx + '" style="margin-left:auto;">编辑</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      $('subActiveBoardGrid').querySelectorAll('button[data-sub-quick]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var idx = parseInt(btn.dataset.subIdx, 10);
+          var nextStatus = btn.dataset.subQuick;
+          var target = state.privateSub.list[idx];
+          if (!target) return;
+          target.status = nextStatus;
+          if (nextStatus === '录用') {
+            target.stage = target.stage === '复审返修' ? '修改录用' : '直接录用';
+            if (!target.decided_at) target.decided_at = todayIso();
+          } else if (nextStatus === '退稿') {
+            target.stage = target.stage === '复审返修' ? '外审修改后退稿' : '外审退稿';
+            if (!target.decided_at) target.decided_at = todayIso();
+          } else if (nextStatus === '返修中') {
+            target.stage = '复审返修';
+            target.decided_at = '';
+          }
+          target.updated_at = todayIso();
+          markPrivateDirty();
+          renderSubmissionsView();
+          showToast('已更新为「' + nextStatus + '」（请点击「保存至私有库」同步）');
+        });
+      });
+
+      $('subActiveBoardGrid').querySelectorAll('button[data-sub-edit]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          openSubmissionDrawer(parseInt(btn.dataset.subEdit, 10));
+        });
+      });
+    }
+
+    // 填充明细筛选下拉
+    populateSubListFilters(list);
+
+    // 切换三视图 Tab
+    var activeTab = state.privateSub.tab;
+    ['manuscripts', 'list', 'venues'].forEach(function (t) {
+      $('sub-tab-' + t).hidden = (t !== activeTab);
+    });
+    if (activeTab === 'manuscripts') renderSubManuscriptsTab(list, today);
+    else if (activeTab === 'list') renderSubListTab(list, today);
+    else if (activeTab === 'venues') renderSubVenuesTab(list, today);
+  }
+
+  function populateSubListFilters(list) {
+    var tiers = Array.from(new Set(list.map(function (x) { return x.tier; }).filter(Boolean))).sort();
+    var tierSel = $('subListTier');
+    var prevT = tierSel.value;
+    tierSel.innerHTML = '<option value="">全部等级</option>' + tiers.map(function (t) {
+      return '<option value="' + escapeHtml(t) + '">' + escapeHtml(t) + '</option>';
+    }).join('');
+    tierSel.value = prevT;
+
+    var years = Array.from(new Set(list.map(function (x) {
+      return String(x.submitted_at || '').slice(0, 4);
+    }).filter(function (y) { return /^\d{4}$/.test(y); }))).sort().reverse();
+    var yearSel = $('subListYear');
+    var prevY = yearSel.value;
+    yearSel.innerHTML = '<option value="">全部年份</option>' + years.map(function (y) {
+      return '<option value="' + y + '">' + y + ' 年</option>';
+    }).join('');
+    yearSel.value = prevY;
+  }
+
+  function findSubmissionIndex(rec) {
+    var list = state.privateSub.list;
+    if (rec && rec.id) {
+      var byIdIdx = list.findIndex(function (x) { return x.id === rec.id; });
+      if (byIdIdx !== -1) return byIdIdx;
+    }
+    return list.indexOf(rec);
+  }
+
+  function convertSubmissionToPublicPub(item) {
+    var Sub = window.ScholarSubmissions;
+    if (!Sub || !item) return;
+    var draft = Sub.buildPubDraftFromSubmission(item);
+    switchView('publications');
+    openPubDrawer(-1, { prefill: draft });
+    showToast('已预填录用信息至公开论文新建抽屉，请审核补全后暂存发布');
+  }
+
+  function renderSubManuscriptsTab(list, today) {
+    var Sub = window.ScholarSubmissions;
+    var groups = Sub.groupByManuscript(list, today);
+    var q = $('subMsSearch').value.trim().toLowerCase();
+    var f = $('subMsFilter').value;
+
+    var filtered = groups.filter(function (g) {
+      if (f === 'active' && !g.hasActive) return false;
+      if (f === 'accepted' && !g.isAccepted) return false;
+      if (f === 'multi' && g.totalAttempts < 2) return false;
+      if (q) {
+        var hay = [g.title, g.latestVenue, g.acceptedVenue].concat(g.attempts.map(function (a) {
+          return [a.venue, a.tier, a.stage, a.notes].join(' ');
+        })).join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    $('subViewStatsText').textContent = '共 ' + filtered.length + ' 篇独立稿件（串联 ' + list.length + ' 次投稿记录）';
+    var wrap = $('subManuscriptList');
+    if (!filtered.length) {
+      wrap.innerHTML = '<div class="empty-state">没有匹配的稿件历程</div>';
+      return;
+    }
+
+    wrap.innerHTML = filtered.map(function (g, gIdx) {
+      var chainHtml = g.attempts.map(function (att, aIdx) {
+        var realIdx = findSubmissionIndex(att);
+        var days = Sub.calcDurationDays(att, today);
+        var isAct = Sub.isActiveStatus(att.status);
+        return '<button type="button" class="sub-attempt-row" data-ms-edit="' + realIdx + '">' +
+          '<span class="' + attemptDotClass(att.status) + '" aria-hidden="true"></span>' +
+          '<div class="sub-attempt-main">' +
+            '<span class="list-year" style="min-width:92px;">' + escapeHtml(att.submitted_at || '未填日期') + '</span>' +
+            '<strong>' + escapeHtml(att.venue || '未填期刊') + '</strong>' +
+            (att.tier ? '<span class="pill pill-gray">' + escapeHtml(att.tier) + '</span>' : '') +
+            '<span class="' + statusPillClass(att.status) + '">' + escapeHtml(att.status) + (att.stage && att.stage !== att.status ? (' · ' + escapeHtml(att.stage)) : '') + '</span>' +
+          '</div>' +
+          '<div class="sub-attempt-right">' +
+            '<span>' + (att.decided_at ? ('结果 ' + escapeHtml(att.decided_at)) : (isAct ? '进行中' : '')) + '</span>' +
+            '<strong>' + (days != null ? ((isAct ? '已审 ' : '') + days + ' 天') : '—') + '</strong>' +
+          '</div>' +
+          (att.notes ? '<div class="sub-attempt-note">' + escapeHtml(att.notes) + '</div>' : '') +
+        '</button>';
+      }).join('');
+
+      var acceptedAttempt = g.attempts.find(function (a) { return a.status === '录用'; });
+      var acceptedIdx = acceptedAttempt ? findSubmissionIndex(acceptedAttempt) : -1;
+
+      return '<div class="sub-ms-card">' +
+        '<div class="sub-ms-head">' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div class="sub-ms-title">' + escapeHtml(g.title) + '</div>' +
+            '<div class="sub-ms-meta">' +
+              '<span class="' + statusPillClass(g.latestStatus) + '">' + escapeHtml(g.latestStatus) + '</span>' +
+              '<span>累计投递 ' + g.totalAttempts + ' 次</span>' +
+              (g.totalSpanDays != null ? '<span>· 历程跨度 ' + g.totalSpanDays + ' 天</span>' : '') +
+              (g.isAccepted && g.acceptedVenue ? '<span>· 最终录用于 <strong>' + escapeHtml(g.acceptedVenue) + '</strong></span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="kpi-actions">' +
+            (acceptedIdx !== -1 ? '<button type="button" class="btn btn-sm" data-ms-promote="' + acceptedIdx + '">转入公开论文库</button>' : '') +
+            '<button type="button" class="btn btn-ghost btn-sm" data-ms-resubmit="' + gIdx + '">+ 改投新刊</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sub-chain">' + chainHtml + '</div>' +
+      '</div>';
+    }).join('');
+
+    wrap.querySelectorAll('button[data-ms-edit]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        openSubmissionDrawer(parseInt(btn.dataset.msEdit, 10));
+      });
+    });
+    wrap.querySelectorAll('button[data-ms-resubmit]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var g = filtered[parseInt(btn.dataset.msResubmit, 10)];
+        if (g) openSubmissionDrawer(-1, { title: g.title, author_count: (g.attempts[0] && g.attempts[0].author_count) || '' });
+      });
+    });
+    wrap.querySelectorAll('button[data-ms-promote]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var item = state.privateSub.list[parseInt(btn.dataset.msPromote, 10)];
+        if (item) convertSubmissionToPublicPub(item);
+      });
+    });
+  }
+
+  function renderSubListTab(list, today) {
+    var Sub = window.ScholarSubmissions;
+    var st = state.privateSub.listStatus;
+    var tierF = $('subListTier').value;
+    var yearF = $('subListYear').value;
+    var q = $('subListSearch').value.trim().toLowerCase();
+
+    var rows = [];
+    list.forEach(function (it, idx) {
+      if (st !== 'all' && it.status !== st) return;
+      if (tierF && it.tier !== tierF) return;
+      if (yearF && String(it.submitted_at || '').slice(0, 4) !== yearF) return;
+      if (q) {
+        var hay = [it.title, it.venue, it.tier, it.stage, it.status, it.notes, it.submitted_at].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return;
+      }
+      rows.push({ item: it, idx: idx, days: Sub.calcDurationDays(it, today) });
+    });
+
+    rows.sort(function (a, b) {
+      return String(b.item.submitted_at || '').localeCompare(String(a.item.submitted_at || ''));
+    });
+
+    $('subViewStatsText').textContent = '当前明细筛选命中 ' + rows.length + ' / ' + list.length + ' 条';
+    var tbody = $('subListTableBody');
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state">没有匹配的投稿明细</div></td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map(function (r) {
+      var it = r.item;
+      var isAct = Sub.isActiveStatus(it.status);
+      return '<tr>' +
+        '<td style="font-variant-numeric:tabular-nums;white-space:nowrap;">' + escapeHtml(it.submitted_at || '—') + (it.decided_at ? ('<div class="section-sub" style="font-size:12px;">' + escapeHtml(it.decided_at) + '</div>') : '') + '</td>' +
+        '<td><div style="font-weight:600;color:var(--fg);">' + escapeHtml(it.title) + '</div>' + (it.notes ? ('<div class="section-sub" style="margin-top:3px;">' + escapeHtml(it.notes) + '</div>') : '') + '</td>' +
+        '<td>' + escapeHtml(it.venue || '—') + '</td>' +
+        '<td>' + (it.tier ? ('<span class="pill pill-gray">' + escapeHtml(it.tier) + '</span>') : '—') + '</td>' +
+        '<td><span class="' + statusPillClass(it.status) + '">' + escapeHtml(it.status) + '</span>' + (it.stage && it.stage !== it.status ? ('<div class="section-sub" style="margin-top:3px;font-size:12.5px;">' + escapeHtml(it.stage) + '</div>') : '') + '</td>' +
+        '<td style="font-variant-numeric:tabular-nums;white-space:nowrap;">' + (r.days != null ? ((isAct ? '已审 ' : '') + r.days + ' 天') : '—') + '</td>' +
+        '<td><div class="kpi-actions" style="flex-wrap:wrap;">' +
+          (it.status === '录用' ? '<button type="button" class="btn btn-sm" data-sub-promote="' + r.idx + '">转入公开论文库</button>' : '') +
+          '<button type="button" class="btn btn-ghost btn-sm" data-sub-row-edit="' + r.idx + '">编辑</button>' +
+        '</div></td>' +
+      '</tr>';
+    }).join('');
+
+    tbody.querySelectorAll('button[data-sub-row-edit]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        openSubmissionDrawer(parseInt(btn.dataset.subRowEdit, 10));
+      });
+    });
+    tbody.querySelectorAll('button[data-sub-promote]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var it = state.privateSub.list[parseInt(btn.dataset.subPromote, 10)];
+        if (it) convertSubmissionToPublicPub(it);
+      });
+    });
+  }
+
+  function renderSubVenuesTab(list, today) {
+    var Sub = window.ScholarSubmissions;
+    var venues = Sub.buildVenueIntelligence(list, today);
+    var q = $('subVenueSearch').value.trim().toLowerCase();
+    var sortBy = $('subVenueSort').value;
+
+    var filtered = venues.filter(function (v) {
+      if (!q) return true;
+      var hay = [v.venue, v.tier].concat(v.notesList || []).join(' ').toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+
+    if (sortBy === 'acceptRate') {
+      filtered.sort(function (a, b) { return ((b.acceptRate != null ? b.acceptRate : -1) - (a.acceptRate != null ? a.acceptRate : -1)) || (b.total - a.total); });
+    } else if (sortBy === 'avgDays') {
+      filtered.sort(function (a, b) { return ((a.avgDecidedDays != null ? a.avgDecidedDays : 99999) - (b.avgDecidedDays != null ? b.avgDecidedDays : 99999)); });
+    } else if (sortBy === 'recent') {
+      filtered.sort(function (a, b) { return String(b.lastSubmittedAt || '').localeCompare(String(a.lastSubmittedAt || '')); });
+    } else {
+      filtered.sort(function (a, b) { return (b.total - a.total) || ((b.acceptRate || 0) - (a.acceptRate || 0)); });
+    }
+
+    $('subViewStatsText').textContent = '共沉淀 ' + filtered.length + ' 个目标期刊/会议的个人审稿情报';
+    var wrap = $('subVenueList');
+    if (!filtered.length) {
+      wrap.innerHTML = '<div class="empty-state">没有匹配的期刊情报</div>';
+      return;
+    }
+
+    wrap.innerHTML = filtered.map(function (v) {
+      var stages = Object.keys(v.stageCounts || {}).map(function (k) {
+        return '<span class="pill pill-gray">' + escapeHtml(k) + ' ' + v.stageCounts[k] + '</span>';
+      }).join('');
+      var notesHtml = (v.notesList && v.notesList.length)
+        ? '<ul class="sub-venue-notes">' + v.notesList.slice(0, 4).map(function (n) { return '<li>' + escapeHtml(n) + '</li>'; }).join('') + '</ul>'
+        : '<div class="section-sub">暂无踩坑或审稿经验备注</div>';
+
+      return '<div class="sub-venue-card">' +
+        '<div class="sub-venue-head">' +
+          '<div><div class="sub-venue-name">' + escapeHtml(v.venue) + '</div><div class="section-sub">最近投稿：' + escapeHtml(v.lastSubmittedAt || '—') + '</div></div>' +
+          (v.tier ? '<span class="pill pill-primary">' + escapeHtml(v.tier) + '</span>' : '') +
+        '</div>' +
+        '<div class="sub-venue-stats">' +
+          '<div><div class="sub-venue-stat-val">' + v.total + ' 次</div><div class="sub-venue-stat-lbl">录 ' + v.accepted + ' · 退 ' + v.rejected + (v.active ? (' · 审 ' + v.active) : '') + '</div></div>' +
+          '<div><div class="sub-venue-stat-val">' + formatRatePct(v.acceptRate) + '</div><div class="sub-venue-stat-lbl">个人录用率</div></div>' +
+          '<div><div class="sub-venue-stat-val">' + formatDaysVal(v.avgAcceptDays != null ? v.avgAcceptDays : v.avgRejectDays) + '</div><div class="sub-venue-stat-lbl">' + (v.avgAcceptDays != null ? '录用均时' : '退稿均时') + '</div></div>' +
+        '</div>' +
+        (stages ? '<div class="chip-list" style="margin:0;">' + stages + '</div>' : '') +
+        notesHtml +
+      '</div>';
+    }).join('');
+  }
+
+  function openSubmissionDrawer(index, prefill) {
+    var Sub = window.ScholarSubmissions;
+    if (!Sub) return;
+    var isNew = index < 0;
+    var today = todayIso();
+    var base = isNew
+      ? Sub.normalizeRecord(Object.assign({
+          id: '',
+          title: '',
+          submitted_at: today,
+          venue: '',
+          tier: '',
+          stage: '审稿中',
+          status: '审稿中',
+          decided_at: '',
+          author_count: '',
+          notes: '',
+          updated_at: today
+        }, prefill || {}), state.privateSub.list.length)
+      : deepClone(state.privateSub.list[index]);
+
+    state.drawer = { open: true, kind: 'submission', index: index, draft: base, onlyMissing: false, previewTab: 'cite', navList: [] };
+    $('editorDrawer').classList.add('drawer-narrow');
+    $('drawerTitle').textContent = isNew ? '新增投稿记录（私密库）' : ('编辑投稿 · ' + (base.venue || base.submitted_at || base.id));
+    hidePubOnlyDrawerControls();
+
+    $('drawerFooterLeft').innerHTML = isNew
+      ? '<span class="section-sub">暂存后点击页面「保存至私有库」写入独立私有仓库</span>'
+      : '<button type="button" class="btn btn-danger-ghost btn-sm" id="btnDrawerDelete">' + ICONS.trash + '<span>删除此记录</span></button>';
+
+    // 已有题名与期刊自动联想（改投免重打）
+    var existingTitles = Array.from(new Set(state.privateSub.list.map(function (x) { return x.title; }).filter(Boolean)));
+    var existingVenues = Array.from(new Set(state.privateSub.list.map(function (x) { return x.venue; }).filter(Boolean)));
+
+    $('drawerBody').classList.remove('only-missing-active');
+    $('drawerBody').innerHTML =
+      '<datalist id="subTitleSuggestions">' + existingTitles.map(function (t) { return '<option value="' + escapeHtml(t) + '">'; }).join('') + '</datalist>' +
+      '<datalist id="subVenueSuggestions">' + existingVenues.map(function (v) { return '<option value="' + escapeHtml(v) + '">'; }).join('') + '</datalist>' +
+
+      '<div class="form-field"><label>稿件题名（支持已有题名联想，自动串联改投历程）</label>' +
+        '<input class="input" list="subTitleSuggestions" data-sf="title" value="' + escapeHtml(base.title) + '" placeholder="请输入稿件题名">' +
+      '</div>' +
+
+      '<div class="form-grid-2">' +
+        '<div class="form-field"><label>目标期刊 / 会议</label>' +
+          '<input class="input" list="subVenueSuggestions" data-sf="venue" value="' + escapeHtml(base.venue) + '" placeholder="请输入期刊或会议名称">' +
+        '</div>' +
+        '<div class="form-field"><label>作者人数（选填）</label>' +
+          '<input class="input" type="number" min="1" data-sf="author_count" value="' + escapeHtml(base.author_count) + '" placeholder="如 3">' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="form-field"><label>期刊 / 会议等级</label>' +
+        '<div class="chip-list" id="subTierChips">' +
+          Sub.TIER_PRESETS.map(function (t) {
+            return '<button type="button" class="chip ' + (base.tier === t ? 'selected' : '') + '" data-sub-tier="' + escapeHtml(t) + '">' + escapeHtml(t) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<input class="input" data-sf="tier" id="subTierInput" value="' + escapeHtml(base.tier) + '" placeholder="点选上方常用等级或输入自定义等级">' +
+      '</div>' +
+
+      '<div class="form-field"><label>投稿结果状态</label>' +
+        '<div class="chip-list" id="subStatusChips">' +
+          Sub.STATUS_OPTIONS.map(function (st) {
+            return '<button type="button" class="chip ' + (base.status === st ? 'selected' : '') + '" data-sub-st="' + escapeHtml(st) + '">' + escapeHtml(st) + '</button>';
+          }).join('') +
+        '</div>' +
+      '</div>' +
+
+      '<div class="form-field"><label>细化阶段（支持自定义）</label>' +
+        '<div class="chip-list" id="subStageChips">' +
+          Sub.STAGE_PRESETS.map(function (sg) {
+            return '<button type="button" class="chip ' + (base.stage === sg ? 'selected' : '') + '" data-sub-stage="' + escapeHtml(sg) + '">' + escapeHtml(sg) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<input class="input" data-sf="stage" id="subStageInput" value="' + escapeHtml(base.stage) + '" placeholder="如：审稿中 / 复审返修 / 修改录用 / 外审退稿">' +
+      '</div>' +
+
+      '<div class="form-grid-2">' +
+        '<div class="form-field"><label>投稿日期 (submitted_at)</label>' +
+          '<input class="input" type="date" data-sf="submitted_at" id="subSubmittedAtInput" value="' + escapeHtml(base.submitted_at) + '">' +
+        '</div>' +
+        '<div class="form-field"><label>结果日期 (decided_at，在审留空) · <span id="subLiveDuration" style="color:var(--primary);"></span></label>' +
+          '<input class="input" type="date" data-sf="decided_at" id="subDecidedAtInput" value="' + escapeHtml(base.decided_at) + '">' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="form-field"><label>审稿意见 / 改投备注（仅存私有库）</label>' +
+        '<textarea class="textarea" rows="4" data-sf="notes" placeholder="可选记录审稿反馈、返修要点或期刊投稿体验...">' + escapeHtml(base.notes) + '</textarea>' +
+      '</div>';
+
+    function refreshLiveDuration() {
+      var days = Sub.calcDurationDays(base, todayIso());
+      var isAct = Sub.isActiveStatus(base.status);
+      var el = $('subLiveDuration');
+      if (el) el.textContent = days != null ? ((isAct ? '已审 ' : '耗时 ') + days + ' 天') : '待定';
+    }
+    refreshLiveDuration();
+
+    $('drawerBody').querySelectorAll('[data-sf]').forEach(function (el) {
+      el.addEventListener('input', function () {
+        var f = el.dataset.sf;
+        base[f] = f === 'author_count' ? (el.value ? parseInt(el.value, 10) : '') : el.value;
+        if (f === 'submitted_at' || f === 'decided_at') refreshLiveDuration();
+      });
+    });
+
+    $('subTierChips').querySelectorAll('button[data-sub-tier]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        base.tier = btn.dataset.subTier;
+        $('subTierInput').value = base.tier;
+        $('subTierChips').querySelectorAll('button').forEach(function (b) { b.classList.toggle('selected', b === btn); });
+      });
+    });
+
+    $('subStageChips').querySelectorAll('button[data-sub-stage]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        base.stage = btn.dataset.subStage;
+        $('subStageInput').value = base.stage;
+        $('subStageChips').querySelectorAll('button').forEach(function (b) { b.classList.toggle('selected', b === btn); });
+      });
+    });
+
+    $('subStatusChips').querySelectorAll('button[data-sub-st]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        base.status = btn.dataset.subSt;
+        $('subStatusChips').querySelectorAll('button').forEach(function (b) { b.classList.toggle('selected', b === btn); });
+        if (Sub.isActiveStatus(base.status)) {
+          base.decided_at = '';
+          $('subDecidedAtInput').value = '';
+          if (base.status === '返修中' && base.stage === '审稿中') {
+            base.stage = '复审返修';
+            $('subStageInput').value = base.stage;
+          }
+        } else if (!base.decided_at) {
+          base.decided_at = todayIso();
+          $('subDecidedAtInput').value = base.decided_at;
+        }
+        refreshLiveDuration();
+      });
+    });
+
+    openDrawerShell();
+
+    var delBtn = $('btnDrawerDelete');
+    if (delBtn) {
+      delBtn.addEventListener('click', function () {
+        if (!window.confirm('确认从私有库删除这条投稿记录？')) return;
+        state.privateSub.list.splice(index, 1);
+        markPrivateDirty();
+        closeDrawerShell();
+        renderSubmissionsView();
+        showToast('已删除投稿记录（请点击「保存至私有库」生效）');
+      });
+    }
   }
 
   /* ==================== 5. 页面文稿 ==================== */
@@ -3543,6 +4643,13 @@
         state.token = '';
         state.user = null;
         state.mode = 'guest';
+        state.privateSub.loaded = false;
+        state.privateSub.localPreview = false;
+        state.privateSub.list = [];
+        state.privateSub.sha = '';
+        state.privateSub.error = '';
+        clearPrivateDirty();
+        updateSubActiveBadge();
       }
       $('appShell').hidden = true;
       $('authScreen').hidden = false;
@@ -3612,6 +4719,197 @@
         $('kwLangSeg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
         renderOverviewKeywords(state.data.publications);
       });
+    });
+
+    // 文献计量分析筛选、Tab、局部切换、词表与 SVG 导出
+    $('bibYearStart').addEventListener('change', function (e) {
+      state.bib.yearStart = e.target.value;
+      renderBibliometricsView();
+    });
+    $('bibYearEnd').addEventListener('change', function (e) {
+      state.bib.yearEnd = e.target.value;
+      renderBibliometricsView();
+    });
+    $('bibScope').addEventListener('change', function (e) {
+      state.bib.scope = e.target.value;
+      renderBibliometricsView();
+    });
+    $('bibDateFieldSeg').querySelectorAll('button[data-bib-date]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.bib.dateField = btn.dataset.bibDate;
+        $('bibDateFieldSeg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        renderBibliometricsView();
+      });
+    });
+    $('chkBibSynonyms').addEventListener('change', function (e) {
+      state.bib.useSynonyms = e.target.checked;
+      renderBibliometricsView();
+    });
+    $('btnBibSynonymsModal').addEventListener('click', openSynonymsModal);
+    $('btnSynonymsModalClose').addEventListener('click', function () { $('synonymsModal').hidden = true; });
+    $('btnSynonymsModalOk').addEventListener('click', function () { $('synonymsModal').hidden = true; });
+    $('btnBibReset').addEventListener('click', function () {
+      state.bib.yearStart = '';
+      state.bib.yearEnd = '';
+      state.bib.scope = 'all';
+      state.bib.dateField = 'published_date';
+      state.bib.useSynonyms = true;
+      $('bibYearStart').value = '';
+      $('bibYearEnd').value = '';
+      $('bibScope').value = 'all';
+      $('chkBibSynonyms').checked = true;
+      $('bibDateFieldSeg').querySelectorAll('button').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.bibDate === 'published_date');
+      });
+      renderBibliometricsView();
+      showToast('已重置文献计量分析筛选口径');
+    });
+
+    $('bibTabSeg').querySelectorAll('button[data-bib-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.bib.tab = btn.dataset.bibTab;
+        $('bibTabSeg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        renderBibliometricsView();
+      });
+    });
+    $('bibCowordLangSeg').querySelectorAll('button[data-cw-lang]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.bib.kwLang = btn.dataset.cwLang;
+        $('bibCowordLangSeg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        renderBibliometricsView();
+      });
+    });
+    $('bibCowordMinFreqSeg').querySelectorAll('button[data-cw-min]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.bib.minKwFreq = parseInt(btn.dataset.cwMin, 10) || 1;
+        $('bibCowordMinFreqSeg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        renderBibliometricsView();
+      });
+    });
+    $('bibEgoModeSeg').querySelectorAll('button[data-ego-mode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.bib.egoMode = btn.dataset.egoMode;
+        $('bibEgoModeSeg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        renderBibliometricsView();
+      });
+    });
+
+    // 文献计量导出 SVG
+    document.querySelectorAll('button[data-export-svg]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var Bib = window.ScholarBibliometrics;
+        var targetEl = $(btn.dataset.exportSvg);
+        var filename = btn.dataset.exportName || 'bibliometrics-chart.svg';
+        if (!Bib || typeof Bib.exportSvg !== 'function' || !targetEl) {
+          showToast('当前图表暂不可导出');
+          return;
+        }
+        var ok = Bib.exportSvg(targetEl, filename);
+        if (ok !== false) showToast('已导出高清矢量图：' + filename);
+      });
+    });
+
+    // 私密投稿追踪事件绑定（独立私有仓库）
+    $('btnSubLoginGithub').addEventListener('click', function () {
+      $('appShell').hidden = true;
+      $('authScreen').hidden = false;
+    });
+    $('subLocalPreviewFile').addEventListener('change', function (e) {
+      if (e.target.files && e.target.files[0]) {
+        handleSubmissionFileImport(e.target.files[0], true);
+        e.target.value = '';
+      }
+    });
+    $('subImportFile').addEventListener('change', function (e) {
+      if (e.target.files && e.target.files[0]) {
+        handleSubmissionFileImport(e.target.files[0], false);
+        e.target.value = '';
+      }
+    });
+    $('subInitFileInput').addEventListener('change', function (e) {
+      if (e.target.files && e.target.files[0]) {
+        handleSubmissionFileImport(e.target.files[0], state.mode !== 'github');
+        e.target.value = '';
+      }
+    });
+    var subDz = $('subInitDropzone');
+    if (subDz) {
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        subDz.addEventListener(ev, function (e) { e.preventDefault(); subDz.classList.add('dragover'); });
+      });
+      ['dragleave', 'drop'].forEach(function (ev) {
+        subDz.addEventListener(ev, function (e) { e.preventDefault(); subDz.classList.remove('dragover'); });
+      });
+      subDz.addEventListener('drop', function (e) {
+        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleSubmissionFileImport(f, state.mode !== 'github');
+      });
+    }
+    $('btnSubSavePrivate').addEventListener('click', savePrivateSubmissionsToGitHub);
+    $('btnSubNew').addEventListener('click', function () { openSubmissionDrawer(-1); });
+    $('btnSubInitNew').addEventListener('click', function () { openSubmissionDrawer(-1); });
+    $('btnSubToggleSettings').addEventListener('click', function () {
+      $('subSettingsPanel').hidden = !$('subSettingsPanel').hidden;
+      syncPrivateSettingsInputs();
+    });
+    $('btnSubSaveSettings').addEventListener('click', function () {
+      GH.savePrivateRepoConfig({
+        owner: $('subCfgOwner').value,
+        repo: $('subCfgRepo').value,
+        path: $('subCfgPath').value
+      });
+      $('subSettingsPanel').hidden = true;
+      loadPrivateSubmissions(false);
+      showToast('已保存私有仓库配置并重新同步');
+    });
+    $('btnSubResetSettings').addEventListener('click', function () {
+      GH.savePrivateRepoConfig(GH.PRIVATE_REPO_DEFAULTS);
+      syncPrivateSettingsInputs();
+      loadPrivateSubmissions(false);
+      showToast('已恢复默认私有仓库配置');
+    });
+    $('btnSubExportCsv').addEventListener('click', function () {
+      var Sub = window.ScholarSubmissions;
+      if (!Sub || !state.privateSub.list.length) return showToast('当前无投稿记录可导出');
+      downloadBlob('submissions-tracker-' + todayStamp() + '.csv', Sub.exportCsv(state.privateSub.list, todayIso()), 'text/csv;charset=utf-8');
+      showToast('已导出投稿台账 Excel CSV（' + state.privateSub.list.length + ' 条）');
+    });
+    $('btnSubExportYaml').addEventListener('click', function () {
+      var Sub = window.ScholarSubmissions;
+      if (!Sub || !state.privateSub.list.length) return showToast('当前无投稿记录可导出');
+      downloadBlob('submissions-' + todayStamp() + '.yml', Sub.serializeYaml(state.privateSub.list, window.jsyaml), 'text/yaml;charset=utf-8');
+      showToast('已导出投稿台账 YAML（' + state.privateSub.list.length + ' 条）');
+    });
+    $('subViewTabSeg').querySelectorAll('button[data-sub-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.privateSub.tab = btn.dataset.subTab;
+        $('subViewTabSeg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        renderSubmissionsView();
+      });
+    });
+    $('subListStatusSeg').querySelectorAll('button[data-sub-status]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.privateSub.listStatus = btn.dataset.subStatus;
+        $('subListStatusSeg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        renderSubListTab(state.privateSub.list, todayIso());
+      });
+    });
+    $('subMsSearch').addEventListener('input', function () { renderSubManuscriptsTab(state.privateSub.list, todayIso()); });
+    $('subMsFilter').addEventListener('change', function () { renderSubManuscriptsTab(state.privateSub.list, todayIso()); });
+    $('subListSearch').addEventListener('input', function () { renderSubListTab(state.privateSub.list, todayIso()); });
+    ['subListTier', 'subListYear'].forEach(function (id) {
+      $(id).addEventListener('change', function () { renderSubListTab(state.privateSub.list, todayIso()); });
+    });
+    $('subVenueSearch').addEventListener('input', function () { renderSubVenuesTab(state.privateSub.list, todayIso()); });
+    $('subVenueSort').addEventListener('change', function () { renderSubVenuesTab(state.privateSub.list, todayIso()); });
+
+    // 双库防误关保护（公开站未发布改动 或 私密投稿库未保存改动）
+    window.addEventListener('beforeunload', function (e) {
+      var hasPublicDirty = (state.dirtyFiles.size + state.pendingUploads.length) > 0;
+      if (hasPublicDirty || state.privateDirty) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
     });
 
     // 论文库工具栏
@@ -3860,6 +5158,7 @@
         }
       } else if (e.key === 'Escape') {
         if (!$('citeModal').hidden) $('citeModal').hidden = true;
+        else if (!$('synonymsModal').hidden) $('synonymsModal').hidden = true;
         else if (!$('publishModal').hidden) $('publishModal').hidden = true;
         else if (state.drawer.open) closeDrawerShell();
       }

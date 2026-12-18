@@ -13,6 +13,40 @@
     tokenStorageKey: 'scholar_studio_github_token'
   };
 
+  var PRIVATE_REPO_DEFAULTS = {
+    owner: 'AlexZyu',
+    repo: 'scholar-private-data',
+    path: 'submissions.yml'
+  };
+
+  var PRIVATE_REPO_STORAGE_KEY = 'scholar_studio_private_repo';
+
+  function sanitizePrivateRepoConfig(raw) {
+    var src = raw && typeof raw === 'object' ? raw : {};
+    var owner = String(src.owner || '').trim() || PRIVATE_REPO_DEFAULTS.owner;
+    var repo = String(src.repo || '').trim() || PRIVATE_REPO_DEFAULTS.repo;
+    var path = String(src.path || '').trim().replace(/^\/+/, '') || PRIVATE_REPO_DEFAULTS.path;
+    return { owner: owner, repo: repo, path: path };
+  }
+
+  function getPrivateRepoConfig() {
+    try {
+      var raw = window.localStorage.getItem(PRIVATE_REPO_STORAGE_KEY);
+      if (!raw) return sanitizePrivateRepoConfig(PRIVATE_REPO_DEFAULTS);
+      return sanitizePrivateRepoConfig(JSON.parse(raw));
+    } catch (e) {
+      return sanitizePrivateRepoConfig(PRIVATE_REPO_DEFAULTS);
+    }
+  }
+
+  function savePrivateRepoConfig(cfg) {
+    var clean = sanitizePrivateRepoConfig(cfg);
+    try {
+      window.localStorage.setItem(PRIVATE_REPO_STORAGE_KEY, JSON.stringify(clean));
+    } catch (e) {}
+    return clean;
+  }
+
   function apiBase() {
     return 'https://api.github.com/repos/' + CONFIG.owner + '/' + CONFIG.repo;
   }
@@ -329,14 +363,106 @@
       });
   }
 
-  root.ScholarGitHub = {
+  /**
+   * 从独立私有仓库读取私密投稿数据文件（物理隔离于公开站仓库）
+   */
+  function fetchPrivateFile(token, cfg) {
+    var c = sanitizePrivateRepoConfig(cfg || getPrivateRepoConfig());
+    var repoApi = 'https://api.github.com/repos/' + encodeURIComponent(c.owner) + '/' + encodeURIComponent(c.repo);
+    var encodedPath = c.path.split('/').map(encodeURIComponent).join('/');
+
+    return ghFetch(repoApi, token).catch(function (err) {
+      if (err && (err.status === 404 || err.status === 403)) {
+        throw new Error('无法访问私有仓库 ' + c.owner + '/' + c.repo + '（HTTP ' + err.status + '），请确认该仓库存在且当前登录账号拥有 repo 读写权限。');
+      }
+      throw err;
+    }).then(function (repoInfo) {
+      var branch = (repoInfo && repoInfo.default_branch) || 'main';
+      var isPrivate = !!(repoInfo && repoInfo.private);
+      var repoUrl = (repoInfo && repoInfo.html_url) || ('https://github.com/' + c.owner + '/' + c.repo);
+      var fileUrl = repoApi + '/contents/' + encodedPath + '?ref=' + encodeURIComponent(branch);
+
+      return ghFetch(fileUrl, token).then(function (data) {
+        return {
+          exists: true,
+          branch: branch,
+          isPrivate: isPrivate,
+          sha: (data && data.sha) || '',
+          content: decodeBase64Utf8((data && data.content) || ''),
+          repoUrl: repoUrl
+        };
+      }, function (err) {
+        if (err && err.status === 404) {
+          return {
+            exists: false,
+            branch: branch,
+            isPrivate: isPrivate,
+            sha: '',
+            content: '',
+            repoUrl: repoUrl
+          };
+        }
+        throw err;
+      });
+    });
+  }
+
+  /**
+   * 通过 Contents API 单文件原子写回独立私有仓库（绝不与公开站 publishAtomicCommit 混用）
+   */
+  function savePrivateFile(token, cfg, content, sha, message) {
+    var c = sanitizePrivateRepoConfig(cfg || getPrivateRepoConfig());
+    var repoApi = 'https://api.github.com/repos/' + encodeURIComponent(c.owner) + '/' + encodeURIComponent(c.repo);
+    var encodedPath = c.path.split('/').map(encodeURIComponent).join('/');
+    var commitMsg = message || 'chore(private): 更新投稿追踪记录';
+
+    var ensureBranch = (cfg && cfg.branch)
+      ? Promise.resolve(String(cfg.branch))
+      : ghFetch(repoApi, token).then(function (repoInfo) {
+          return (repoInfo && repoInfo.default_branch) || 'main';
+        });
+
+    return ensureBranch.then(function (branch) {
+      var body = {
+        message: commitMsg,
+        content: encodeBase64Utf8(content),
+        branch: branch
+      };
+      if (sha) body.sha = sha;
+      return ghFetch(repoApi + '/contents/' + encodedPath, token, {
+        method: 'PUT',
+        body: body
+      }).then(function (res) {
+        var commitSha = (res && res.commit && res.commit.sha) || '';
+        return {
+          sha: (res && res.content && res.content.sha) || '',
+          commitSha: commitSha,
+          shortSha: commitSha.slice(0, 7),
+          commitUrl: (res && res.commit && res.commit.html_url) || ('https://github.com/' + c.owner + '/' + c.repo + '/commits/' + branch),
+          branch: branch
+        };
+      });
+    });
+  }
+
+  var exported = {
     CONFIG: CONFIG,
+    PRIVATE_REPO_DEFAULTS: PRIVATE_REPO_DEFAULTS,
     getSavedToken: getSavedToken,
     saveToken: saveToken,
+    getPrivateRepoConfig: getPrivateRepoConfig,
+    savePrivateRepoConfig: savePrivateRepoConfig,
     loginWithOAuthPopup: loginWithOAuthPopup,
     fetchCurrentUser: fetchCurrentUser,
     fetchRepoFile: fetchRepoFile,
+    fetchPrivateFile: fetchPrivateFile,
+    savePrivateFile: savePrivateFile,
     publishAtomicCommit: publishAtomicCommit,
     fetchDoiMetadata: fetchDoiMetadata
   };
+
+  root.ScholarGitHub = exported;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = exported;
+  }
 })(typeof self !== 'undefined' ? self : this);
